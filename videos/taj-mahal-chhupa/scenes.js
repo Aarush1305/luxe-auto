@@ -2,7 +2,7 @@
 // Rendered by .claude/skills/hinglish-animated-shorts/engine/render_shots.mjs
 // World: Taj at origin, front faces +z, plinth top at y=3.
 
-const lantern = (E, x, y, z, i = 40) => { const l = new E.THREE.PointLight('#ffb54a', i, 18, 1.6); l.position.set(x, y, z); E.scene.add(l);
+const lantern = (E, x, y, z, i = 40) => { i *= 0.45; const l = new E.THREE.PointLight('#ffb54a', i, 18, 1.6); l.position.set(x, y, z); E.scene.add(l);
   E.updaters.push((t, s) => l.intensity = i * (0.85 + 0.15 * Math.sin(s * 9 + x))); return l; };
 
 // close-up on one sprite: head in upper-middle of frame, world blurred behind

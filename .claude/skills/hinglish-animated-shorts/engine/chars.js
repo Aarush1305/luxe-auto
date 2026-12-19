@@ -32,7 +32,7 @@ function rr(ctx, x, y, w, h, r) {
 }
 function fillStroke(ctx, fill, lw = 14) {
   ctx.fillStyle = fill; ctx.fill();
-  ctx.lineWidth = lw; ctx.strokeStyle = OUT; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.lineWidth = lw * 0.8; ctx.strokeStyle = OUT; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.stroke();
 }
 function line(ctx, pts, lw = 14, col = OUT) {
@@ -59,7 +59,15 @@ function drawTorso(ctx, o) {
   ctx.beginPath();
   ctx.moveTo(430, 900); ctx.quadraticCurveTo(600, 860, 770, 900);
   ctx.lineTo(820, 1390); ctx.quadraticCurveTo(600, 1430, 380, 1390); ctx.closePath();
-  fillStroke(ctx, o.body);
+  fillStroke(ctx, o.body, 12);
+  ctx.save(); ctx.clip();
+  const tg = ctx.createLinearGradient(380, 0, 820, 0); tg.addColorStop(0, 'rgba(255,240,220,0.25)'); tg.addColorStop(0.55, 'rgba(0,0,0,0)'); tg.addColorStop(1, 'rgba(40,20,30,0.35)');
+  ctx.fillStyle = tg; ctx.fillRect(370, 860, 460, 560);
+  ctx.strokeStyle = 'rgba(40,25,15,0.28)'; ctx.lineWidth = 6;
+  for (const [x1, y1, x2, y2] of [[470, 1000, 500, 1360], [720, 1010, 700, 1360], [600, 1250, 640, 1380], [540, 1120, 560, 1260]]) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1 + x2) / 2 + 15, (y1 + y2) / 2, x2, y2); ctx.stroke(); }
+  ctx.restore();
+  // neck shadow
+  ctx.fillStyle = 'rgba(60,30,20,0.35)'; ctx.beginPath(); ctx.ellipse(600, 905, 90, 26, 0, 0, Math.PI); ctx.fill();
   if (o.vest) {
     ctx.beginPath();
     ctx.moveTo(445, 910); ctx.lineTo(560, 905); ctx.lineTo(585, 1300); ctx.lineTo(400, 1330); ctx.closePath();
@@ -98,12 +106,15 @@ function drawHead(ctx, o, expr) {
   const cx = 600, cy = 560, R = 330;
   // ears
   for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(cx + s * 325, cy + 30, 55, 75, 0, 0, 7); fillStroke(ctx, SKIN); }
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); fillStroke(ctx, SKIN, 16);
-  // soft shade
-  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R - 8, 0, 7); ctx.clip();
-  ctx.fillStyle = SKIN_SH; ctx.globalAlpha = 0.35;
-  ctx.beginPath(); ctx.arc(cx + 120, cy + 140, R, 0, 7); ctx.fill(); ctx.restore();
-  ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); fillStroke(ctx, SKIN, 12);
+  // painted volume: warm key light top-left, cool shadow bottom-right, rim
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R - 6, 0, 7); ctx.clip();
+  const g = ctx.createRadialGradient(cx - 120, cy - 150, 20, cx, cy, R * 1.25);
+  g.addColorStop(0, 'rgba(255,220,180,0.55)'); g.addColorStop(0.45, 'rgba(255,200,150,0)'); g.addColorStop(1, 'rgba(70,30,30,0.55)');
+  ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+  ctx.strokeStyle = 'rgba(255,230,200,0.45)'; ctx.lineWidth = 18; ctx.beginPath(); ctx.arc(cx, cy, R - 14, Math.PI * 1.1, Math.PI * 1.45); ctx.stroke();
+  ctx.fillStyle = 'rgba(90,40,25,0.25)'; ctx.beginPath(); ctx.ellipse(cx, cy + R * 0.95, R * 0.8, 70, 0, 0, 7); ctx.fill();
+  ctx.restore();
   if (o.hair) {
     ctx.beginPath(); ctx.arc(cx, cy - 40, R + 4, Math.PI * 1.05, Math.PI * 1.95);
     ctx.quadraticCurveTo(cx + 120, cy - 230, cx, cy - 220); ctx.quadraticCurveTo(cx - 150, cy - 230, cx - R + 20, cy - 120);

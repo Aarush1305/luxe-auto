@@ -205,7 +205,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", required=True)
     ap.add_argument("--music", help="background music bed (optional)")
-    ap.add_argument("--music-volume", type=float, default=0.10)
+    ap.add_argument("--music-volume", type=float, default=0.35)
+    ap.add_argument("--no-music", action="store_true", help="skip the default synthesized music bed")
+    ap.add_argument("--trans", type=float, default=0.22, help="transition length in seconds between shots (0 = hard cuts)")
     ap.add_argument("--whoosh", help="short sfx played on every cut (optional)")
     ap.add_argument("--caption-y", type=float, default=0.66,
                     help="caption centre as fraction of height (0.66 = lower third, clear of the UI)")
@@ -238,9 +240,13 @@ def main():
     os.makedirs(tmp, exist_ok=True)
 
     # Frame-exact durations: round cumulative boundaries, not each shot.
-    seg_files, missing, long_shots = [], [], []
+    # Each shot (re-frame parts hard-cut together) is rendered T seconds
+    # longer so the next shot can cross into it with an xfade transition.
+    T = args.trans if args.trans > 0 else 0
+    shot_files, shot_durs, missing, long_shots = [], [], [], []
     for i, s in enumerate(shots):
         f0, f1 = round(starts[i] * FPS), round(ends[i] * FPS)
+        extra = round(T * FPS) if i < len(shots) - 1 else 0
         src, kind = find_media(proj, s["id"])
         if not src:
             missing.append(s["id"])
@@ -248,51 +254,108 @@ def main():
         parts = max(1, -(-(f1 - f0) // round(args.max_shot * FPS)))
         if parts > 1:
             long_shots.append(f"{s['id']} ({(f1 - f0) / FPS:.1f}s)")
+        parts_files = []
         for j in range(parts):
             g0 = f0 + (f1 - f0) * j // parts
-            g1 = f0 + (f1 - f0) * (j + 1) // parts
-            dur = max(2, g1 - g0) / FPS
+            g1 = f0 + (f1 - f0) * (j + 1) // parts + (extra if j == parts - 1 else 0)
             seg = os.path.join(tmp, f"{i:03d}_{j}_{s['id']}.mp4")
-            render_shot(src, kind, motion, dur, seg, s["id"],
+            render_shot(src, kind, motion, max(2, g1 - g0) / FPS, seg, s["id"],
                         s["opts"].get("prompt", ""), args.preview,
                         variant=j, offset=(g0 - f0) / FPS)
-            seg_files.append(seg)
+            parts_files.append(seg)
+        if len(parts_files) == 1:
+            shot_files.append(parts_files[0])
+        else:
+            lst = os.path.join(tmp, f"{i:03d}_list.txt")
+            with open(lst, "w") as fh:
+                fh.writelines(f"file '{p}'\n" for p in parts_files)
+            joined = os.path.join(tmp, f"{i:03d}_{s['id']}_all.mp4")
+            run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", joined])
+            shot_files.append(joined)
+        shot_durs.append((f1 - f0) / FPS)
         print(f"[render] {s['id']:>5} {starts[i]:6.2f}-{ends[i]:6.2f}s "
               f"{kind or 'placeholder'} {motion}"
               + (f" (+{parts - 1} reframe cut)" if parts > 1 else ""))
 
-    lst = os.path.join(tmp, "list.txt")
-    with open(lst, "w") as fh:
-        fh.writelines(f"file '{p}'\n" for p in seg_files)
     silent = os.path.join(tmp, "silent.mp4")
-    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy",
-         silent])
+    if T and len(shot_files) > 1:
+        cycle = ["fade", "smoothleft", "zoomin", "fade", "hblur", "smoothright", "fadewhite" if False else "fade", "circleopen"]
+        inputs_v = []
+        for f in shot_files:
+            inputs_v += ["-i", f]
+        chain, prev, off = [], "[0:v]", 0.0
+        for k in range(1, len(shot_files)):
+            off += shot_durs[k - 1]
+            tr = shots[k]["opts"].get("trans") or cycle[k % len(cycle)]
+            if tr == "cut":
+                tr = "fade"
+            out = f"[x{k}]" if k < len(shot_files) - 1 else "[vout]"
+            chain.append(f"{prev}[{k}:v]xfade=transition={tr}:duration={T:.3f}:offset={off:.3f}{out}")
+            prev = out
+        run(["ffmpeg", "-y", *inputs_v, "-filter_complex", ";".join(chain), "-map", "[vout]",
+             "-c:v", "libx264", "-preset", "veryfast" if args.preview else "medium", "-crf", "16",
+             "-pix_fmt", "yuv420p", silent])
+    else:
+        lst = os.path.join(tmp, "list.txt")
+        with open(lst, "w") as fh:
+            fh.writelines(f"file '{p}'\n" for p in shot_files)
+        run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", silent])
 
     ass = os.path.join(out_dir, "captions.ass")
     build_ass(words, shots, shot_times, ass, args.caption_y,
               {"size": 118, "outline": 10, "max_words": args.max_words})
 
+    # ---- sound: VO + music bed (ducked) + transition whooshes + per-shot SFX
+    sfx_dir = os.path.join(SKILL_DIR, "assets", "sfx")
+    have_sfx = os.path.isdir(sfx_dir)
+    sfx = lambda name: os.path.join(sfx_dir, f"{name}.wav")  # noqa: E731
     inputs = ["-i", silent, "-i", vo]
-    afilt = "[1:a]aresample=48000,volume=1.0[vo]"
+    afilt = "[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=1.0,asplit=2[vo][vokey]"
     mix = ["[vo]"]
     n = 2
-    if args.music:
-        inputs += ["-stream_loop", "-1", "-i", args.music]
-        afilt += (f";[{n}:a]aresample=48000,volume={args.music_volume}[mb];"
-                  f"[mb][vo]sidechaincompress=threshold=0.05:ratio=6:release=300[mbd]")
+    music = args.music or (sfx("music_tanpura") if have_sfx and not args.no_music else None)
+    if music:
+        inputs += ["-stream_loop", "-1", "-i", music]
+        afilt += (f";[{n}:a]aresample=48000,aformat=channel_layouts=stereo,volume={args.music_volume},"
+                  f"afade=t=out:st={max(0, total - 1.5):.2f}:d=1.5[mb];"
+                  f"[mb][vokey]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[mbd]")
         mix.append("[mbd]")
         n += 1
-    if args.whoosh:
-        for i, t in enumerate(starts[1:]):
-            inputs += ["-i", args.whoosh]
-            ms = int(max(0, t - 0.12) * 1000)
-            afilt += f";[{n}:a]aresample=48000,volume=0.35,adelay={ms}|{ms}[w{i}]"
-            mix.append(f"[w{i}]")
-            n += 1
-    if len(mix) > 1:
-        afilt += f";{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first[a]"
     else:
-        afilt = afilt.replace("[vo]", "[a]")
+        afilt += ";[vokey]anullsink"
+    events = []  # (file, start, dur or None, volume)
+    whoosh = args.whoosh or (sfx("whoosh") if have_sfx else None)
+    if whoosh:
+        for t0 in starts[1:]:
+            events.append((whoosh, max(0, t0 - 0.2), None, 0.22))
+    if have_sfx:
+        for i, s in enumerate(shots):
+            a0, a1 = starts[i], ends[i]
+            names = [x for x in s["opts"].get("sfx", "").split("+") if x]
+            if s["opts"].get("motion") == "punch" and "boom" not in names:
+                names.append("boom")
+            if s["opts"].get("big") and "ding" not in names:
+                names.append("ding")
+            for nm in names:
+                if not os.path.exists(sfx(nm)):
+                    print(f"[render] unknown sfx '{nm}' on {s['id']}")
+                    continue
+                loop = nm in ("crickets", "wind", "fire", "plane", "crowd", "fan", "war")
+                vol = {"boom": 0.45, "ding": 0.3, "riser": 0.35, "tick": 0.4}.get(nm, 0.3)
+                events.append((sfx(nm), a0, (a1 - a0 + T) if loop else None, vol))
+    for k, (f, st, dur, vol) in enumerate(events):
+        ms = int(st * 1000)
+        if dur:
+            inputs += ["-stream_loop", "-1", "-t", f"{dur:.3f}", "-i", f]
+            fd = min(0.25, dur / 3)
+            afilt += (f";[{n}:a]aresample=48000,aformat=channel_layouts=stereo,volume={vol},"
+                      f"afade=t=in:d={fd:.2f},afade=t=out:st={max(0, dur - fd):.2f}:d={fd:.2f},adelay={ms}|{ms}[e{k}]")
+        else:
+            inputs += ["-i", f]
+            afilt += f";[{n}:a]aresample=48000,aformat=channel_layouts=stereo,volume={vol},adelay={ms}|{ms}[e{k}]"
+        mix.append(f"[e{k}]")
+        n += 1
+    afilt += f";{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,alimiter=limit=0.95[a]"
     ass_esc = ass.replace(":", "\\:").replace("'", "\\'")
     vf = f"ass='{ass_esc}':fontsdir='{FONTS}'"
     final = os.path.join(out_dir, "final.mp4")

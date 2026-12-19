@@ -24,7 +24,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 const page = await browser.newPage();
 page.on('console', m => { if (m.type() === 'error') console.error('[page]', m.text()); });
 page.on('pageerror', e => console.error('[page]', e.message));
-await page.goto(`http://localhost:${port}/`);
+await page.goto(`http://localhost:${port}/?scale=${args.scale || 1}`);
 await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
 let ids = await page.evaluate('window.shotIds');
 if (args.only) { const want = String(args.only).split(','); ids = ids.filter(i => want.includes(i)); }

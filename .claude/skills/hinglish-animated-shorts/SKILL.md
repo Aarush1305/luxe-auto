@@ -65,6 +65,16 @@ worker, officer, general, guard, pilot, soldier, villager, mascot; 12
 expressions, poses and props), a 2D overlay layer (crosshair, window frame,
 flash, grade, vignette) and close-up depth of field.
 
+The look that makes it read like the reference (keep all of it on):
+post chain RenderPass → Bokeh DoF → Unreal bloom → grade (warmth,
+contrast, vignette, grain); a Reflector pool for real reflections; a PMREM
+environment from the sky dome; soft 2048 shadows that the sprite characters
+cast too; procedural canvas textures (`engine/textures.js`: marble,
+sandstone, grass, soil, wood, plaster, cloth), so no surface is a flat colour;
+instanced grass and flowers. Characters are lit sprites (painted head volume
+and rim light), not flat stickers. Shape and extrude geometry has world-unit
+UVs, so give those meshes a texture repeat of about 0.05.
+
 1. Write `videos/<slug>/scenes.js` that exports `shots = { S01: (E) => spec, ... }`
    with one entry per script shot ID (see `videos/taj-mahal-chhupa/scenes.js`).
    A spec is `{ cam: {from, to, look, lookTo, fov, shake, punch}, dof, overlay(ctx,t,E), grade }`.
@@ -78,8 +88,11 @@ flash, grade, vignette) and close-up depth of field.
    Fix anything off-frame, blocked or too dark, then render the clips
    (about 3.5 s each, about 0.2-0.5 s per frame in software WebGL):
    ```bash
-   node render_shots.mjs --project <abs path>/videos/<slug> --seconds 3.5 [--only S03,S07]
+   node render_shots.mjs --project <abs path>/videos/<slug> --seconds 3 --scale 0.75 [--only S03,S07]
    ```
+   `--scale 0.75` renders at 0.75× and upscales (about 1.2 s per frame with
+   full post, so 30 shots take about 1 h). Split the list across 2 background
+   workers.
    This writes `shots/<ID>.mp4`, which render.py picks up. A shot shorter
    than its clip is trimmed. A longer one gets re-framed cuts.
 3. Missing a building block? Add it to `engine/engine.js` (keep it generic)
@@ -131,6 +144,17 @@ python3 <skill>/scripts/align_vo.py --audio videos/<slug>/vo.mp3 \
   fix the script text.
 
 ## Step 4: Render
+Sound design is built in. Generate the library once:
+`python3 <skill>/scripts/sfx_gen.py --out <skill>/assets/sfx` (procedural, so
+there are no licence issues). Each shot can take `sfx=crickets+wind`; loops
+(crickets, wind, fire, plane, crowd, fan, war) fill the shot, while one-shots
+(boom, ding, riser, tick, whoosh) hit at the cut. `motion=punch` adds a boom
+automatically, `big=` adds a ding, and every cut gets a soft whoosh. The music
+bed (`assets/sfx/music_tanpura.wav`, `--music-volume`, `--no-music`) is
+sidechain-ducked under the VO. Transitions are xfades (`--trans 0.22`) that
+cycle fade, smooth slide, zoom, blur and circle; force one with `trans=` on
+a shot.
+
 ```bash
 python3 <skill>/scripts/render.py --project videos/<slug> --preview   # fast check
 python3 <skill>/scripts/render.py --project videos/<slug> \
