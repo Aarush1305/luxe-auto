@@ -2,7 +2,7 @@
 // A project's scenes.js exports `shots`: { S01: (E) => shotSpec, ... }
 // shotSpec = { cam: {from, to, look, lookTo, fov, ease, shake}, dof, update(t, E), overlay(ctx, t, E), grade }
 import * as THREE from 'three';
-import { drawCharacter, CW, CH } from './chars.js';
+import { drawPart, poseAngles, RIG, CW, CH } from './chars.js';
 import { T as TX, shadeSprite } from './textures.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -356,59 +356,250 @@ export class Engine {
   }
 
   // ---------- characters ----------
-  // h = height in world units; anchor at feet. flip mirrors. swap = [{t, expr, pose}]
+  // Rigged 2D characters: head, torso, two arms, two legs and a prop are
+  // separate lit planes in a camera-facing group, so they can walk, run,
+  // gesture, blink and talk.
+  // o: {type, expr, pose, prop, h, pos, flip, bob, move:[from,to], walk, run,
+  //     wave (arm shake), talk (true | [t0,t1]), swap:[{t, expr, pose, prop}], face}
+  partTex(key, fn) {
+    if (!this.texCache.has(key)) { const r = fn(); if (!r) { this.texCache.set(key, null); return null; }
+      if (key.includes('|torso')) shadeSprite(r.canvas);
+      const t = new THREE.CanvasTexture(r.canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; r.tex = t; this.texCache.set(key, r); }
+    return this.texCache.get(key);
+  }
   char(o) {
     const { pos = [0, 0, 0], h = 4, flip = false, bob = 0.03, face = true } = o;
-    const key = (oo) => JSON.stringify([o.type, oo.expr, oo.pose, oo.prop, o.headOnly]);
-    const mk = (oo) => { const k = key(oo); if (!this.texCache.has(k)) { const c = shadeSprite(drawCharacter({ ...o, ...oo })); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; this.texCache.set(k, t); } return this.texCache.get(k); };
-    const w = h * CW / CH;
-    const tx0 = mk(o);
-    const mat = new THREE.MeshStandardMaterial({ map: tx0, emissiveMap: tx0, emissive: new THREE.Color('#ffffff'), emissiveIntensity: o.glow ?? 0.22, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1, metalness: 0, color: '#eee4dc' });
-    const geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2, 0);
-    const m = new THREE.Mesh(geo, mat); m.position.set(...pos); if (flip) m.scale.x = -1;
-    m.castShadow = true; m.receiveShadow = false; this.scene.add(m);
-    const phase = rnd() * 6.28;
-    const swaps = (o.swap || []).map(s => ({ ...s, tex: mk({ expr: s.expr ?? o.expr, pose: s.pose ?? o.pose, prop: s.prop ?? o.prop }) }));
-    const spr = { mesh: m, update: (t, sec) => {
-      if (face) { const c = this.camera.position; m.rotation.y = Math.atan2(c.x - m.position.x, c.z - m.position.z); }
-      const s = 1 + Math.sin(sec * 5 + phase) * bob; m.scale.y = s; m.scale.x = (flip ? -1 : 1) * (2 - s);
-      let tx = mat.map; for (const sw of swaps) if (t >= sw.t) tx = sw.tex; if (swaps.length && !(t >= swaps[0].t)) tx = mk(o);
-      if (mat.map !== tx) { mat.map = tx; mat.emissiveMap = tx; mat.needsUpdate = true; }
-      if (o.move) { const [a, b] = o.move; const e = ease.inout(t); m.position.set(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)); }
+    const k = h / CH, me = this;
+    const root = new THREE.Group(); root.position.set(...pos); this.scene.add(root);
+    const inner = new THREE.Group(); root.add(inner); if (flip) inner.scale.x = -1;
+    const mats = [];
+    const mkMat = (tex, glow = o.glow ?? 0.2) => { const m = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new THREE.Color('#ffffff'), emissiveIntensity: glow, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1, metalness: 0, color: '#efe6de' }); mats.push(m); return m; };
+    const part = (r, z) => { // plane positioned so r.pivot is at the group origin
+      const [x0, y0, x1, y1] = r.box, g = new THREE.PlaneGeometry((x1 - x0) * k, (y1 - y0) * k);
+      g.translate(((x0 + x1) / 2 - r.pivot[0]) * k, (r.pivot[1] - (y0 + y1) / 2) * k, z * h * 0.004);
+      const m = new THREE.Mesh(g, mkMat(r.tex)); m.castShadow = true; return m; };
+    const grp = (parent, x, y) => { const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g); return g; };
+    const P = (name, extra = {}) => { const oo = { type: o.type, expr: o.expr, pose: o.pose, prop: o.prop, ...extra };
+      const key = [oo.type, name, name === 'head' ? oo.expr : '', name === 'head' ? !!oo.blink + '' + !!oo.talk : '', name.startsWith('arm') ? oo.pose : '', name === 'prop' ? oo.prop : ''].join('|');
+      return this.partTex(key, () => drawPart(name, oo)); };
+    const [hx, hy] = RIG.hips;
+    const hips = grp(inner, 0, (CH - hy) * k);
+    const legs = ['legL', 'legR'].map((n, i) => { const j = i ? RIG.hipR : RIG.hipL; const g = grp(hips, (j[0] - hx) * k, (hy - j[1]) * k); g.add(part(P(n), 0)); return g; });
+    const torso = grp(hips, 0, 0); torso.add(part(P('torso'), 1));
+    const neck = grp(torso, 0, (hy - RIG.neck[1]) * k);
+    const headR = P('head'); const headMesh = part(headR, 3); neck.add(headMesh);
+    const arms = ['armL', 'armR'].map((n, i) => { const j = i ? RIG.shR : RIG.shL; const g = grp(torso, (j[0] - hx) * k, (hy - j[1]) * k);
+      const m = part(P(n), o.pose === 'hands_head' ? 4 : 2); g.add(m); g.userData.mesh = m; return g; });
+    const hand = grp(arms[1], 0, -RIG.armLen * k);
+    let propMesh = null, propR = null;
+    const setProp = (pr) => { if (propMesh) { hand.remove(propMesh); propMesh = null; } if (!pr) return; propR = P('prop', { prop: pr }); if (!propR) return;
+      propMesh = part(propR, 5); hand.add(propMesh); if (propR.glow) { propMesh.material.emissiveIntensity = 1.2; } };
+    setProp(o.prop);
+    // timeline of expression/pose/prop changes
+    const tl = [{ t: -1, expr: o.expr, pose: o.pose, prop: o.prop }];
+    for (const sw of o.swap || []) { const prev = tl[tl.length - 1]; tl.push({ t: sw.t, expr: sw.expr ?? prev.expr, pose: sw.pose ?? prev.pose, prop: sw.prop !== undefined ? sw.prop : prev.prop }); }
+    const phase = rnd() * 6.28, blinkP = 2.6 + rnd() * 1.6;
+    const moving = !!(o.move || o.walk || o.run), fast = !!o.run;
+    let curExpr = null, curPose = o.pose, curProp = o.prop, curHead = headR;
+    const setTex = (mesh, r) => { if (mesh.material.map !== r.tex) { mesh.material.map = r.tex; mesh.material.emissiveMap = r.tex; mesh.material.needsUpdate = true; } };
+    const spr = { mesh: root, update: (t, sec) => {
+      if (face) { const c = this.camera.position; root.rotation.y = Math.atan2(c.x - root.position.x, c.z - root.position.z); }
+      if (o.move) { const [a, b] = o.move; const e = fast || o.linear ? t : ease.inout(t); root.position.set(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)); }
+      let cur = tl[0], prev = tl[0]; for (const e of tl) if (t >= e.t) { prev = cur; cur = e; }
+      // head: expression + blink + talk
+      const blink = ((sec + phase) % blinkP) < 0.12 && cur.expr !== 'shocked';
+      const talkOn = o.talk === true || (Array.isArray(o.talk) && t >= o.talk[0] && t <= o.talk[1]);
+      const talk = talkOn && Math.sin(sec * 21 + phase) * Math.sin(sec * 6.3) > -0.1;
+      const hr = P('head', { expr: cur.expr, blink, talk }); setTex(headMesh, hr);
+      if (cur.prop !== curProp) { curProp = cur.prop; setProp(curProp); }
+      // arms: tween between poses
+      const a1 = poseAngles(cur.pose), a0 = poseAngles(cur === tl[0] ? cur.pose : prev.pose);
+      const u = cur === tl[0] ? 1 : ease.out(Math.min(1, (t - cur.t) / 0.1));
+      if (cur.pose !== curPose) { curPose = cur.pose; arms.forEach((g, i) => setTex(g.userData.mesh, P(i ? 'armR' : 'armL', { pose: cur.pose }))); }
+      const sw = Math.sin(sec * (fast ? 13 : 8) + phase);
+      arms.forEach((g, i) => {
+        let ang = lerp(a0[i], a1[i], u) + Math.sin(sec * 1.9 + phase + i) * 0.05;
+        if (moving && (cur.pose === 'down' || cur.pose === 'hold')) ang += (i ? 1 : -1) * sw * (fast ? 0.7 : 0.35);
+        if (o.wave) ang += Math.sin(sec * 11 + phase + i * 2.1) * 0.28;
+        g.rotation.z = ang;
+      });
+      if (propMesh && propR && propR.upright) propMesh.rotation.z = -arms[1].rotation.z - torso.rotation.z + Math.sin(sec * 3 + phase) * 0.08;
+      if (propMesh && curProp === 'bamboo' && cur.pose === 'carry') propMesh.rotation.z = -arms[1].rotation.z + Math.PI / 2 - 0.1;
+      // legs, body bounce, breathing, head sway
+      if (moving) { legs[0].rotation.z = sw * (fast ? 0.75 : 0.45); legs[1].rotation.z = -sw * (fast ? 0.75 : 0.45);
+        hips.position.y = (CH - hy) * k + Math.abs(Math.cos(sec * (fast ? 13 : 8) + phase)) * h * (fast ? 0.045 : 0.025);
+        torso.rotation.z = (fast ? 0.12 : 0.04) * (o.lean ?? 1); }
+      else { legs[0].rotation.z = 0; legs[1].rotation.z = 0; torso.rotation.z = Math.sin(sec * 1.1 + phase) * 0.015; }
+      torso.scale.y = 1 + Math.sin(sec * 2.4 + phase) * 0.012;
+      neck.rotation.z = Math.sin(sec * 1.5 + phase) * 0.05 + (talk ? Math.sin(sec * 9) * 0.03 : 0);
+      neck.position.y = (hy - RIG.neck[1]) * k + Math.sin(sec * 2.4 + phase) * h * 0.003;
+      const s = 1 + Math.sin(sec * 5 + phase) * bob * 0.5; inner.scale.y = s;
     } };
-    this.sprites.push(spr); if (o.fg) this.fg.add(m); return m;
+    this.sprites.push(spr); return root;
   }
-  crowd(n, { center = [0, 0, 0], spread = [20, 10], types = ['worker'], h = 3, prop = null, pose = 'down', expr = 'neutral', move = null } = {}) {
+  crowd(n, { center = [0, 0, 0], spread = [20, 10], types = ['worker'], h = 3, prop = null, pose = 'down', expr = 'neutral', move = null, run = false, scatter = 0, talk = false, wave = false } = {}) {
+    const out = [];
     for (let i = 0; i < n; i++) {
       const p = [center[0] + (rnd() - 0.5) * spread[0], center[1], center[2] + (rnd() - 0.5) * spread[1]];
       const type = types[i % types.length];
       const ex = Array.isArray(expr) ? expr[i % expr.length] : expr;
-      this.char({ type, expr: ex, pose, prop, h: h * (0.9 + rnd() * 0.2), pos: p, bob: 0.05, flip: rnd() > 0.5,
-        move: move ? [p, [p[0] + move[0], p[1] + move[1], p[2] + move[2]]] : null });
+      const po = Array.isArray(pose) ? pose[i % pose.length] : pose;
+      const pr = Array.isArray(prop) ? prop[i % prop.length] : prop;
+      let mv = null;
+      if (move) { const m = [move[0] + (rnd() - 0.5) * scatter, move[1], move[2] + (rnd() - 0.5) * scatter * 0.5]; mv = [p, [p[0] + m[0], p[1] + m[1], p[2] + m[2]]]; }
+      out.push(this.char({ type, expr: ex, pose: po, prop: pr, h: h * (0.88 + rnd() * 0.24), pos: p, bob: run ? 0 : 0.04, flip: mv ? mv[1][0] < p[0] : rnd() > 0.5,
+        move: mv, run, walk: !!mv && !run, linear: run, talk, wave }));
     }
+    return out;
   }
 
   // ---------- props / sets ----------
-  bomber() {
-    const g = new THREE.Group(); const m = this.mat('#3b3f44', { metalness: 0.3, roughness: 0.5 });
-    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.5, 14, 10), m); f.rotation.x = Math.PI / 2; g.add(f);
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.9, 10, 8), this.mat('#7fa4b8', { roughness: 0.1 })); nose.position.z = 7; g.add(nose);
-    const wing = new THREE.Mesh(new THREE.BoxGeometry(22, 0.3, 3), m); wing.position.z = 1.5; g.add(wing);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(7, 0.25, 1.6), m); tail.position.z = -6.2; g.add(tail);
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.25, 2.6, 1.8), m); fin.position.set(0, 1.2, -6.2); g.add(fin);
-    for (const x of [-5, 5]) { const e = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 3, 8), m); e.rotation.x = Math.PI / 2; e.position.set(x, -0.2, 2.6); g.add(e);
-      const pr = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.2, 0.05), this.mat('#222')); pr.position.set(x, -0.2, 4.15); g.add(pr); this.updaters.push((t, s) => pr.rotation.z = s * 40); }
-    return this.add(g, { recv: false });
+  // detailed WW2 twin-engine bomber, nose toward +z. Returns the outer group;
+  // an inner group banks and bobs. opts: {col, trail, bombs: true}
+  bomber({ col = '#5d6a45', belly = '#a9ad9c', trail = true } = {}) {
+    const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+    const panel = this.canvasTex('panel' + col, 512, 512, (c, w, h) => {
+      c.fillStyle = col; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(${rnd() < 0.5 ? '0,0,0' : '255,255,230'},${0.04 + rnd() * 0.06})`; c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 20 + rnd() * 60, 10 + rnd() * 30, rnd() * 3, 0, 7); c.fill(); }
+      c.strokeStyle = 'rgba(20,20,15,0.45)'; c.lineWidth = 2;
+      for (let x = 0; x < w; x += 64) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+      for (let y = 0; y < h; y += 42) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+      c.fillStyle = 'rgba(20,20,15,0.5)'; for (let x = 4; x < w; x += 8) for (let y = 0; y < h; y += 42) c.fillRect(x, y + 4, 2, 2);
+      c.fillStyle = 'rgba(200,200,190,0.35)'; for (let i = 0; i < 120; i++) c.fillRect(rnd() * w, rnd() * h, 3 + rnd() * 8, 2); // chipped paint
+    }, [2, 2]);
+    const m = new THREE.MeshStandardMaterial({ map: panel, metalness: 0.35, roughness: 0.55 });
+    const mb = new THREE.MeshStandardMaterial({ color: belly, metalness: 0.3, roughness: 0.6 });
+    const glass = new THREE.MeshStandardMaterial({ color: '#9ec4d6', metalness: 0.6, roughness: 0.08, transparent: true, opacity: 0.75, envMapIntensity: 1.5 });
+    const dark = this.mat('#1e1e1c', { roughness: 0.6 });
+    // fuselage: lathe profile along the length, then turned to +z
+    const prof = []; for (let i = 0; i <= 24; i++) { const u = i / 24; const r = 1.05 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.25 + 0.04)), 0.55) * (u > 0.8 ? 1 - (u - 0.8) * 3.2 : 1); prof.push(new THREE.Vector2(Math.max(0.12, r), (u - 0.5) * 17)); }
+    const fus = new THREE.Mesh(new THREE.LatheGeometry(prof, 20), m); fus.rotation.x = Math.PI / 2; fus.scale.set(1, 1, 0.92); body.add(fus);
+    const under = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.3, 9), mb); under.position.set(0, -0.85, 0.6); body.add(under);
+    // glass nose with frame
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), glass); nose.rotation.x = Math.PI / 2; nose.position.z = 8.2; body.add(nose);
+    const nf = new THREE.Mesh(new THREE.SphereGeometry(0.64, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1c1c1a', wireframe: true })); nf.rotation.x = Math.PI / 2; nf.position.z = 8.2; body.add(nf);
+    // cockpit canopy + dorsal turret
+    const can = new THREE.Mesh(new THREE.CapsuleGeometry(0.55, 2.4, 6, 12), glass); can.rotation.x = Math.PI / 2; can.position.set(0, 0.85, 5.2); can.scale.set(1, 1, 0.75); body.add(can);
+    const cf = new THREE.Mesh(new THREE.CapsuleGeometry(0.57, 2.4, 3, 6), new THREE.MeshBasicMaterial({ color: '#1c1c1a', wireframe: true })); cf.rotation.x = Math.PI / 2; cf.position.copy(can.position); cf.scale.copy(can.scale); body.add(cf);
+    const tur = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), glass); tur.position.set(0, 0.85, -1.5); body.add(tur);
+    const gun = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 6), dark); gun.rotation.x = Math.PI / 2.4; gun.position.set(0, 1.2, -2.3); body.add(gun);
+    // tapered wings (extruded planform)
+    const wingShape = (span, root, tip, sweep) => { const sh = new THREE.Shape(); sh.moveTo(0, -root / 2); sh.lineTo(span, -tip / 2 + sweep); sh.quadraticCurveTo(span + 0.6, sweep, span, tip / 2 + sweep); sh.lineTo(0, root / 2); sh.closePath(); return sh; };
+    for (const sx of [-1, 1]) {
+      const wg = new THREE.ExtrudeGeometry(wingShape(12.5, 3.8, 1.5, -0.6), { depth: 0.22, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 2 });
+      wg.rotateX(Math.PI / 2); const w = new THREE.Mesh(wg, m); w.scale.x = sx; w.position.set(0, -0.15, 1.6); w.rotation.z = sx * 0.05; body.add(w);
+      const st = new THREE.ExtrudeGeometry(wingShape(4.2, 1.9, 0.9, -0.3), { depth: 0.14, bevelEnabled: false }); st.rotateX(Math.PI / 2);
+      const s2 = new THREE.Mesh(st, m); s2.scale.x = sx; s2.position.set(0, 0.25, -7.2); body.add(s2);
+      // roundels: red disc with white ring on wing tops and fuselage
+      const rd = new THREE.Mesh(new THREE.CircleGeometry(0.95, 24), new THREE.MeshStandardMaterial({ color: '#f4f0e6', roughness: 0.7 })); rd.rotation.x = -Math.PI / 2; rd.position.set(sx * 9, 0.2, 1.4); body.add(rd);
+      const rr2 = new THREE.Mesh(new THREE.CircleGeometry(0.8, 24), new THREE.MeshStandardMaterial({ color: '#c8202a', roughness: 0.6 })); rr2.rotation.x = -Math.PI / 2; rr2.position.set(sx * 9, 0.21, 1.4); body.add(rr2);
+      const fr = new THREE.Mesh(new THREE.CircleGeometry(0.55, 20), new THREE.MeshStandardMaterial({ color: '#c8202a', roughness: 0.6 })); fr.rotation.y = sx * Math.PI / 2; fr.position.set(sx * 0.98, 0.1, -3.5); body.add(fr);
+      // engine nacelle, cowling, spinner, 3-blade prop + blur disc, exhaust
+      const ex = sx * 4.3;
+      const nac = new THREE.Mesh(new THREE.LatheGeometry([0.1, 0.55, 0.68, 0.7, 0.62, 0.4, 0.1].map((r, i) => new THREE.Vector2(r, i * 0.9 - 2.7)), 16), m); nac.rotation.x = Math.PI / 2; nac.position.set(ex, -0.2, 2.2); body.add(nac);
+      const cowl = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.12, 8, 20), dark); cowl.position.set(ex, -0.2, 4.95); body.add(cowl);
+      const spin = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.7, 12), this.mat('#d8d4c8', { metalness: 0.6, roughness: 0.3 })); spin.rotation.x = Math.PI / 2; spin.position.set(ex, -0.2, 5.4); body.add(spin);
+      const prop = new THREE.Group(); prop.position.set(ex, -0.2, 5.2); body.add(prop);
+      for (let k = 0; k < 3; k++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.7, 0.05), dark); bl.position.y = 0.85; const piv = new THREE.Group(); piv.rotation.z = k * Math.PI * 2 / 3; piv.add(bl); prop.add(piv); }
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(1.75, 32), new THREE.MeshBasicMaterial({ color: '#202020', transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide })); disc.position.set(ex, -0.2, 5.25); body.add(disc);
+      this.updaters.push((t, s) => { prop.rotation.z = s * 47; });
+      if (trail) { const tg = new THREE.CylinderGeometry(0.05, 0.55, 26, 10, 1, true); tg.rotateX(Math.PI / 2);
+        const tr = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: '#8a8478', transparent: true, opacity: 0.16, depthWrite: false, fog: true })); tr.position.set(ex, -0.2, -13); body.add(tr); }
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 1.2), dark); leg.position.set(ex, -0.9, 2.2); body.add(leg);
+    }
+    // tail fin
+    const fs2 = new THREE.Shape(); fs2.moveTo(0, 0); fs2.lineTo(2.6, 0); fs2.quadraticCurveTo(0.8, 1.2, 0.6, 2.8); fs2.lineTo(-0.3, 2.8); fs2.quadraticCurveTo(-0.6, 1.2, 0, 0);
+    const fg2 = new THREE.ExtrudeGeometry(fs2, { depth: 0.14, bevelEnabled: false }); fg2.rotateY(Math.PI / 2); fg2.rotateY(Math.PI);
+    const fin = new THREE.Mesh(fg2, m); fin.position.set(-0.07, 0.4, -6.4); body.add(fin);
+    g.traverse(o2 => { if (o2.isMesh) { o2.castShadow = true; } });
+    const ph = rnd() * 9;
+    this.updaters.push((t, s) => { body.rotation.z = Math.sin(s * 0.9 + ph) * 0.05; body.position.y = Math.sin(s * 1.3 + ph) * 0.35; body.rotation.x = Math.sin(s * 0.7 + ph) * 0.02; });
+    this.scene.add(g); return g;
+  }
+  // falling bombs from a moving plane: times = shot-progress values when they drop
+  bombs(plane, times = [0.2, 0.3, 0.4], { ground = 0, speed = 1 } = {}) {
+    const bm = this.mat('#2a2a26', { metalness: 0.5, roughness: 0.4 });
+    for (const t0 of times) {
+      const b = new THREE.Group(); const c = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.1, 4, 10), bm); b.add(c);
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.04, 0.4), bm); fin.position.y = 0.75; b.add(fin); const fin2 = fin.clone(); fin2.rotation.y = Math.PI / 2; b.add(fin2);
+      b.visible = false; this.scene.add(b); let p0 = null, sec0 = 0;
+      this.updaters.push((t, s) => { if (t < t0) { b.visible = false; p0 = null; return; }
+        if (!p0) { p0 = new THREE.Vector3(); plane.getWorldPosition(p0); sec0 = s; }
+        const dt = (s - sec0) * speed; const y = p0.y - 0.5 - 9.8 * dt * dt * 1.6; if (y < ground) { b.visible = false; return; }
+        b.visible = true; b.position.set(p0.x + dt * 10, y, p0.z); b.rotation.z = -0.3 - dt * 0.8; });
+    }
+  }
+  // explosion at shot-progress t0: flash, fireball, smoke column, debris
+  explosion(x, y, z, t0, s = 1) {
+    const puff = TX.puff();
+    const flashL = new THREE.PointLight('#ffb050', 0, 90 * s, 1.4); flashL.position.set(x, y + 4 * s, z); this.scene.add(flashL);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 1, fog: false })); ball.position.set(x, y + 1, z); ball.visible = false; this.scene.add(ball);
+    const smoke = []; for (let i = 0; i < 14; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, color: i < 4 ? '#ff8a3a' : '#3a332e', transparent: true, opacity: 0, depthWrite: false })); this.scene.add(sp); smoke.push([sp, rnd(), rnd(), rnd()]); }
+    const deb = []; for (let i = 0; i < 18; i++) { const d = new THREE.Mesh(new THREE.BoxGeometry(0.3 * s, 0.2 * s, 0.25 * s), this.mat(i % 2 ? '#5a4632' : '#2a2420')); d.visible = false; this.scene.add(d); deb.push([d, (rnd() - 0.5) * 2, 0.6 + rnd(), (rnd() - 0.5) * 2]); }
+    let sec0 = null;
+    this.updaters.push((t, sec) => {
+      if (t < t0) { sec0 = null; ball.visible = false; flashL.intensity = 0; smoke.forEach(([sp]) => sp.material.opacity = 0); deb.forEach(([d]) => d.visible = false); return; }
+      if (sec0 === null) sec0 = sec; const e = sec - sec0;
+      ball.visible = e < 0.5; ball.scale.setScalar((1 + e * 14) * s); ball.material.opacity = Math.max(0, 1 - e * 2); ball.material.color.setHSL(0.1 - e * 0.1, 1, 0.7 - e * 0.5);
+      flashL.intensity = Math.max(0, 1 - e * 2.2) * 1500 * s;
+      smoke.forEach(([sp, a, b2, c], i) => { const k = Math.min(1, e * 1.5); sp.position.set(x + (a - 0.5) * 8 * s * k, y + (1 + e * (3 + b2 * 6)) * s * (1 + i * 0.15), z + (c - 0.5) * 6 * s * k);
+        const sc = (3 + e * 8 + i * 0.6) * s; sp.scale.set(sc, sc, 1); sp.material.opacity = i < 4 ? Math.max(0, 0.95 - e * 1.6) : Math.min(0.85, e * 3) * Math.max(0.3, 1 - e * 0.2); });
+      deb.forEach(([d, vx, vy, vz]) => { d.visible = true; d.position.set(x + vx * e * 12 * s, y + Math.max(0, (vy * 14 * e - 9.8 * e * e) * s), z + vz * e * 12 * s); d.rotation.set(e * 9 * vx, e * 7, e * 5 * vz); });
+    });
+  }
+  // anti-aircraft flak bursts popping in the sky
+  flak(center, n = 12, spread = [120, 40, 60]) {
+    const puff = TX.puff();
+    for (let i = 0; i < n; i++) {
+      const t0 = rnd() * 0.85, p = [center[0] + (rnd() - 0.5) * spread[0], center[1] + (rnd() - 0.5) * spread[1], center[2] + (rnd() - 0.5) * spread[2]];
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, color: '#1c1a1a', transparent: true, opacity: 0, depthWrite: false })); sp.position.set(...p); this.scene.add(sp);
+      const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, color: '#ffcf6a', transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); fl.position.set(...p); this.scene.add(fl);
+      this.updaters.push((t) => { const e = (t - t0) * 3; if (e < 0) { sp.material.opacity = 0; fl.material.opacity = 0; return; }
+        const sc = 4 + Math.min(1, e) * 8; sp.scale.set(sc, sc, 1); sp.material.opacity = Math.min(0.9, e * 6) * Math.max(0.5, 1 - e * 0.15);
+        fl.scale.set(sc * 0.9, sc * 0.9, 1); fl.material.opacity = Math.max(0, 1 - e * 4); });
+    }
+  }
+  // rising smoke column (sprites)
+  smoke(x, z, { h = 30, n = 12, col = '#2e2926', s = 1 } = {}) {
+    const puff = TX.puff(); const sp = [];
+    for (let i = 0; i < n; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, color: col, transparent: true, opacity: 0.6, depthWrite: false })); this.scene.add(m); sp.push([m, i / n, rnd()]); }
+    this.updaters.push((t, sec) => sp.forEach(([m, u0, r]) => { const u = (u0 + sec * 0.12) % 1; m.position.set(x + Math.sin(u * 4 + r * 6) * 2 * s + u * 8 * s, u * h * s + 2, z + (r - 0.5) * 3); const sc = (4 + u * 14) * s; m.scale.set(sc, sc, 1); m.material.opacity = 0.7 * Math.sin(Math.PI * u); }));
   }
   house(x, z, w, d, h, col) {
-    const g = new THREE.Group();
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), this.mat(col, { flat: true })); b.position.y = h / 2; g.add(b);
-    const par = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.5, d + 0.3), this.mat('#e9d9bf')); par.position.y = h + 0.25; g.add(par);
-    const winM = new THREE.MeshBasicMaterial({ color: this.preset === 'night' || this.preset === 'war' ? '#ffb85c' : '#3a2a22', fog: false });
-    for (let yy = 1.5; yy < h - 0.8; yy += 2.4) for (let xx = -w / 2 + 1; xx < w / 2 - 0.5; xx += 1.8) {
-      if (rnd() < 0.35) continue; const wi = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.1), winM); wi.position.set(xx + 0.4, yy, d / 2 + 0.02); g.add(wi);
+    const g = new THREE.Group(), lit = this.preset === 'night' || this.preset === 'war';
+    this._hm = this._hm || {};
+    const M = (k, f) => this._hm[k + this.preset] || (this._hm[k + this.preset] = f());
+    const wall = M('w' + col, () => this.mat('#ffffff', { map: TX.plaster(col, [1, 1]) }));
+    const trim = M('trim', () => this.mat('#efe2c8')), wood = M('wood', () => this.mat('#ffffff', { map: TX.wood([0.5, 0.5]), color: '#8a5a3a' }));
+    const winM = M('win', () => new THREE.MeshBasicMaterial({ color: lit ? '#ffb85c' : '#2a2220', fog: false }));
+    const shut = M('shut' + (col.length), () => this.mat(['#3f6b5a', '#2f5a7a', '#7a3a2a', '#5a6a3a'][col.length % 4]));
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wall); b.position.y = h / 2; b.castShadow = b.receiveShadow = true; g.add(b);
+    const par = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.5, d + 0.3), trim); par.position.y = h + 0.25; g.add(par);
+    const chajja = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.15, 0.8), trim); chajja.position.set(0, Math.min(h - 0.6, 3.2), d / 2 + 0.35); g.add(chajja);
+    // front + one side: windows with frames and shutters
+    for (const side of [0, 1]) for (let yy = 1.6; yy < h - 0.8; yy += 2.4) for (let xx = -(side ? d : w) / 2 + 1; xx < (side ? d : w) / 2 - 0.5; xx += 1.9) {
+      if (rnd() < 0.3) continue;
+      const wg = new THREE.Group();
+      const wi = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.1), rnd() < 0.7 ? winM : M('dk', () => new THREE.MeshBasicMaterial({ color: '#2a2220' }))); wg.add(wi);
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.12, 0.12), trim); fr.position.y = -0.6; wg.add(fr); const fr2 = fr.clone(); fr2.position.y = 0.62; wg.add(fr2);
+      if (rnd() < 0.5) for (const sx of [-1, 1]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.1, 0.06), shut); sh.position.set(sx * 0.62, 0, 0.03); sh.rotation.y = sx * 0.5; wg.add(sh); }
+      if (side) { wg.position.set(w / 2 + 0.02, yy, xx + 0.4); wg.rotation.y = Math.PI / 2; } else wg.position.set(xx + 0.4, yy, d / 2 + 0.02);
+      g.add(wg);
     }
-    g.position.set(x, 0, z); return this.add(g);
+    // arched door
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2), wood); door.position.set((rnd() - 0.5) * (w - 2), 1, d / 2 + 0.03); g.add(door);
+    // awning or balcony
+    if (rnd() < 0.45) { const aw = new THREE.Mesh(new THREE.BoxGeometry(Math.min(w - 0.5, 3), 0.1, 1.4), M('aw' + (col.length % 3), () => this.mat(['#c0392b', '#d9a520', '#2f7a6a'][col.length % 3]))); aw.position.set(door.position.x, 2.4, d / 2 + 0.7); aw.rotation.x = 0.25; g.add(aw); }
+    else if (h > 5) { const bal = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.2, 1), trim); bal.position.set(0, 3.6, d / 2 + 0.5); g.add(bal);
+      for (let k = -1; k <= 1; k += 0.25) { const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.6, 0.06), wood); r2.position.set(k, 4, d / 2 + 0.95); g.add(r2); } }
+    // rooftop: water tank, small chattri or clothesline
+    const roll = rnd();
+    if (roll < 0.3) { const tk = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.2, 10), M('tank', () => this.mat('#2a2a2a'))); tk.position.set(w / 4, h + 1.1, 0); g.add(tk); }
+    else if (roll < 0.5) { const dm = new THREE.Mesh(new THREE.SphereGeometry(0.9, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), trim); dm.position.set(-w / 4, h + 2.1, -d / 4); g.add(dm);
+      for (const [px, pz] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) { const pl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.6, 0.12), trim); pl.position.set(-w / 4 + px, h + 1.3, -d / 4 + pz); g.add(pl); } }
+    else if (roll < 0.7) { const cl = new THREE.Mesh(new THREE.BoxGeometry(w * 0.8, 0.02, 0.02), wood); cl.position.set(0, h + 1.5, 0); g.add(cl);
+      for (let k = 0; k < 3; k++) { const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.9), M('cl' + k, () => this.mat(['#d94a4a', '#f2c24b', '#4a86b5'][k], { side: THREE.DoubleSide }))); cloth.position.set(-w * 0.3 + k * w * 0.3, h + 1.05, 0); g.add(cloth); } }
+    g.position.set(x, 0, z); g.rotation.y = (rnd() - 0.5) * 0.15; return this.add(g);
   }
   town({ cx = 0, cz = 0, n = 60, spread = 120, road = true } = {}) {
     const cols = ['#d9b77f', '#e2c8a0', '#c98e6a', '#e8dcc6', '#b98a5e', '#d7a184'];
@@ -461,7 +652,32 @@ export class Engine {
       const wn = new THREE.Mesh(new THREE.PlaneGeometry(4, 5), new THREE.MeshBasicMaterial({ color: night ? '#5c7cc8' : '#ffe2a8', fog: false })); wn.position.set(-9.75, 6.5, -1); wn.rotation.y = Math.PI / 2; g.add(wn);
       for (const yy of [0, 1.25, -1.25]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 4), this.mat('#3a2a1c')); bar.position.set(-9.7, 6.5 + yy, -1); g.add(bar); }
       const l = new THREE.PointLight(night ? '#7f9cff' : '#ffd9a0', night ? 40 : 60, 30, 1.6); l.position.set(-8, 6.5, -1); g.add(l);
+      // curtains + a dusty light shaft from the window
+      for (const zz of [-3.6, 1.6]) { const cu = new THREE.Mesh(new THREE.BoxGeometry(0.15, 6.5, 1.3), this.mat(night ? '#3a2a4a' : '#8a2a2a')); cu.position.set(-9.6, 6.6, zz); g.add(cu); }
+      const sg = new THREE.CylinderGeometry(2.2, 4.5, 16, 4, 1, true); sg.translate(0, -8, 0);
+      const shaft = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: night ? '#8fa8ff' : '#ffe2a8', transparent: true, opacity: night ? 0.05 : 0.08, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+      shaft.position.set(-9.5, 7.5, -1); shaft.rotation.z = -1.0; shaft.rotation.y = 0.1; g.add(shaft);
     }
+    // bookshelf, picture frames, rug, cabinet, skirting, hanging bulb
+    const wood = this.mat('#ffffff', { map: TX.wood([1, 1]), color: '#7a4e30' });
+    const shelf = new THREE.Group(); shelf.position.set(9.2, 0, -4);
+    const sb = new THREE.Mesh(new THREE.BoxGeometry(1.2, 9, 4.5), wood); sb.position.y = 4.5; shelf.add(sb);
+    const bookCols = ['#7a2a2a', '#2a4a6a', '#3a5a2a', '#8a6a2a', '#4a2a4a', '#2a2a2a', '#9a4a2a'];
+    for (let r2 = 0; r2 < 4; r2++) { let zz = -2; while (zz < 1.9) { const bw = 0.18 + rnd() * 0.22, bh = 1.2 + rnd() * 0.6;
+      const bk = new THREE.Mesh(new THREE.BoxGeometry(0.9, bh, bw), this.mat(bookCols[Math.floor(rnd() * 7)])); bk.position.set(-0.4, 0.9 + r2 * 2.1 + bh / 2, zz + bw / 2); bk.rotation.x = rnd() < 0.1 ? 0.25 : 0; shelf.add(bk); zz += bw + 0.03; } }
+    g.add(shelf);
+    for (const [px, py, w2, h2] of [[-5.5, 8.6, 2.2, 1.6], [5.6, 9, 1.6, 2]]) { const fr = new THREE.Mesh(new THREE.BoxGeometry(w2, h2, 0.15), this.mat('#b8862a', { metalness: 0.5, roughness: 0.4 })); fr.position.set(px, py, -7.75); g.add(fr);
+      const pic = new THREE.Mesh(new THREE.PlaneGeometry(w2 - 0.35, h2 - 0.35), this.mat(rnd() < 0.5 ? '#5a6a4a' : '#7a5a3a')); pic.position.set(px, py, -7.66); g.add(pic); }
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(12, 8), this.mat('#ffffff', { map: this.canvasTex('rug', 512, 340, (c, w, h) => { c.fillStyle = '#7a1f24'; c.fillRect(0, 0, w, h); c.strokeStyle = '#d9a520'; c.lineWidth = 14; c.strokeRect(20, 20, w - 40, h - 40); c.lineWidth = 5; c.strokeRect(45, 45, w - 90, h - 90);
+      for (let i = 0; i < 9; i++) { c.save(); c.translate(w / 2, h / 2); c.rotate(i * Math.PI / 4.5); c.fillStyle = i % 2 ? '#1f3a5a' : '#d9a520'; c.beginPath(); c.ellipse(0, -60, 18, 52, 0, 0, 7); c.fill(); c.restore(); }
+      for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(0,0,0,${rnd() * 0.12})`; c.fillRect(rnd() * w, rnd() * h, 3, 3); } }) }));
+    rug.rotation.x = -Math.PI / 2; rug.position.set(0, 0.02, 1); g.add(rug);
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 4.4, 1.8), this.mat('#5a6a5a', { metalness: 0.4, roughness: 0.5 })); cab.position.set(-7.5, 2.2, -6.8); g.add(cab);
+    for (let k = 0; k < 3; k++) { const hd = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.12, 0.1), this.mat('#d8d4c8', { metalness: 0.8, roughness: 0.3 })); hd.position.set(-7.5, 1.2 + k * 1.4, -5.85); g.add(hd); }
+    const sk = new THREE.Mesh(new THREE.BoxGeometry(30, 0.6, 0.2), wood); sk.position.set(0, 0.3, -7.75); g.add(sk);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3, 4), this.mat('#222')); cord.position.set(3, 10.5, -1); g.add(cord);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff2c8', fog: false })); bulb.position.set(3, 8.9, -1); g.add(bulb);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.9, 0.7, 14, 1, true), this.mat('#2e5a3a', { side: THREE.DoubleSide })); shade.position.set(3, 9.3, -1); g.add(shade);
     this.add(g); return g;
   }
   desk(x = 0, z = 0) {
@@ -470,6 +686,12 @@ export class Engine {
     for (const [a, b] of [[-3.2, -1.4], [3.2, -1.4], [-3.2, 1.4], [3.2, 1.4]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.3, 2.6, 0.3), m); l.position.set(a, 1.3, b); g.add(l); }
     for (let i = 0; i < 6; i++) { const p = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.03, 1.9), this.mat('#f4ecd8')); p.position.set(-2 + rnd() * 4, 2.82 + i * 0.03, (rnd() - 0.5) * 1.5); p.rotation.y = rnd() - 0.5; g.add(p); }
     const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.4, 1.6, 8), this.mat('#2e5a3a')); lamp.position.set(2.6, 3.6, -0.8); g.add(lamp);
+    const lh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), this.mat('#2e5a3a', { side: THREE.DoubleSide })); lh.position.set(2.4, 4.4, -0.6); lh.rotation.x = 0.4; g.add(lh);
+    const ll = new THREE.PointLight('#ffd08a', 12, 8, 1.6); ll.position.set(2.3, 4.0, -0.4); g.add(ll);
+    const ph = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.7), this.mat('#1a1a1a', { roughness: 0.3 })); ph.position.set(-2.6, 2.98, 0.6); g.add(ph);
+    const rc = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.8, 4, 8), this.mat('#1a1a1a', { roughness: 0.3 })); rc.rotation.z = Math.PI / 2; rc.position.set(-2.6, 3.3, 0.6); g.add(rc);
+    const ink = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.35, 10), this.mat('#1a2a4a', { roughness: 0.1 })); ink.position.set(-0.8, 3.0, -0.9); g.add(ink);
+    const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 5), this.mat('#e8d9b0')); pen.position.set(-0.8, 3.4, -0.9); pen.rotation.z = 0.4; g.add(pen);
     g.position.set(x, 0, z); return this.add(g);
   }
   fan(y = 11.5) {

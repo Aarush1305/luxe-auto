@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Render every shot in <project>/scenes.js to <project>/shots/<ID>.mp4
-// usage: node render_shots.mjs --project videos/<slug> [--only S01,S02] [--seconds 3.5] [--fps 30] [--stills]
+// usage: node render_shots.mjs --project videos/<slug> [--only S01,S02] [--seconds 3.5 | --fit] [--fps 30] [--stills] [--scale 0.75]
+// --fit sizes each clip to its shot length from words.json (run align first).
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,10 +30,18 @@ await page.waitForFunction('window.ready === true', null, { timeout: 60000 });
 let ids = await page.evaluate('window.shotIds');
 if (args.only) { const want = String(args.only).split(','); ids = ids.filter(i => want.includes(i)); }
 fs.mkdirSync(path.join(proj, 'shots'), { recursive: true });
+// --fit: make each clip exactly as long as its shot in words.json (+ transition pad)
+const fit = {};
+if (args.fit && fs.existsSync(path.join(proj, 'words.json'))) {
+  const w = JSON.parse(fs.readFileSync(path.join(proj, 'words.json'))).words, st = {}, order = [];
+  for (const x of w) { if (!(x.shot in st)) { st[x.shot] = x.start; order.push(x.shot); } }
+  const end = JSON.parse(fs.readFileSync(path.join(proj, 'words.json'))).duration || w[w.length - 1].end + 0.5;
+  order.forEach((id, i) => { fit[id] = Math.max(0.9, (i + 1 < order.length ? st[order[i + 1]] : end) - st[id] + 0.4); });
+}
 for (const id of ids) {
   const t0 = Date.now();
   const own = await page.evaluate(i => window.setupShot(i), id);
-  const secs = own || SECS, n = Math.round(secs * FPS);
+  const secs = own || fit[id] || SECS, n = Math.round(secs * FPS);
   if (args.stills) {
     const d = await page.evaluate(([t, s]) => window.renderFrame(t, s), [0.5, secs * 0.5]);
     fs.writeFileSync(path.join(proj, 'shots', `${id}_still.jpg`), Buffer.from(d.split(',')[1], 'base64'));

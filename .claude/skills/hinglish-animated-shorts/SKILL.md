@@ -75,6 +75,27 @@ instanced grass and flowers. Characters are lit sprites (painted head volume
 and rim light), not flat stickers. Shape and extrude geometry has world-unit
 UVs, so give those meshes a texture repeat of about 0.05.
 
+Characters are rigged (`engine/chars.js` → `drawPart`): head, torso, two
+arms, two legs and a prop are separate lit planes, so give them life in every
+shot, never a frozen sticker:
+- `walk: true` / `run: true`, or `move: [from, to]`, which walks automatically. Crowds take `run`, `scatter` and arrays for `pose`, `expr` and `prop`.
+- `wave: true` (panic or cheering arms), `talk: true | [t0, t1]` (mouth flaps, head nods).
+- `swap: [{t, expr, pose, prop}]`: the arms tween to the new pose.
+- They also blink, breathe and sway on their own.
+
+Types: worker, officer, general, guard, pilot, soldier, villager, woman, mascot.
+Poses: down, hold, point_up, hands_head, thumbs, raise, carry, salute, push, shrug, wave, present.
+Props: lantern (lit), bamboo, rifle, coin, rope, bundle.
+Expressions add `scream`.
+
+War and action kit:
+- `bomber({col, trail})`: detailed twin-engine plane with spinning props, glass nose and canopy, markings and engine trails; it banks and bobs.
+- `bombs(plane, [t...])`.
+- `explosion(x, y, z, t0, size)`: flash, fireball, smoke and debris.
+- `flak(center, n)` and `smoke(x, z)`.
+
+`house()` adds plaster, shutters, awnings, balconies, rooftop tanks and chattris. `room()` adds a bookshelf, rug, frames, curtains, a light shaft and a hanging lamp. `desk()` adds a lamp, phone and ink pot.
+
 1. Write `videos/<slug>/scenes.js` that exports `shots = { S01: (E) => spec, ... }`
    with one entry per script shot ID (see `videos/taj-mahal-chhupa/scenes.js`).
    A spec is `{ cam: {from, to, look, lookTo, fov, shake, punch}, dof, overlay(ctx,t,E), grade }`.
@@ -88,8 +109,11 @@ UVs, so give those meshes a texture repeat of about 0.05.
    Fix anything off-frame, blocked or too dark, then render the clips
    (about 3.5 s each, about 0.2-0.5 s per frame in software WebGL):
    ```bash
-   node render_shots.mjs --project <abs path>/videos/<slug> --seconds 3 --scale 0.75 [--only S03,S07]
+   node render_shots.mjs --project <abs path>/videos/<slug> --fit --scale 0.75 [--only S03,S07]
    ```
+   Once the VO is aligned (words.json exists), use `--fit`: each clip then
+   matches its shot length plus 0.4 s, so camera moves and actions finish
+   on screen instead of being trimmed. Without a VO, use `--seconds 3`.
    `--scale 0.75` renders at 0.75× and upscales (about 1.2 s per frame with
    full post, so 30 shots take about 1 h). Split the list across 2 background
    workers.
