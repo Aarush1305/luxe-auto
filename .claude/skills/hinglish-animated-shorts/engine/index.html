@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<style>html,body{margin:0;background:#000}canvas{width:270px}</style></head>
+<body><canvas id="out" width="1080" height="1920"></canvas>
+<script type="module">
+import { Engine } from '/engine.js';
+const E = new Engine(document.getElementById('out'));
+const mod = await import('/proj/scenes.js?v=' + Date.now());
+window.shotIds = Object.keys(mod.shots);
+window.setupShot = (id) => { E.reset(); const spec = mod.shots[id](E); E.setShot(spec); return spec.seconds || null; };
+window.renderFrame = (t, sec) => { E.frame(t, sec); return document.getElementById('out').toDataURL('image/jpeg', 0.9); };
+window.ready = true;
+</script></body></html>

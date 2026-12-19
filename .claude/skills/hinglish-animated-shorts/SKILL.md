@@ -56,11 +56,40 @@ Also give the user: 3 title options, a thumbnail idea, and a 2-line
 description with hashtags. They record the VO from this script.
 
 ## Step 2: Visuals
+
+### A. Code engine (default: free, no credits)
+`engine/` is a small Three.js diorama engine: stylised 3D worlds (sky/light
+presets, a stylised Taj, gardens, towns, rooms, bombers, fire, clouds,
+bamboo scaffold, cloth) plus flat 2D cartoon sprites (`engine/chars.js`:
+worker, officer, general, guard, pilot, soldier, villager, mascot; 12
+expressions, poses and props), a 2D overlay layer (crosshair, window frame,
+flash, grade, vignette) and close-up depth of field.
+
+1. Write `videos/<slug>/scenes.js` that exports `shots = { S01: (E) => spec, ... }`
+   with one entry per script shot ID (see `videos/taj-mahal-chhupa/scenes.js`).
+   A spec is `{ cam: {from, to, look, lookTo, fov, shake, punch}, dof, overlay(ctx,t,E), grade }`.
+   Use `closeup(E, charOpts)` for reaction shots. Each shot gets one clear
+   subject, a moving camera, and a light preset that matches the mood.
+2. Check the look first with one still per shot, and look at every still:
+   ```bash
+   cd <skill>/engine && npm install   # once (three)
+   node render_shots.mjs --project ../../../../videos/<slug> --stills
+   ```
+   Fix anything off-frame, blocked or too dark, then render the clips
+   (about 3.5 s each, about 0.2-0.5 s per frame in software WebGL):
+   ```bash
+   node render_shots.mjs --project <abs path>/videos/<slug> --seconds 3.5 [--only S03,S07]
+   ```
+   This writes `shots/<ID>.mp4`, which render.py picks up. A shot shorter
+   than its clip is trimmed. A longer one gets re-framed cuts.
+3. Missing a building block? Add it to `engine/engine.js` (keep it generic)
+   rather than inside one video's scenes.
+
+### B. AI images (Higgsfield, costs credits)
 Build each shot's prompt from the template in `references/visual-bible.md`
 (our own warm-brown-skinned cartoon characters in a 3D diorama world). Cycle
 shot types: wide → two-shot → reaction close-up → prop macro → crowd.
 
-Generation (Higgsfield MCP tools are available in this environment):
 1. `get_memory` once; check `balance`, then `estimate_image_cost` /
    `estimate_video_cost` for the whole batch, and **tell the user the
    credit cost and get a yes before generating**.
@@ -74,8 +103,13 @@ Generation (Higgsfield MCP tools are available in this environment):
 5. Look at every image before using it: wrong era, garbled text, or extra
    limbs means regenerate.
 
-No generator available? Render anyway. Missing shots become labelled
-placeholder cards, so timing can be reviewed first.
+No visuals yet? Render anyway. Missing shots become labelled placeholder
+cards, so timing can be reviewed first.
+
+**Without the VO yet** (the user wants to see the video first): make a
+silent `vo.wav` with ffmpeg `anullsrc` of the estimated length (words ÷ 3
+per second), run align with `--engine proportional`, and render. Replace it
+with the real VO later and re-run steps 3-4.
 
 ## Step 3: Sync the user's voiceover
 Save the VO as `videos/<slug>/vo.mp3` (or .wav/.m4a). Then:
