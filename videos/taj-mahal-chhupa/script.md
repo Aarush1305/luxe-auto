@@ -18,7 +18,7 @@
 [S11 motion=static prompt="officer slumped at desk, hands on head, ceiling fan, papers flying"] Ise hilaa nahi sakte.
 [S11b motion=punch prompt="soldiers trying to push the giant Taj Mahal with ropes, comically impossible, sweat drops"] Ise bachaa bhi nahi sakte.
 [S12 motion=push_in prompt="officer slowly raising his head with a sly grin, one eyebrow up, holding a single bamboo pole"] Toh kisi ne kaha... ise *gaayab* kar do.
-[S13 motion=pan_right prompt="golden hour, a river of workers carrying long bamboo poles through the Taj gardens, dust in the light"] Hazaaron bamboo aaye.
+[S13 motion=pan_right prompt="golden hour, a river of workers carrying long bamboo poles through the Taj gardens, dust in the light"] Bamboo hi bamboo aaye.
 [S14 motion=pan_up prompt="workers climbing a towering bamboo scaffold wrapped around the onion dome, ropes, golden light, vertigo angle"] Gumbad ke chaaron taraf...
 [S14b motion=pull_out prompt="wide shot, the dome fully wrapped in a mountain-like bamboo web, workers tiny like ants"] ek pahaad jaisa jaal bana diya gaya.
 [S15 motion=pull_out prompt="aerial view, the dome now looks like a huge pile of bamboo, nothing shiny left"] Ab upar se Taj Mahal nahi dikhta tha...
