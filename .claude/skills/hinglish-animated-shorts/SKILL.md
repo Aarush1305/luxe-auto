@@ -33,7 +33,15 @@ Structure (45-60 s ≈ 150-190 words; the reference runs at about 230 wpm, Hingl
 
 Rules: every line must be fact-checked. Use "kehte hain" for legends and
 anecdotes, never invent numbers, and say only documented facts about living
-people or companies. One line = one shot, so keep lines short (3-8 words).
+people or companies. One line = one shot.
+
+**Hard rule: a new visual at least every 2-2.5 s.** Keep each line to 6-7 spoken
+words at most (about 2-2.3 s of VO). Split anything longer into two shots
+with two different pictures (e.g. wide → reaction close-up).
+
+Keep the viewer from getting bored: open a new question every 8-10 s ("Lekin
+ek problem thi...", "Aur yahin pe twist aata hai..."), and plant one
+tease early that pays off near the end ("Aur ye sirf ek baar nahi hua").
 Mark punch words with `*word*` (yellow captions).
 
 Line format (see `templates/script.md`):
@@ -94,7 +102,10 @@ python3 <skill>/scripts/render.py --project videos/<slug> --preview   # fast che
 python3 <skill>/scripts/render.py --project videos/<slug> \
   [--music bed.mp3] [--whoosh whoosh.wav]                             # final
 ```
-Each cut lands 2 frames before the first word of its line. Captions are
+Each cut lands 2 frames before the first word of its line. If a shot still runs
+longer than `--max-shot` (default 2.5 s, e.g. the VO was slower), render.py
+splits it with re-framed cuts (tighter crop on another part of the picture)
+and lists those shots. Better fix: split the line and add a new image. Captions are
 Poppins ExtraBold, white with a black stroke, pop-in, at 66% height.
 Output: `videos/<slug>/out/final.mp4` (1080×1920, 30 fps, H.264/AAC). Music
 ducks under the voice automatically. Only use music and SFX the user owns or

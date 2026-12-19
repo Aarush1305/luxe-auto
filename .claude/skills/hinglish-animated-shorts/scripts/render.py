@@ -140,7 +140,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         fh.write(head + "\n".join(lines) + "\n")
 
 
-def render_shot(src, kind, motion, dur, out, sid, label, preview):
+# Re-framings used when a shot runs past --max-shot: a tighter crop on a
+# different part of the same picture, so the viewer still gets a new view.
+# (zoom, focus x, focus y) as fractions of the frame.
+REFRAMES = [(1.35, 0.5, 0.38), (1.3, 0.3, 0.55), (1.3, 0.7, 0.5),
+            (1.45, 0.5, 0.6)]
+
+
+def render_shot(src, kind, motion, dur, out, sid, label, preview,
+                variant=0, offset=0.0):
     frames = max(2, round(dur * FPS))
     common = ["-r", str(FPS), "-pix_fmt", "yuv420p", "-c:v", "libx264",
               "-preset", "ultrafast" if preview else "medium", "-crf",
@@ -149,15 +157,25 @@ def render_shot(src, kind, motion, dur, out, sid, label, preview):
             f"crop={W}:{H},setsar=1")
     if kind == "video":
         # A gentle push on top of the clip keeps it alive even if the
-        # generated motion is slow.
-        vf = (f"{fill},scale={int(W*1.06)}:{int(H*1.06)},"
-              f"crop={W}:{H}:(iw-{W})/2:(ih-{H})/2,fps={FPS}")
-        run(["ffmpeg", "-y", "-stream_loop", "-1", "-i", src, "-t", f"{dur:.3f}",
-             "-vf", vf, *common, out])
+        # generated motion is slow. Variants crop tighter on another area.
+        zf, fx, fy = (1.06, 0.5, 0.5) if not variant else \
+            REFRAMES[(variant - 1) % len(REFRAMES)]
+        sw, sh = int(W * zf), int(H * zf)
+        vf = (f"{fill},scale={sw}:{sh},"
+              f"crop={W}:{H}:{int((sw - W) * fx)}:{int((sh - H) * fy)},fps={FPS}")
+        run(["ffmpeg", "-y", "-stream_loop", "-1", "-ss", f"{offset:.3f}", "-i",
+             src, "-t", f"{dur:.3f}", "-vf", vf, *common, out])
         return
+    if kind == "image" and variant:
+        zf, fx, fy = REFRAMES[(variant - 1) % len(REFRAMES)]
+        z = f"{zf}+0.06*on/{frames}"
+        x = f"(iw-iw/zoom)*{fx}"
+        y = f"(ih-ih/zoom)*{fy}"
+        motion = "reframe"
     if kind == "image":
-        z, x, y = MOTIONS.get(motion, MOTIONS["push_in"])
-        z, x, y = (e.replace("{N}", str(frames)) for e in (z, x, y))
+        if motion != "reframe":
+            z, x, y = MOTIONS.get(motion, MOTIONS["push_in"])
+            z, x, y = (e.replace("{N}", str(frames)) for e in (z, x, y))
         scale = 1 if preview else 2
         vf = (f"scale={W*scale}:{H*scale}:force_original_aspect_ratio=increase,"
               f"crop={W*scale}:{H*scale},"
@@ -191,6 +209,8 @@ def main():
     ap.add_argument("--caption-y", type=float, default=0.66,
                     help="caption centre as fraction of height (0.66 = lower third, clear of the UI)")
     ap.add_argument("--max-words", type=int, default=2)
+    ap.add_argument("--max-shot", type=float, default=2.5,
+                    help="longest time one visual may stay on screen; longer shots get re-framed cuts")
     ap.add_argument("--preview", action="store_true", help="fast low-quality render")
     args = ap.parse_args()
 
@@ -217,20 +237,28 @@ def main():
     os.makedirs(tmp, exist_ok=True)
 
     # Frame-exact durations: round cumulative boundaries, not each shot.
-    seg_files, missing = [], []
+    seg_files, missing, long_shots = [], [], []
     for i, s in enumerate(shots):
         f0, f1 = round(starts[i] * FPS), round(ends[i] * FPS)
-        dur = max(2, f1 - f0) / FPS
         src, kind = find_media(proj, s["id"])
         if not src:
             missing.append(s["id"])
         motion = s["opts"].get("motion") or DEFAULT_CYCLE[i % len(DEFAULT_CYCLE)]
-        seg = os.path.join(tmp, f"{i:03d}_{s['id']}.mp4")
-        render_shot(src, kind, motion, dur, seg, s["id"],
-                    s["opts"].get("prompt", ""), args.preview)
-        seg_files.append(seg)
+        parts = max(1, -(-(f1 - f0) // round(args.max_shot * FPS)))
+        if parts > 1:
+            long_shots.append(f"{s['id']} ({(f1 - f0) / FPS:.1f}s)")
+        for j in range(parts):
+            g0 = f0 + (f1 - f0) * j // parts
+            g1 = f0 + (f1 - f0) * (j + 1) // parts
+            dur = max(2, g1 - g0) / FPS
+            seg = os.path.join(tmp, f"{i:03d}_{j}_{s['id']}.mp4")
+            render_shot(src, kind, motion, dur, seg, s["id"],
+                        s["opts"].get("prompt", ""), args.preview,
+                        variant=j, offset=(g0 - f0) / FPS)
+            seg_files.append(seg)
         print(f"[render] {s['id']:>5} {starts[i]:6.2f}-{ends[i]:6.2f}s "
-              f"{kind or 'placeholder'} {motion}")
+              f"{kind or 'placeholder'} {motion}"
+              + (f" (+{parts - 1} reframe cut)" if parts > 1 else ""))
 
     lst = os.path.join(tmp, "list.txt")
     with open(lst, "w") as fh:
@@ -278,6 +306,9 @@ def main():
     print(f"[render] wrote {final}")
     if missing:
         print(f"[render] placeholders for missing shots: {', '.join(missing)}")
+    if long_shots:
+        print(f"[render] over {args.max_shot}s, re-framed automatically "
+              f"(better: split the line and add a new image): {', '.join(long_shots)}")
 
 
 if __name__ == "__main__":
