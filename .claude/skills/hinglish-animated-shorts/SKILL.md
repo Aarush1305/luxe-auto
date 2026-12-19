@@ -1,0 +1,112 @@
+---
+name: hinglish-animated-shorts
+description: Make a vertical 9:16 Hinglish animated story Short (45-60 s) in the "flat cartoon characters inside a 3D miniature diorama" style. Covers topic → hook-first Hinglish script → shot list → image/clip generation → syncing the user's own voiceover (word-level cuts and captions) → final render. Use when the user gives a topic for a video/Short/Reel, sends a voiceover to sync, or asks for the animated Hinglish channel workflow.
+---
+
+# Hinglish Animated Shorts
+
+The format: one narrator tells a strange true story in Hinglish. The
+picture cuts every 1-1.5 s, captions pop 1-2 words at a time, and the last
+line loops into the first. Full breakdown of the reference: `references/style-analysis.md`.
+Our own characters and prompts: `references/visual-bible.md`. Niche and
+channel strategy: `references/niche-research.md`.
+
+Skill dir below = this folder. Projects live in `videos/<slug>/` at the repo
+root (create it). The user follows the session in the Claude app, so put
+deliverables there, not in /tmp.
+
+## Step 1: Topic → script (send it to the user before making any images)
+Write `videos/<slug>/script.md` in **Roman-script Hinglish**. Write it the
+way people talk ("Toh basically...", "Socho zara", "Aur yahin pe twist
+aata hai"), with English for nouns and numbers where people say them in
+English. No pure shuddh Hindi, no pure English sentences.
+
+Structure (45-60 s ≈ 120-160 words):
+1. **Hook 0-3 s.** Start on the weirdest image or result, as a mystery.
+   ("Ek sarkaar ne saanp khatam karne ke liye paise diye... aur saanp badh gaye.")
+2. **Setup.** Who, where, when, in 2-3 lines.
+3. **Problem**, then **2-3 escalating attempts** (each a little funny).
+4. **Twist / trick**, the clever or ironic turn.
+5. **Reaction escalates** (one → ten → everyone).
+6. **Payoff + one-line lesson.**
+7. **Loop line** that leads naturally back into the hook's first words.
+
+Rules: every line must be fact-checked. Use "kehte hain" for legends and
+anecdotes, never invent numbers, and say only documented facts about living
+people or companies. One line = one shot, so keep lines short (3-8 words).
+Mark punch words with `*word*` (yellow captions).
+
+Line format (see `templates/script.md`):
+```
+[S07 motion=punch big="₹ INAAM" prompt="poster on wall: reward for every dead cobra"] Toh unhone ek order nikala: har cobra pe *inaam*.
+```
+- `motion`: push_in, pull_out, pan_left, pan_right, pan_up, pan_down, punch (hit on punchlines), shake (chaos), static
+- `big`: giant yellow overlay text for stats or reveals (use sparingly)
+- `prompt`: what the picture shows (feeds step 2)
+
+Also give the user: 3 title options, a thumbnail idea, and a 2-line
+description with hashtags. They record the VO from this script.
+
+## Step 2: Visuals
+Build each shot's prompt from the template in `references/visual-bible.md`
+(our own warm-brown-skinned cartoon characters in a 3D diorama world). Cycle
+shot types: wide → two-shot → reaction close-up → prop macro → crowd.
+
+Generation (Higgsfield MCP tools are available in this environment):
+1. `get_memory` once; check `balance`, then `estimate_image_cost` /
+   `estimate_video_cost` for the whole batch, and **tell the user the
+   credit cost and get a yes before generating**.
+2. Recurring characters: make a character sheet once (preset
+   `/character-sheet`), then pass it as the reference on every shot so faces match.
+3. `generate_image_batch`, aspect ratio 9:16, one image per shot →
+   save as `videos/<slug>/shots/S01.png`, ...
+4. Hero shots only (hook, twist, loop): `generate_video` image-to-video,
+   5 s, prompt = camera move + one small action → `shots/S01.mp4`.
+   An `.mp4` beats a `.png` with the same ID.
+5. Look at every image before using it: wrong era, garbled text, or extra
+   limbs means regenerate.
+
+No generator available? Render anyway. Missing shots become labelled
+placeholder cards, so timing can be reviewed first.
+
+## Step 3: Sync the user's voiceover
+Save the VO as `videos/<slug>/vo.mp3` (or .wav/.m4a). Then:
+```bash
+python3 <skill>/scripts/align_vo.py --audio videos/<slug>/vo.mp3 \
+  --script videos/<slug>/script.md --out videos/<slug>/words.json
+```
+- `--engine auto` tries Whisper word timestamps (faster-whisper or
+  openai-whisper, `--lang hi`) and matches them to the script words
+  (Devanagari is transliterated when `indic_transliteration` is installed).
+  If no model can load, it falls back to `proportional`: silence detection
+  plus letter-count spreading, fine when the VO follows the script.
+- Whisper needs its model download hosts allowed (huggingface.co for
+  faster-whisper, openaipublic.azureedge.net for openai-whisper) and
+  `pip install faster-whisper indic_transliteration`.
+- If the user went off-script, edit `script.md` to match what they actually
+  said, then re-run (captions come from the script text).
+- Check `match_rate` in the output. Below 70%, listen to a few spots and
+  fix the script text.
+
+## Step 4: Render
+```bash
+python3 <skill>/scripts/render.py --project videos/<slug> --preview   # fast check
+python3 <skill>/scripts/render.py --project videos/<slug> \
+  [--music bed.mp3] [--whoosh whoosh.wav]                             # final
+```
+Each cut lands 2 frames before the first word of its line. Captions are
+Poppins ExtraBold, white with a black stroke, pop-in, at 66% height.
+Output: `videos/<slug>/out/final.mp4` (1080×1920, 30 fps, H.264/AAC). Music
+ducks under the voice automatically. Only use music and SFX the user owns or
+that are licensed for YouTube (YouTube Audio Library).
+
+QA before handing over: pull frames at 2-3 timestamps and look at them
+(captions readable and not under the UI, no placeholder left, last line
+flows into the first), and confirm the length matches the VO. Then send the
+file to the user.
+
+## Do not
+- Copy the reference creator's characters, logo, name or script.
+- Use real people's photoreal likeness. Use a cartoon caricature plus a name placard.
+- Invent facts or figures to make a story better.
+- Spend generation credits without the user's go-ahead on the cost.
