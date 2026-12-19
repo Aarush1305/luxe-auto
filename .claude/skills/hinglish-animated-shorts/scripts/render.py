@@ -131,9 +131,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         big = s["opts"].get("big")
         if big:
             t0, t1 = shot_times[s["id"]]
-            anim = ("{\\an5\\pos(%d,%d)\\fscx40\\fscy40"
+            fs = min(230, int(1500 / max(1, len(big) * 0.62)))
+            anim = ("{\\an5\\pos(%d,%d)\\fs%d\\fscx40\\fscy40"
                     "\\t(0,140,\\fscx112\\fscy112)\\t(140,240,\\fscx100\\fscy100)}"
-                    % (W // 2, int(H * 0.40)))
+                    % (W // 2, int(H * 0.40), fs))
             lines.append(f"Dialogue: 2,{ass_time(t0)},{ass_time(t1)},Big,,0,0,0,,"
                          f"{anim}{ass_escape(big)}")
     with open(path, "w", encoding="utf-8") as fh:
