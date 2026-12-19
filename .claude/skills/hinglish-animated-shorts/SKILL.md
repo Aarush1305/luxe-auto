@@ -21,7 +21,7 @@ way people talk ("Toh basically...", "Socho zara", "Aur yahin pe twist
 aata hai"), with English for nouns and numbers where people say them in
 English. No pure shuddh Hindi, no pure English sentences.
 
-Structure (45-60 s ≈ 120-160 words):
+Structure (45-60 s ≈ 150-190 words; the reference runs at about 230 wpm, Hinglish reads a bit slower):
 1. **Hook 0-3 s.** Start on the weirdest image or result, as a mystery.
    ("Ek sarkaar ne saanp khatam karne ke liye paise diye... aur saanp badh gaye.")
 2. **Setup.** Who, where, when, in 2-3 lines.

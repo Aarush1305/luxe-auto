@@ -60,7 +60,7 @@ design (see `visual-bible.md`).
 - Key words in yellow; stats get a giant yellow number in the upper middle.
 
 ## Audio
-- A single narrator, conversational and fast (about 150-170 words per minute),
+- A single narrator, very fast: measured with Whisper at 77 words in the first 20 s (about 230 words per minute),
   with dramatic pauses before reveals.
 - A light music bed under the voice, plus small foley (whoosh on cuts,
   "ding" on reveals, crowd murmur).

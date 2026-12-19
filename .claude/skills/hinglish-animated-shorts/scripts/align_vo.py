@@ -93,18 +93,27 @@ def proportional(words, audio):
     return out
 
 
+def pcm16k(path):
+    """Decode with ffmpeg ourselves (avoids PyAV version mismatches)."""
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1",
+                          "-ar", "16000", "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.float32).copy()
+
+
 def load_whisper_words(audio, lang, model_name):
     try:
         from faster_whisper import WhisperModel
         model = WhisperModel(model_name, compute_type="int8")
-        segs, _ = model.transcribe(audio, language=lang, word_timestamps=True)
+        segs, _ = model.transcribe(pcm16k(audio), language=lang, word_timestamps=True)
         return [{"text": w.word.strip(), "start": w.start, "end": w.end}
                 for s in segs for w in (s.words or [])]
     except ImportError:
         pass
     import whisper  # openai-whisper
     model = whisper.load_model(model_name)
-    res = model.transcribe(audio, language=lang, word_timestamps=True)
+    res = model.transcribe(pcm16k(audio), language=lang, word_timestamps=True)
     return [{"text": w["word"].strip(), "start": w["start"], "end": w["end"]}
             for s in res["segments"] for w in s.get("words", [])]
 
