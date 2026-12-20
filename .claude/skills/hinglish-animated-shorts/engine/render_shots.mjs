@@ -14,10 +14,10 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((a, v, i, arr) => {
 const proj = path.resolve(args.project);
 const ENGINE = path.dirname(new URL(import.meta.url).pathname);
 const FPS = +(args.fps || 30), SECS = +(args.seconds || 3.5);
-const types = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.json': 'application/json' };
+const types = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.ttf': 'font/ttf' };
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent(req.url.split('?')[0]);
-  const file = u.startsWith('/proj/') ? path.join(proj, u.slice(6)) : path.join(ENGINE, u === '/' ? 'index.html' : u);
+  const file = u.startsWith('/proj/') ? path.join(proj, u.slice(6)) : u.startsWith('/assets/') ? path.join(ENGINE, '..', u) : path.join(ENGINE, u === '/' ? 'index.html' : u);
   fs.readFile(file, (e, d) => { if (e) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' }); res.end(d); });
 }).listen(0);
 const port = server.address().port;
@@ -43,8 +43,9 @@ for (const id of ids) {
   const own = await page.evaluate(i => window.setupShot(i), id);
   const secs = own || fit[id] || SECS, n = Math.round(secs * FPS);
   if (args.stills) {
-    const d = await page.evaluate(([t, s]) => window.renderFrame(t, s), [0.5, secs * 0.5]);
-    fs.writeFileSync(path.join(proj, 'shots', `${id}_still.jpg`), Buffer.from(d.split(',')[1], 'base64'));
+    const at = String(args.at || '0.5').split(',').map(Number);
+    for (const [k, tt] of at.entries()) { const d = await page.evaluate(([t, s]) => window.renderFrame(t, s), [tt, secs * tt]);
+      fs.writeFileSync(path.join(proj, 'shots', at.length > 1 ? `${id}_still${k}.jpg` : `${id}_still.jpg`), Buffer.from(d.split(',')[1], 'base64')); }
     console.log(`[shots] ${id} still ${(Date.now() - t0) / 1000}s`); continue;
   }
   const out = path.join(proj, 'shots', `${id}.mp4`);

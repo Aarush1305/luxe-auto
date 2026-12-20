@@ -28,6 +28,11 @@ const OUTFITS = {
   mascot:   { body: '#f1e8d6', fold: '#cfc0a2', vest: '#c8962a', vestDark: '#9c7020', hat: 'none', legs: '#ece2cf', dhoti: true, shoes: '#6b4226', tache: 'thick', glasses: true, hair: '#2a1d17', grey: true },
   soldier:  { body: '#5d6b3a', fold: '#46512b', hat: 'helmet', hatCol: '#4c5a2e', legs: '#55623a', shoes: '#1f1a12', boots: true, belt: '#3a3320', webbing: '#8a8152', pockets: true },
   villager: { body: '#4f7fa8', fold: '#3c6386', hat: 'none', legs: '#ebe1cc', dhoti: true, shoes: '#6b4226', hair: '#2a1d17' },
+  thief:    { body: '#2b2d33', fold: '#1c1d22', hat: 'hardhat', hatCol: '#f2f1ea', legs: '#2f3138', shoes: '#151515', boots: true, hiviz: '#e8e23a', mask: '#1d1e22', gloves: '#202022' },
+  police:   { body: '#1f2f5a', fold: '#15213f', hat: 'cap', hatCol: '#1a2648', band: '#1a2648', legs: '#1a2442', shoes: '#101010', boots: true, belt: '#151515', pockets: true, badge: true, cuff: '#15213f', tache: 'thin' },
+  museum:   { body: '#2a2a32', fold: '#1c1c22', hat: 'none', hair: '#2a1d17', legs: '#24242a', shoes: '#111111', lapels: true, badge: true },
+  tourist:  { body: '#3e8ed0', fold: '#2c6ea6', hat: 'none', hair: '#4a3020', legs: '#c9b48a', shoes: '#e8e8e8', camera: true },
+  tourist2: { body: '#e86a8a', fold: '#c04a6a', hat: 'none', hair: '#6a3a1a', bun: true, legs: '#3a4a6a', shoes: '#f0f0f0' },
   woman:    { body: '#c0436a', fold: '#932c4f', hat: 'none', legs: '#c0436a', skirt: true, shoes: '#6b4226', hair: '#24160f', bun: true, dupatta: '#f2b84a', bindi: true },
 };
 
@@ -110,6 +115,10 @@ function drawHead(ctx, o, expr, blink, talk) {
     for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(cx - 200 + i * 70, cy - 250 + Math.abs(i - 2.5) * 12); ctx.quadraticCurveTo(cx - 170 + i * 70, cy - 300, cx - 120 + i * 70, cy - 290); ctx.stroke(); }
   }
   drawFace(ctx, o, expr, cx, cy, blink, talk);
+  if (o.mask) { ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, R + 2, R * 1.04 + 2, 0, 0, 7); ctx.clip();
+    ctx.beginPath(); ctx.moveTo(cx - R - 10, cy + 55); ctx.quadraticCurveTo(cx, cy + 20, cx + R + 10, cy + 55); ctx.lineTo(cx + R + 10, cy + R * 1.2); ctx.lineTo(cx - R - 10, cy + R * 1.2); ctx.closePath(); fs(ctx, o.mask);
+    paintVolume(ctx, cx - R, cy + 20, cx + R, cy + R * 1.1, { light: 0.25, dark: 0.4 }); for (let i = 0; i < 5; i++) curve(ctx, [cx - 200, cy + 110 + i * 40], [cx, cy + 90 + i * 40], [cx + 200, cy + 110 + i * 40], 4, 'rgba(255,255,255,0.06)');
+    ctx.restore(); }
   drawHat(ctx, o, cx, cy, R);
 }
 
@@ -238,6 +247,13 @@ function drawHat(ctx, o, cx, cy, R) {
     ctx.restore();
     ctx.beginPath(); ctx.ellipse(cx + 40, top + 90, 26, 34, 0.3, 0, 7); fs(ctx, '#f2c24b', 6); // jewel
     ctx.beginPath(); ctx.arc(cx + 40, top + 90, 10, 0, 7); ctx.fillStyle = '#c0282d'; ctx.fill();
+  } else if (o.hat === 'hardhat') {
+    ctx.beginPath(); ctx.moveTo(cx - R * 0.95, cy - R * 0.38); ctx.bezierCurveTo(cx - R * 1.0, cy - R * 1.45, cx + R * 1.0, cy - R * 1.45, cx + R * 0.95, cy - R * 0.38); ctx.closePath(); fs(ctx, o.hatCol);
+    ctx.save(); ctx.clip(); paintVolume(ctx, cx - R, cy - R * 1.3, cx + R, cy - R * 0.38, { light: 0.55, dark: 0.35 });
+    ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(cx - 40, cy - R * 1.3, 80, R); ctx.restore();
+    line(ctx, [[cx - 30, cy - R * 1.05], [cx - 30, cy - R * 0.45]], 6, 'rgba(60,50,40,0.35)'); line(ctx, [[cx + 30, cy - R * 1.05], [cx + 30, cy - R * 0.45]], 6, 'rgba(60,50,40,0.35)');
+    rr(ctx, cx - R * 1.12, cy - R * 0.44, R * 2.24, 50, 24); fs(ctx, o.hatCol);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.ellipse(cx - 120, cy - R * 0.95, 60, 22, -0.5, 0, 7); ctx.fill();
   } else if (o.hat === 'cap') {
     ctx.beginPath(); ctx.moveTo(cx - R * 1.0, cy - R + 90);
     ctx.bezierCurveTo(cx - R * 1.15, cy - R - 120, cx + R * 1.15, cy - R - 120, cx + R * 1.0, cy - R + 90); ctx.closePath();
@@ -299,6 +315,15 @@ function drawTorso(ctx, o) {
     for (let i = 0; i < 5; i++) button(ctx, 625, 960 + i * 75, 11, '#e8d9b0');
     ctx.beginPath(); ctx.moveTo(470, 1120); ctx.lineTo(540, 1120); ctx.stroke(); line(ctx, [[470, 1120], [545, 1120]], 6);
   }
+  if (o.hiviz) {
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(600 + sd * 160, 902); ctx.lineTo(600 + sd * 40, 915); ctx.lineTo(600 + sd * 14, 1390); ctx.lineTo(600 + sd * 205, 1395); ctx.quadraticCurveTo(600 + sd * 195, 1100, 600 + sd * 160, 902); ctx.closePath(); fs(ctx, o.hiviz);
+      ctx.save(); ctx.clip(); paintVolume(ctx, 380, 900, 820, 1400, { light: 0.35, dark: 0.25 });
+      for (const yy of [1170, 1290]) { ctx.fillStyle = '#d8dde2'; ctx.fillRect(380, yy, 440, 34); ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(380, yy + 4, 440, 8); }
+      ctx.fillStyle = '#d8dde2'; ctx.fillRect(600 + sd * 95 - 17, 900, 34, 270); ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(600 + sd * 95 - 13, 900, 8, 270); ctx.restore(); }
+    line(ctx, [[600, 915], [600, 1390]], 6, 'rgba(40,40,20,0.5)');
+  }
+  if (o.badge) { ctx.beginPath(); ctx.moveTo(690, 1010); ctx.lineTo(720, 1000); ctx.lineTo(750, 1010); ctx.lineTo(745, 1050); ctx.lineTo(720, 1068); ctx.lineTo(695, 1050); ctx.closePath(); fs(ctx, '#e8c25a', 6); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(705, 1012, 10, 20); }
+  if (o.camera) { line(ctx, [[470, 905], [690, 1130]], 10, '#1a1a1a'); line(ctx, [[730, 905], [690, 1130]], 10, '#1a1a1a'); rr(ctx, 620, 1110, 150, 100, 16); fs(ctx, '#2a2a2a', 7); ctx.beginPath(); ctx.arc(695, 1160, 34, 0, 7); fs(ctx, '#111', 6); ctx.beginPath(); ctx.arc(685, 1150, 10, 0, 7); ctx.fillStyle = 'rgba(160,200,255,0.8)'; ctx.fill(); }
   if (o.lapels) {
     for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(600 + s * 120, 900); ctx.lineTo(600 + s * 8, 1010); ctx.lineTo(600 + s * 70, 1000); ctx.lineTo(600 + s * 140, 930); ctx.closePath(); fs(ctx, o.fold, 6); }
     ctx.beginPath(); ctx.moveTo(560, 905); ctx.lineTo(600, 990); ctx.lineTo(640, 905); ctx.closePath(); fs(ctx, '#e9e0cc', 5);
@@ -340,13 +365,13 @@ function drawArm(ctx, o, side, pose) {
     rr(ctx, px - 46, py + sleeveEnd - 22, 92, 34, 14); fs(ctx, o.fold, 7);
   } else if (o.cuff) { rr(ctx, px - 44, py + sleeveEnd - 30, 88, 34, 10); fs(ctx, o.cuff, 7); }
   // mitten hand with thumb (thumb faces the body)
-  const hy = py + len, th = side < 0 ? 1 : -1;
+  const hy = py + len, th = side < 0 ? 1 : -1, HS = o.gloves || SKIN;
   if (pose === 'point_up' && side > 0 || pose === 'thumbs' && side > 0) {
-    ctx.beginPath(); ctx.ellipse(px, hy, 40, 44, 0, 0, 7); fs(ctx, SKIN);
-    rr(ctx, px - 14, hy + 20, 28, 90, 14); fs(ctx, SKIN, 7); // index finger along the arm
+    ctx.beginPath(); ctx.ellipse(px, hy, 40, 44, 0, 0, 7); fs(ctx, HS);
+    rr(ctx, px - 14, hy + 20, 28, 90, 14); fs(ctx, HS, 7); // index finger along the arm
   } else {
-    ctx.beginPath(); ctx.ellipse(px + th * 30, hy - 14, 18, 26, th * 0.6, 0, 7); fs(ctx, SKIN, 7);
-    ctx.beginPath(); ctx.ellipse(px, hy, 42, 48, 0, 0, 7); fs(ctx, SKIN);
+    ctx.beginPath(); ctx.ellipse(px + th * 30, hy - 14, 18, 26, th * 0.6, 0, 7); fs(ctx, HS, 7);
+    ctx.beginPath(); ctx.ellipse(px, hy, 42, 48, 0, 0, 7); fs(ctx, HS);
     for (const k of [-14, 6]) curve(ctx, [px + k, hy + 28], [px + k + 4, hy + 40], [px + k + 10, hy + 44], 4, 'rgba(110,60,40,0.6)');
   }
   ctx.save(); ctx.beginPath(); ctx.ellipse(px, hy, 40, 46, 0, 0, 7); ctx.clip(); paintVolume(ctx, px - 44, hy - 48, px + 44, hy + 48, { light: 0.3, dark: 0.3 }); ctx.restore();
@@ -419,6 +444,27 @@ function drawProp(prop) {
     ctx.beginPath(); ctx.moveTo(110, 50); ctx.lineTo(150, 10); ctx.lineTo(190, 50); fs(ctx, '#c0563a', 7);
     return { canvas: c, box, pivot: [150, 30], upright: true };
   }
+  if (prop === 'grinder') {
+    const box = [0, 0, 420, 260]; const [c, ctx] = mk(box);
+    rr(ctx, 40, 100, 240, 70, 30); fs(ctx, '#2c6fd0', 8); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(60, 108, 200, 10);
+    for (let i = 0; i < 5; i++) line(ctx, [[90 + i * 26, 120], [90 + i * 26, 152]], 5, '#123a7a');
+    rr(ctx, 270, 95, 50, 80, 12); fs(ctx, '#3a3a3a', 7); ctx.beginPath(); ctx.arc(330, 135, 95, 0, 7); fs(ctx, '#b9bec4', 8);
+    ctx.beginPath(); ctx.arc(330, 135, 22, 0, 7); fs(ctx, '#555', 6); ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(330, 135, 70, 3.6, 4.6); ctx.stroke();
+    rr(ctx, 120, 160, 40, 90, 14); fs(ctx, '#3a3a3a', 7);
+    return { canvas: c, box, pivot: [140, 220], upright: true };
+  }
+  if (prop === 'torch') {
+    const box = [0, 0, 300, 220]; const [c, ctx] = mk(box);
+    rr(ctx, 30, 70, 90, 140, 30); fs(ctx, '#c8202a', 8); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(45, 85, 14, 110);
+    rr(ctx, 110, 90, 150, 26, 10); fs(ctx, '#d4a73a', 7); ctx.beginPath(); ctx.moveTo(258, 103); ctx.lineTo(298, 88); ctx.lineTo(298, 118); ctx.closePath(); fs(ctx, '#ffd36a', 4);
+    return { canvas: c, box, pivot: [75, 190], upright: true, glow: true };
+  }
+  if (prop === 'sack') {
+    const box = [0, 0, 300, 320]; const [c, ctx] = mk(box);
+    ctx.beginPath(); ctx.moveTo(120, 40); ctx.quadraticCurveTo(20, 140, 50, 280); ctx.quadraticCurveTo(150, 320, 250, 280); ctx.quadraticCurveTo(280, 140, 180, 40); ctx.closePath(); fs(ctx, '#1e1e22');
+    ctx.save(); ctx.clip(); paintVolume(ctx, 20, 40, 280, 320, { light: 0.25, dark: 0.45 }); ctx.restore(); line(ctx, [[115, 45], [185, 45]], 14, '#3a3a3a');
+    return { canvas: c, box, pivot: [150, 30], upright: true };
+  }
   return null;
 }
 
@@ -436,6 +482,8 @@ const POSES = {
   shrug:      [[450, 950, 280, 1060], [750, 950, 920, 1060]],
   wave:       [[450, 950, 410, 1250], [750, 950, 960, 720]],
   present:    [[450, 950, 290, 1140], [750, 950, 790, 1250]],
+  work:       [[450, 950, 560, 1120], [750, 950, 960, 900]],
+  run:        [[450, 950, 330, 1150], [750, 950, 900, 1120]],
 };
 export function poseAngles(pose) {
   const p = POSES[pose] || POSES.down;

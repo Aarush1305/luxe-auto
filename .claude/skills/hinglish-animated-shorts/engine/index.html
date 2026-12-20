@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
-<style>html,body{margin:0;background:#000}canvas{width:270px}</style></head>
+<style>@font-face{font-family:Poppins;font-weight:900;src:url(/assets/fonts/Poppins-Black.ttf)}@font-face{font-family:Poppins;font-weight:800;src:url(/assets/fonts/Poppins-ExtraBold.ttf)}html,body{margin:0;background:#000}canvas{width:270px}</style></head>
 <body><canvas id="out" width="1080" height="1920"></canvas>
 <script type="module">
 import { Engine } from '/engine.js';
 const E = new Engine(document.getElementById('out'));
 await E.loadModels();
+try { await document.fonts.load('900 100px Poppins'); await document.fonts.load('800 100px Poppins'); } catch (e) {}
 const mod = await import('/proj/scenes.js?v=' + Date.now());
 window.shotIds = Object.keys(mod.shots);
 window.setupShot = (id) => { E.reset(); const spec = mod.shots[id](E); E.setShot(spec); return spec.seconds || null; };
 window.renderFrame = (t, sec) => { E.frame(t, sec); return document.getElementById('out').toDataURL('image/jpeg', 0.9); };
-window.ready = true;
+window.E = E; window.ready = true;
 </script></body></html>

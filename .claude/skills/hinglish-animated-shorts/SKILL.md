@@ -122,6 +122,28 @@ War and action kit:
 3. Missing a building block? Add it to `engine/engine.js` (keep it generic)
    rather than inside one video's scenes.
 
+#### Heist / museum kit (`engine/heist.js`, import in scenes.js as `import * as K from '/heist.js'`)
+Metres scale (characters `h: 1.8`). Builders: `louvreCourt` (glass pyramid + wet reflective paving + palace
+wings), `facade` (classical bays, pilasters, mansard roof, dormers, pavilions, optional balcony), `seineQuay`,
+`parisSkyline`, `liftTruck` (`userData.setLift(u)`, `.platform`, `.tilt`), `cone`, `scooter`, `policeCar`,
+`apolloGallery` (gilded vault, damask walls, portraits, reflective parquet), `vitrine`, jewels
+(`necklace`, `tiara`, `crown` with twinkling sparkles), `jewelStage` (black studio + bokeh for macro shots),
+`stopwatch`, `sparks`, `shatter`, `flames`, `airport`, `lab` + `dnaHelix` + `evidence`, `jail`,
+`questionMark`. Overlay helpers: `title` (glossy gold/red/blue text with moving shine), `stamp`, `noCam`,
+`scanUI`, `fingerprint`.
+New outfits: `thief` (hi-vis vest, white hard hat, face mask, gloves), `police`, `museum`, `tourist`,
+`tourist2`; props `grinder`, `torch`, `sack`; poses `work`, `run`.
+
+#### Rules learned on the Louvre video
+- **<= 2 s per visual**: a shot can hold hard cuts with `cams: [{until: 0.5, from, to, look, ...}, {...}]`.
+- Draw title cards in the shot `overlay` (glossy) and leave `big=` out of script.md, or they double up.
+- A point light that ends up exactly on a surface makes NaN pixels and bloom turns the frame black. The
+  composer now has a NaN/Inf guard pass, but still keep lights a little off characters and props.
+- Exterior scenes in metres need a front fill light; the sun preset alone leaves facades dark.
+- QA before the long render: `render_shots.mjs --stills --scale 0.4 --at 0.25,0.8` gives one still per cut.
+- No VO yet? Write an estimated `words.json` (about 3.1 words/s) so `--fit` can size clips; re-run
+  align + `--fit` once the real VO arrives.
+
 ### B. AI images (Higgsfield, costs credits)
 Build each shot's prompt from the template in `references/visual-bible.md`
 (our own warm-brown-skinned cartoon characters in a 3D diorama world). Cycle

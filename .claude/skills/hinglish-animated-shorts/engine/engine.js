@@ -788,8 +788,12 @@ export class Engine {
 
   // ---------- frame ----------
   frame(t, sec) {
-    const spec = this.spec; const c = spec.cam || {};
-    const e = (ease[c.ease || 'inout'])(t);
+    const spec = this.spec; let c = spec.cam || {}, tc = t;
+    // cams: [{until, from, to, ...}, ...] = hard cuts between camera set-ups inside one shot
+    if (spec.cams) { let a = 0; for (let i = 0; i < spec.cams.length; i++) { const cc = spec.cams[i], u = cc.until ?? (i + 1) / spec.cams.length;
+      if (t <= u || i === spec.cams.length - 1) { c = cc; tc = Math.min(1, Math.max(0, (t - a) / Math.max(1e-4, u - a))); this.camIndex = i; break; } a = u; } }
+    this.camT = tc;
+    const e = (ease[c.ease || 'inout'])(tc);
     const from = c.from, to = c.to || c.from, look = c.look || [0, 0, 0], lookTo = c.lookTo || look;
     this.camera.fov = lerp(c.fov || 40, c.fovTo || c.fov || 40, e); this.camera.updateProjectionMatrix();
     this.camera.position.set(lerp(from[0], to[0], e), lerp(from[1], to[1], e), lerp(from[2], to[2], e));
@@ -819,6 +823,9 @@ export class Engine {
   buildComposer() {
     const c = new EffectComposer(this.renderer); c.setPixelRatio(this.renderer.getPixelRatio()); c.setSize(W, H);
     c.addPass(new RenderPass(this.scene, this.camera));
+    // guard: a light sitting exactly on a surface can produce NaN/Inf pixels that bloom spreads over the whole frame
+    c.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); if (any(isnan(c)) || any(isinf(c))) c = vec4(0.,0.,0.,1.); gl_FragColor = clamp(c, 0., 40.); }' }));
     this.bokeh = new BokehPass(this.scene, this.camera, { focus: 50, aperture: 0.0005, maxblur: 0.01 }); c.addPass(this.bokeh);
     const night = this.preset === 'night';
     c.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), night ? 0.45 : 0.25, 0.5, night ? 0.82 : 0.9));
