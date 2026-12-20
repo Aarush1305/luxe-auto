@@ -26,7 +26,7 @@
 [S31 sfx=grinder@0.0-0.38+glass@0.4+ding@0.65 motion=orbit] Doosra case. Rani Hortense aur Marie-Amélie ka sapphire taaj... necklace aur earring.
 [S33 sfx=tick@0.0-0.95/7+boom@0.55 motion=push_in] Andar sirf 4 minute. Ab bhaago.
 [S36 sfx=scooter@0-1+whoosh@0.45 motion=push_in] Lift se neeche. Do scooter ready. Aur gayab.
-[S38 sfx=step@0.03-0.45/6+clank@0.77 hush=1 motion=push_in] Par bhaagte bhaagte... Empress Eugénie ka heeron wala taaj gir gaya.
+[S38 sfx=step@0.03-0.6/8+clank@0.76+clank@0.85 hush=1 motion=push_in] Par bhaagte bhaagte... Empress Eugénie ka heeron wala taaj gir gaya.
 [S39 sfx=whoosh@0.25+fire@0.25-1 motion=push_in] Jaate jaate truck ko aag lagane ki koshish ki. Saare saboot jalane ke liye.
 [S41 sfx=fire+step@0.03-0.6/7+boom@0.6 motion=push_in] Par ek museum worker ne rok diya.
 [S43 sfx=riser+ding@0.4 motion=push_in] Aur peeche chhoot gaya... helmet, gloves, peeli jacket, blowtorch.

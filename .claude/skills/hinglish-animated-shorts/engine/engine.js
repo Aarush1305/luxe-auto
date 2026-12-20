@@ -520,7 +520,7 @@ export class Engine {
       neck.position.y = (hy - RIG.neck[1]) * k + Math.sin(sec * 2.4 + phase) * h * 0.003;
       const s = 1 + Math.sin(sec * 5 + phase) * bob * 0.5; inner.scale.y = s;
     } };
-    this.sprites.push(spr); return root;
+    root.userData.hand = hand; this.sprites.push(spr); return root;
   }
   crowd(n, { center = [0, 0, 0], spread = [20, 10], types = ['worker'], h = 3, prop = null, pose = 'down', expr = 'neutral', move = null, run = false, scatter = 0, talk = false, wave = false } = {}) {
     const out = [];

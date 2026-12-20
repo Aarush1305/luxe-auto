@@ -1146,3 +1146,8 @@ export function jewelRoom(E, { col = '#ffd9a0', pedestal = true, ped = 0.95 } = 
   E.renderer.toneMappingExposure = 0.85;
   E.preset = 'interior';
 }
+
+// a single loose cut stone (for jewels knocked off a piece)
+export function looseGem(E, { r = 0.012, kind = 'diamond' } = {}) {
+  const m = new THREE.Mesh(gemGeo.diamond, gm(E, kind)); m.scale.setScalar(r); m.castShadow = true; E.scene.add(m); return m;
+}

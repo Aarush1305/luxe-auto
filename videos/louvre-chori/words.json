@@ -1,1967 +1,1967 @@
 {
-"engine": "estimate",
-"match_rate": 0,
-"duration": 89.06,
-"words": [
-{
-"text": "7",
-"highlight": false,
-"shot": "S01",
-"start": 0.15,
-"end": 0.284
-},
-{
-"text": "minute.",
-"highlight": false,
-"shot": "S01",
-"start": 0.314,
-"end": 0.618
-},
-{
-"text": "Bas",
-"highlight": false,
-"shot": "S01",
-"start": 0.808,
-"end": 1.01
-},
-{
-"text": "7",
-"highlight": false,
-"shot": "S01",
-"start": 1.04,
-"end": 1.174
-},
-{
-"text": "minute.",
-"highlight": false,
-"shot": "S01",
-"start": 1.204,
-"end": 1.508
-},
-{
-"text": "Aur",
-"highlight": false,
-"shot": "S02",
-"start": 1.698,
-"end": 1.9
-},
-{
-"text": "duniya",
-"highlight": false,
-"shot": "S02",
-"start": 1.93,
-"end": 2.234
-},
-{
-"text": "ke",
-"highlight": false,
-"shot": "S02",
-"start": 2.264,
-"end": 2.432
-},
-{
-"text": "sabse",
-"highlight": false,
-"shot": "S02",
-"start": 2.462,
-"end": 2.732
-},
-{
-"text": "famous",
-"highlight": false,
-"shot": "S02",
-"start": 2.762,
-"end": 3.066
-},
-{
-"text": "museum",
-"highlight": false,
-"shot": "S02",
-"start": 3.096,
-"end": 3.4
-},
-{
-"text": "se...",
-"highlight": false,
-"shot": "S02",
-"start": 3.43,
-"end": 3.598
-},
-{
-"text": "₹900",
-"highlight": false,
-"shot": "S03",
-"start": 3.788,
-"end": 4.024
-},
-{
-"text": "crore",
-"highlight": false,
-"shot": "S03",
-"start": 4.054,
-"end": 4.324
-},
-{
-"text": "ke",
-"highlight": false,
-"shot": "S03",
-"start": 4.354,
-"end": 4.522
-},
-{
-"text": "shahi",
-"highlight": false,
-"shot": "S03",
-"start": 4.552,
-"end": 4.822
-},
-{
-"text": "gehne",
-"highlight": false,
-"shot": "S03",
-"start": 4.852,
-"end": 5.122
-},
-{
-"text": "gayab.",
-"highlight": false,
-"shot": "S03",
-"start": 5.152,
-"end": 5.422
-},
-{
-"text": "Par",
-"highlight": false,
-"shot": "S05",
-"start": 5.612,
-"end": 5.814
-},
-{
-"text": "asli",
-"highlight": false,
-"shot": "S05",
-"start": 5.844,
-"end": 6.08
-},
-{
-"text": "kahani",
-"highlight": false,
-"shot": "S05",
-"start": 6.11,
-"end": 6.414
-},
-{
-"text": "chori",
-"highlight": false,
-"shot": "S05",
-"start": 6.444,
-"end": 6.714
-},
-{
-"text": "nahi...",
-"highlight": false,
-"shot": "S05",
-"start": 6.744,
-"end": 6.98
-},
-{
-"text": "chori",
-"highlight": false,
-"shot": "S05",
-"start": 7.17,
-"end": 7.44
-},
-{
-"text": "ke",
-"highlight": false,
-"shot": "S05",
-"start": 7.47,
-"end": 7.638
-},
-{
-"text": "baad",
-"highlight": false,
-"shot": "S05",
-"start": 7.668,
-"end": 7.904
-},
-{
-"text": "ki",
-"highlight": false,
-"shot": "S05",
-"start": 7.934,
-"end": 8.102
-},
-{
-"text": "galtiyaan",
-"highlight": false,
-"shot": "S05",
-"start": 8.132,
-"end": 8.538
-},
-{
-"text": "hain.",
-"highlight": false,
-"shot": "S05",
-"start": 8.568,
-"end": 8.804
-},
-{
-"text": "19",
-"highlight": false,
-"shot": "S07",
-"start": 8.994,
-"end": 9.162
-},
-{
-"text": "October",
-"highlight": false,
-"shot": "S07",
-"start": 9.192,
-"end": 9.53
-},
-{
-"text": "2025.",
-"highlight": false,
-"shot": "S07",
-"start": 9.56,
-"end": 9.796
-},
-{
-"text": "Paris.",
-"highlight": false,
-"shot": "S07",
-"start": 9.986,
-"end": 10.256
-},
-{
-"text": "Louvre",
-"highlight": false,
-"shot": "S07",
-"start": 10.446,
-"end": 10.75
-},
-{
-"text": "museum.",
-"highlight": false,
-"shot": "S07",
-"start": 10.78,
-"end": 11.084
-},
-{
-"text": "Subah",
-"highlight": false,
-"shot": "S08",
-"start": 11.274,
-"end": 11.544
-},
-{
-"text": "9",
-"highlight": false,
-"shot": "S08",
-"start": 11.574,
-"end": 11.708
-},
-{
-"text": "baje",
-"highlight": false,
-"shot": "S08",
-"start": 11.738,
-"end": 11.974
-},
-{
-"text": "museum",
-"highlight": false,
-"shot": "S08",
-"start": 12.004,
-"end": 12.308
-},
-{
-"text": "khulta",
-"highlight": false,
-"shot": "S08",
-"start": 12.338,
-"end": 12.642
-},
-{
-"text": "hai.",
-"highlight": false,
-"shot": "S08",
-"start": 12.672,
-"end": 12.874
-},
-{
-"text": "Andar",
-"highlight": false,
-"shot": "S08",
-"start": 13.064,
-"end": 13.334
-},
-{
-"text": "hazaaron",
-"highlight": false,
-"shot": "S08",
-"start": 13.364,
-"end": 13.736
-},
-{
-"text": "tourists.",
-"highlight": false,
-"shot": "S08",
-"start": 13.766,
-"end": 14.138
-},
-{
-"text": "Bahar,",
-"highlight": false,
-"shot": "S11",
-"start": 14.328,
-"end": 14.598
-},
-{
-"text": "Seine",
-"highlight": false,
-"shot": "S11",
-"start": 14.628,
-"end": 14.898
-},
-{
-"text": "nadi",
-"highlight": false,
-"shot": "S11",
-"start": 14.928,
-"end": 15.164
-},
-{
-"text": "ki",
-"highlight": false,
-"shot": "S11",
-"start": 15.194,
-"end": 15.362
-},
-{
-"text": "taraf...",
-"highlight": false,
-"shot": "S11",
-"start": 15.392,
-"end": 15.662
-},
-{
-"text": "ek",
-"highlight": false,
-"shot": "S11",
-"start": 15.852,
-"end": 16.02
-},
-{
-"text": "truck",
-"highlight": false,
-"shot": "S11",
-"start": 16.05,
-"end": 16.32
-},
-{
-"text": "aakar",
-"highlight": false,
-"shot": "S11",
-"start": 16.35,
-"end": 16.62
-},
-{
-"text": "rukta",
-"highlight": false,
-"shot": "S11",
-"start": 16.65,
-"end": 16.92
-},
-{
-"text": "hai.",
-"highlight": false,
-"shot": "S11",
-"start": 16.95,
-"end": 17.152
-},
-{
-"text": "Truck",
-"highlight": false,
-"shot": "S12",
-"start": 17.342,
-"end": 17.612
-},
-{
-"text": "pe",
-"highlight": false,
-"shot": "S12",
-"start": 17.642,
-"end": 17.81
-},
-{
-"text": "furniture",
-"highlight": false,
-"shot": "S12",
-"start": 17.84,
-"end": 18.246
-},
-{
-"text": "chadhane",
-"highlight": false,
-"shot": "S12",
-"start": 18.276,
-"end": 18.648
-},
-{
-"text": "wali",
-"highlight": false,
-"shot": "S12",
-"start": 18.678,
-"end": 18.914
-},
-{
-"text": "lift",
-"highlight": false,
-"shot": "S12",
-"start": 18.944,
-"end": 19.18
-},
-{
-"text": "lagi",
-"highlight": false,
-"shot": "S12",
-"start": 19.21,
-"end": 19.446
-},
-{
-"text": "hai.",
-"highlight": false,
-"shot": "S12",
-"start": 19.476,
-"end": 19.678
-},
-{
-"text": "Chaar",
-"highlight": false,
-"shot": "S13",
-"start": 19.868,
-"end": 20.138
-},
-{
-"text": "aadmi.",
-"highlight": false,
-"shot": "S13",
-"start": 20.168,
-"end": 20.438
-},
-{
-"text": "Peeli",
-"highlight": false,
-"shot": "S13",
-"start": 20.628,
-"end": 20.898
-},
-{
-"text": "jacket,",
-"highlight": false,
-"shot": "S13",
-"start": 20.928,
-"end": 21.232
-},
-{
-"text": "helmet.",
-"highlight": false,
-"shot": "S13",
-"start": 21.262,
-"end": 21.566
-},
-{
-"text": "Bilkul",
-"highlight": false,
-"shot": "S13",
-"start": 21.756,
-"end": 22.06
-},
-{
-"text": "construction",
-"highlight": false,
-"shot": "S13",
-"start": 22.09,
-"end": 22.598
-},
-{
-"text": "workers",
-"highlight": false,
-"shot": "S13",
-"start": 22.628,
-"end": 22.966
-},
-{
-"text": "jaise.",
-"highlight": false,
-"shot": "S13",
-"start": 22.996,
-"end": 23.266
-},
-{
-"text": "Sadak",
-"highlight": false,
-"shot": "S16",
-"start": 23.456,
-"end": 23.726
-},
-{
-"text": "pe",
-"highlight": false,
-"shot": "S16",
-"start": 23.756,
-"end": 23.924
-},
-{
-"text": "orange",
-"highlight": false,
-"shot": "S16",
-"start": 23.954,
-"end": 24.258
-},
-{
-"text": "cones",
-"highlight": false,
-"shot": "S16",
-"start": 24.288,
-"end": 24.558
-},
-{
-"text": "laga",
-"highlight": false,
-"shot": "S16",
-"start": 24.588,
-"end": 24.824
-},
-{
-"text": "dete",
-"highlight": false,
-"shot": "S16",
-"start": 24.854,
-"end": 25.09
-},
-{
-"text": "hain.",
-"highlight": false,
-"shot": "S16",
-"start": 25.12,
-"end": 25.356
-},
-{
-"text": "Taaki",
-"highlight": false,
-"shot": "S16",
-"start": 25.546,
-"end": 25.816
-},
-{
-"text": "koi",
-"highlight": false,
-"shot": "S16",
-"start": 25.846,
-"end": 26.048
-},
-{
-"text": "shak",
-"highlight": false,
-"shot": "S16",
-"start": 26.078,
-"end": 26.314
-},
-{
-"text": "na",
-"highlight": false,
-"shot": "S16",
-"start": 26.344,
-"end": 26.512
-},
-{
-"text": "kare.",
-"highlight": false,
-"shot": "S16",
-"start": 26.542,
-"end": 26.778
-},
-{
-"text": "9:30.",
-"highlight": false,
-"shot": "S18",
-"start": 26.968,
-"end": 27.204
-},
-{
-"text": "Lift",
-"highlight": false,
-"shot": "S18",
-"start": 27.394,
-"end": 27.63
-},
-{
-"text": "upar",
-"highlight": false,
-"shot": "S18",
-"start": 27.66,
-"end": 27.896
-},
-{
-"text": "uthti",
-"highlight": false,
-"shot": "S18",
-"start": 27.926,
-"end": 28.196
-},
-{
-"text": "hai.",
-"highlight": false,
-"shot": "S18",
-"start": 28.226,
-"end": 28.428
-},
-{
-"text": "Do",
-"highlight": false,
-"shot": "S20",
-"start": 28.618,
-"end": 28.786
-},
-{
-"text": "aadmi",
-"highlight": false,
-"shot": "S20",
-"start": 28.816,
-"end": 29.086
-},
-{
-"text": "seedha",
-"highlight": false,
-"shot": "S20",
-"start": 29.116,
-"end": 29.42
-},
-{
-"text": "pahunchte",
-"highlight": false,
-"shot": "S20",
-"start": 29.45,
-"end": 29.856
-},
-{
-"text": "hain...",
-"highlight": false,
-"shot": "S20",
-"start": 29.886,
-"end": 30.122
-},
-{
-"text": "Apollo",
-"highlight": false,
-"shot": "S20",
-"start": 30.312,
-"end": 30.616
-},
-{
-"text": "Gallery",
-"highlight": false,
-"shot": "S20",
-"start": 30.646,
-"end": 30.984
-},
-{
-"text": "ki",
-"highlight": false,
-"shot": "S20",
-"start": 31.014,
-"end": 31.182
-},
-{
-"text": "balcony",
-"highlight": false,
-"shot": "S20",
-"start": 31.212,
-"end": 31.55
-},
-{
-"text": "tak.",
-"highlight": false,
-"shot": "S20",
-"start": 31.58,
-"end": 31.782
-},
-{
-"text": "Aur",
-"highlight": false,
-"shot": "S22",
-"start": 31.972,
-"end": 32.174
-},
-{
-"text": "yahan",
-"highlight": false,
-"shot": "S22",
-"start": 32.204,
-"end": 32.474
-},
-{
-"text": "pehli",
-"highlight": false,
-"shot": "S22",
-"start": 32.504,
-"end": 32.774
-},
-{
-"text": "badi",
-"highlight": false,
-"shot": "S22",
-"start": 32.804,
-"end": 33.04
-},
-{
-"text": "galti",
-"highlight": false,
-"shot": "S22",
-"start": 33.07,
-"end": 33.34
-},
-{
-"text": "museum",
-"highlight": false,
-"shot": "S22",
-"start": 33.37,
-"end": 33.674
-},
-{
-"text": "ki",
-"highlight": false,
-"shot": "S22",
-"start": 33.704,
-"end": 33.872
-},
-{
-"text": "thi...",
-"highlight": false,
-"shot": "S22",
-"start": 33.902,
-"end": 34.104
-},
-{
-"text": "Is",
-"highlight": false,
-"shot": "S22",
-"start": 34.294,
-"end": 34.462
-},
-{
-"text": "balcony",
-"highlight": false,
-"shot": "S22",
-"start": 34.492,
-"end": 34.83
-},
-{
-"text": "pe",
-"highlight": false,
-"shot": "S22",
-"start": 34.86,
-"end": 35.028
-},
-{
-"text": "ek",
-"highlight": false,
-"shot": "S22",
-"start": 35.058,
-"end": 35.226
-},
-{
-"text": "bhi",
-"highlight": false,
-"shot": "S22",
-"start": 35.256,
-"end": 35.458
-},
-{
-"text": "CCTV",
-"highlight": false,
-"shot": "S22",
-"start": 35.488,
-"end": 35.724
-},
-{
-"text": "camera",
-"highlight": false,
-"shot": "S22",
-"start": 35.754,
-"end": 36.058
-},
-{
-"text": "nahi",
-"highlight": false,
-"shot": "S22",
-"start": 36.088,
-"end": 36.324
-},
-{
-"text": "tha.",
-"highlight": false,
-"shot": "S22",
-"start": 36.354,
-"end": 36.556
-},
-{
-"text": "Angle",
-"highlight": false,
-"shot": "S23",
-"start": 36.746,
-"end": 37.016
-},
-{
-"text": "grinder",
-"highlight": false,
-"shot": "S23",
-"start": 37.046,
-"end": 37.384
-},
-{
-"text": "se",
-"highlight": false,
-"shot": "S23",
-"start": 37.414,
-"end": 37.582
-},
-{
-"text": "khidki",
-"highlight": false,
-"shot": "S23",
-"start": 37.612,
-"end": 37.916
-},
-{
-"text": "kaati.",
-"highlight": false,
-"shot": "S23",
-"start": 37.946,
-"end": 38.216
-},
-{
-"text": "Andar",
-"highlight": false,
-"shot": "S23",
-"start": 38.406,
-"end": 38.676
-},
-{
-"text": "ghuse.",
-"highlight": false,
-"shot": "S23",
-"start": 38.706,
-"end": 38.976
-},
-{
-"text": "Saamne",
-"highlight": false,
-"shot": "S25",
-"start": 39.166,
-"end": 39.47
-},
-{
-"text": "sone",
-"highlight": false,
-"shot": "S25",
-"start": 39.5,
-"end": 39.736
-},
-{
-"text": "se",
-"highlight": false,
-"shot": "S25",
-"start": 39.766,
-"end": 39.934
-},
-{
-"text": "bhari",
-"highlight": false,
-"shot": "S25",
-"start": 39.964,
-"end": 40.234
-},
-{
-"text": "Apollo",
-"highlight": false,
-"shot": "S25",
-"start": 40.264,
-"end": 40.568
-},
-{
-"text": "Gallery.",
-"highlight": false,
-"shot": "S25",
-"start": 40.598,
-"end": 40.936
-},
-{
-"text": "Grinder",
-"highlight": false,
-"shot": "S26",
-"start": 41.126,
-"end": 41.464
-},
-{
-"text": "se",
-"highlight": false,
-"shot": "S26",
-"start": 41.494,
-"end": 41.662
-},
-{
-"text": "do",
-"highlight": false,
-"shot": "S26",
-"start": 41.692,
-"end": 41.86
-},
-{
-"text": "glass",
-"highlight": false,
-"shot": "S26",
-"start": 41.89,
-"end": 42.16
-},
-{
-"text": "case",
-"highlight": false,
-"shot": "S26",
-"start": 42.19,
-"end": 42.426
-},
-{
-"text": "kaate.",
-"highlight": false,
-"shot": "S26",
-"start": 42.456,
-"end": 42.726
-},
-{
-"text": "Pehla",
-"highlight": false,
-"shot": "S26",
-"start": 42.916,
-"end": 43.186
-},
-{
-"text": "case.",
-"highlight": false,
-"shot": "S26",
-"start": 43.216,
-"end": 43.452
-},
-{
-"text": "Napoleon",
-"highlight": false,
-"shot": "S28",
-"start": 43.642,
-"end": 44.014
-},
-{
-"text": "ka",
-"highlight": false,
-"shot": "S28",
-"start": 44.044,
-"end": 44.212
-},
-{
-"text": "apni",
-"highlight": false,
-"shot": "S28",
-"start": 44.242,
-"end": 44.478
-},
-{
-"text": "biwi",
-"highlight": false,
-"shot": "S28",
-"start": 44.508,
-"end": 44.744
-},
-{
-"text": "Marie-Louise",
-"highlight": false,
-"shot": "S28",
-"start": 44.774,
-"end": 45.282
-},
-{
-"text": "ko",
-"highlight": false,
-"shot": "S28",
-"start": 45.312,
-"end": 45.48
-},
-{
-"text": "diya",
-"highlight": false,
-"shot": "S28",
-"start": 45.51,
-"end": 45.746
-},
-{
-"text": "hua...",
-"highlight": false,
-"shot": "S28",
-"start": 45.776,
-"end": 45.978
-},
-{
-"text": "emerald",
-"highlight": false,
-"shot": "S28",
-"start": 46.168,
-"end": 46.506
-},
-{
-"text": "aur",
-"highlight": false,
-"shot": "S28",
-"start": 46.536,
-"end": 46.738
-},
-{
-"text": "diamond",
-"highlight": false,
-"shot": "S28",
-"start": 46.768,
-"end": 47.106
-},
-{
-"text": "ka",
-"highlight": false,
-"shot": "S28",
-"start": 47.136,
-"end": 47.304
-},
-{
-"text": "necklace.",
-"highlight": false,
-"shot": "S28",
-"start": 47.334,
-"end": 47.706
-},
-{
-"text": "Doosra",
-"highlight": false,
-"shot": "S31",
-"start": 47.896,
-"end": 48.2
-},
-{
-"text": "case.",
-"highlight": false,
-"shot": "S31",
-"start": 48.23,
-"end": 48.466
-},
-{
-"text": "Rani",
-"highlight": false,
-"shot": "S31",
-"start": 48.656,
-"end": 48.892
-},
-{
-"text": "Hortense",
-"highlight": false,
-"shot": "S31",
-"start": 48.922,
-"end": 49.294
-},
-{
-"text": "aur",
-"highlight": false,
-"shot": "S31",
-"start": 49.324,
-"end": 49.526
-},
-{
-"text": "Marie-Amélie",
-"highlight": false,
-"shot": "S31",
-"start": 49.556,
-"end": 50.064
-},
-{
-"text": "ka",
-"highlight": false,
-"shot": "S31",
-"start": 50.094,
-"end": 50.262
-},
-{
-"text": "sapphire",
-"highlight": false,
-"shot": "S31",
-"start": 50.292,
-"end": 50.664
-},
-{
-"text": "taaj...",
-"highlight": false,
-"shot": "S31",
-"start": 50.694,
-"end": 50.93
-},
-{
-"text": "necklace",
-"highlight": false,
-"shot": "S31",
-"start": 51.12,
-"end": 51.492
-},
-{
-"text": "aur",
-"highlight": false,
-"shot": "S31",
-"start": 51.522,
-"end": 51.724
-},
-{
-"text": "earring.",
-"highlight": false,
-"shot": "S31",
-"start": 51.754,
-"end": 52.092
-},
-{
-"text": "Andar",
-"highlight": false,
-"shot": "S33",
-"start": 52.282,
-"end": 52.552
-},
-{
-"text": "sirf",
-"highlight": false,
-"shot": "S33",
-"start": 52.582,
-"end": 52.818
-},
-{
-"text": "4",
-"highlight": false,
-"shot": "S33",
-"start": 52.848,
-"end": 52.982
-},
-{
-"text": "minute.",
-"highlight": false,
-"shot": "S33",
-"start": 53.012,
-"end": 53.316
-},
-{
-"text": "Ab",
-"highlight": false,
-"shot": "S33",
-"start": 53.506,
-"end": 53.674
-},
-{
-"text": "bhaago.",
-"highlight": false,
-"shot": "S33",
-"start": 53.704,
-"end": 54.008
-},
-{
-"text": "Lift",
-"highlight": false,
-"shot": "S36",
-"start": 54.198,
-"end": 54.434
-},
-{
-"text": "se",
-"highlight": false,
-"shot": "S36",
-"start": 54.464,
-"end": 54.632
-},
-{
-"text": "neeche.",
-"highlight": false,
-"shot": "S36",
-"start": 54.662,
-"end": 54.966
-},
-{
-"text": "Do",
-"highlight": false,
-"shot": "S36",
-"start": 55.156,
-"end": 55.324
-},
-{
-"text": "scooter",
-"highlight": false,
-"shot": "S36",
-"start": 55.354,
-"end": 55.692
-},
-{
-"text": "ready.",
-"highlight": false,
-"shot": "S36",
-"start": 55.722,
-"end": 55.992
-},
-{
-"text": "Aur",
-"highlight": false,
-"shot": "S36",
-"start": 56.182,
-"end": 56.384
-},
-{
-"text": "gayab.",
-"highlight": false,
-"shot": "S36",
-"start": 56.414,
-"end": 56.684
-},
-{
-"text": "Par",
-"highlight": false,
-"shot": "S38",
-"start": 56.874,
-"end": 57.076
-},
-{
-"text": "bhaagte",
-"highlight": false,
-"shot": "S38",
-"start": 57.106,
-"end": 57.444
-},
-{
-"text": "bhaagte...",
-"highlight": false,
-"shot": "S38",
-"start": 57.474,
-"end": 57.812
-},
-{
-"text": "Empress",
-"highlight": false,
-"shot": "S38",
-"start": 58.002,
-"end": 58.34
-},
-{
-"text": "Eugénie",
-"highlight": false,
-"shot": "S38",
-"start": 58.37,
-"end": 58.708
-},
-{
-"text": "ka",
-"highlight": false,
-"shot": "S38",
-"start": 58.738,
-"end": 58.906
-},
-{
-"text": "heeron",
-"highlight": false,
-"shot": "S38",
-"start": 58.936,
-"end": 59.24
-},
-{
-"text": "wala",
-"highlight": false,
-"shot": "S38",
-"start": 59.27,
-"end": 59.506
-},
-{
-"text": "taaj",
-"highlight": false,
-"shot": "S38",
-"start": 59.536,
-"end": 59.772
-},
-{
-"text": "gir",
-"highlight": false,
-"shot": "S38",
-"start": 59.802,
-"end": 60.004
-},
-{
-"text": "gaya.",
-"highlight": false,
-"shot": "S38",
-"start": 60.034,
-"end": 60.27
-},
-{
-"text": "Jaate",
-"highlight": false,
-"shot": "S39",
-"start": 60.46,
-"end": 60.73
-},
-{
-"text": "jaate",
-"highlight": false,
-"shot": "S39",
-"start": 60.76,
-"end": 61.03
-},
-{
-"text": "truck",
-"highlight": false,
-"shot": "S39",
-"start": 61.06,
-"end": 61.33
-},
-{
-"text": "ko",
-"highlight": false,
-"shot": "S39",
-"start": 61.36,
-"end": 61.528
-},
-{
-"text": "aag",
-"highlight": false,
-"shot": "S39",
-"start": 61.558,
-"end": 61.76
-},
-{
-"text": "lagane",
-"highlight": false,
-"shot": "S39",
-"start": 61.79,
-"end": 62.094
-},
-{
-"text": "ki",
-"highlight": false,
-"shot": "S39",
-"start": 62.124,
-"end": 62.292
-},
-{
-"text": "koshish",
-"highlight": false,
-"shot": "S39",
-"start": 62.322,
-"end": 62.66
-},
-{
-"text": "ki.",
-"highlight": false,
-"shot": "S39",
-"start": 62.69,
-"end": 62.858
-},
-{
-"text": "Saare",
-"highlight": false,
-"shot": "S39",
-"start": 63.048,
-"end": 63.318
-},
-{
-"text": "saboot",
-"highlight": false,
-"shot": "S39",
-"start": 63.348,
-"end": 63.652
-},
-{
-"text": "jalane",
-"highlight": false,
-"shot": "S39",
-"start": 63.682,
-"end": 63.986
-},
-{
-"text": "ke",
-"highlight": false,
-"shot": "S39",
-"start": 64.016,
-"end": 64.184
-},
-{
-"text": "liye.",
-"highlight": false,
-"shot": "S39",
-"start": 64.214,
-"end": 64.45
-},
-{
-"text": "Par",
-"highlight": false,
-"shot": "S41",
-"start": 64.64,
-"end": 64.842
-},
-{
-"text": "ek",
-"highlight": false,
-"shot": "S41",
-"start": 64.872,
-"end": 65.04
-},
-{
-"text": "museum",
-"highlight": false,
-"shot": "S41",
-"start": 65.07,
-"end": 65.374
-},
-{
-"text": "worker",
-"highlight": false,
-"shot": "S41",
-"start": 65.404,
-"end": 65.708
-},
-{
-"text": "ne",
-"highlight": false,
-"shot": "S41",
-"start": 65.738,
-"end": 65.906
-},
-{
-"text": "rok",
-"highlight": false,
-"shot": "S41",
-"start": 65.936,
-"end": 66.138
-},
-{
-"text": "diya.",
-"highlight": false,
-"shot": "S41",
-"start": 66.168,
-"end": 66.404
-},
-{
-"text": "Aur",
-"highlight": false,
-"shot": "S43",
-"start": 66.594,
-"end": 66.796
-},
-{
-"text": "peeche",
-"highlight": false,
-"shot": "S43",
-"start": 66.826,
-"end": 67.13
-},
-{
-"text": "chhoot",
-"highlight": false,
-"shot": "S43",
-"start": 67.16,
-"end": 67.464
-},
-{
-"text": "gaya...",
-"highlight": false,
-"shot": "S43",
-"start": 67.494,
-"end": 67.73
-},
-{
-"text": "helmet,",
-"highlight": false,
-"shot": "S43",
-"start": 67.92,
-"end": 68.224
-},
-{
-"text": "gloves,",
-"highlight": false,
-"shot": "S43",
-"start": 68.254,
-"end": 68.558
-},
-{
-"text": "peeli",
-"highlight": false,
-"shot": "S43",
-"start": 68.588,
-"end": 68.858
-},
-{
-"text": "jacket,",
-"highlight": false,
-"shot": "S43",
-"start": 68.888,
-"end": 69.192
-},
-{
-"text": "blowtorch.",
-"highlight": false,
-"shot": "S43",
-"start": 69.222,
-"end": 69.628
-},
-{
-"text": "Unpe",
-"highlight": false,
-"shot": "S44",
-"start": 69.818,
-"end": 70.054
-},
-{
-"text": "chor",
-"highlight": false,
-"shot": "S44",
-"start": 70.084,
-"end": 70.32
-},
-{
-"text": "ka",
-"highlight": false,
-"shot": "S44",
-"start": 70.35,
-"end": 70.518
-},
-{
-"text": "DNA",
-"highlight": false,
-"shot": "S44",
-"start": 70.548,
-"end": 70.75
-},
-{
-"text": "tha.",
-"highlight": false,
-"shot": "S44",
-"start": 70.78,
-"end": 70.982
-},
-{
-"text": "Aur",
-"highlight": false,
-"shot": "S44",
-"start": 71.172,
-"end": 71.374
-},
-{
-"text": "kuch",
-"highlight": false,
-"shot": "S44",
-"start": 71.404,
-"end": 71.64
-},
-{
-"text": "choron",
-"highlight": false,
-"shot": "S44",
-"start": 71.67,
-"end": 71.974
-},
-{
-"text": "ka",
-"highlight": false,
-"shot": "S44",
-"start": 72.004,
-"end": 72.172
-},
-{
-"text": "DNA",
-"highlight": false,
-"shot": "S44",
-"start": 72.202,
-"end": 72.404
-},
-{
-"text": "police",
-"highlight": false,
-"shot": "S44",
-"start": 72.434,
-"end": 72.738
-},
-{
-"text": "record",
-"highlight": false,
-"shot": "S44",
-"start": 72.768,
-"end": 73.072
-},
-{
-"text": "mein",
-"highlight": false,
-"shot": "S44",
-"start": 73.102,
-"end": 73.338
-},
-{
-"text": "pehle",
-"highlight": false,
-"shot": "S44",
-"start": 73.368,
-"end": 73.638
-},
-{
-"text": "se",
-"highlight": false,
-"shot": "S44",
-"start": 73.668,
-"end": 73.836
-},
-{
-"text": "tha.",
-"highlight": false,
-"shot": "S44",
-"start": 73.866,
-"end": 74.068
-},
-{
-"text": "Ek",
-"highlight": false,
-"shot": "S46",
-"start": 74.258,
-"end": 74.426
-},
-{
-"text": "chor",
-"highlight": false,
-"shot": "S46",
-"start": 74.456,
-"end": 74.692
-},
-{
-"text": "airport",
-"highlight": false,
-"shot": "S46",
-"start": 74.722,
-"end": 75.06
-},
-{
-"text": "pe",
-"highlight": false,
-"shot": "S46",
-"start": 75.09,
-"end": 75.258
-},
-{
-"text": "pakda",
-"highlight": false,
-"shot": "S46",
-"start": 75.288,
-"end": 75.558
-},
-{
-"text": "gaya.",
-"highlight": false,
-"shot": "S46",
-"start": 75.588,
-"end": 75.824
-},
-{
-"text": "Desh",
-"highlight": false,
-"shot": "S46",
-"start": 76.014,
-"end": 76.25
-},
-{
-"text": "chhodne",
-"highlight": false,
-"shot": "S46",
-"start": 76.28,
-"end": 76.618
-},
-{
-"text": "hi",
-"highlight": false,
-"shot": "S46",
-"start": 76.648,
-"end": 76.816
-},
-{
-"text": "wala",
-"highlight": false,
-"shot": "S46",
-"start": 76.846,
-"end": 77.082
-},
-{
-"text": "tha.",
-"highlight": false,
-"shot": "S46",
-"start": 77.112,
-"end": 77.314
-},
-{
-"text": "10",
-"highlight": false,
-"shot": "S48",
-"start": 77.504,
-"end": 77.672
-},
-{
-"text": "din",
-"highlight": false,
-"shot": "S48",
-"start": 77.702,
-"end": 77.904
-},
-{
-"text": "ke",
-"highlight": false,
-"shot": "S48",
-"start": 77.934,
-"end": 78.102
-},
-{
-"text": "andar",
-"highlight": false,
-"shot": "S48",
-"start": 78.132,
-"end": 78.402
-},
-{
-"text": "chaaron",
-"highlight": false,
-"shot": "S48",
-"start": 78.432,
-"end": 78.77
-},
-{
-"text": "andar.",
-"highlight": false,
-"shot": "S48",
-"start": 78.8,
-"end": 79.07
-},
-{
-"text": "Par",
-"highlight": false,
-"shot": "S50",
-"start": 79.26,
-"end": 79.462
-},
-{
-"text": "twist",
-"highlight": false,
-"shot": "S50",
-"start": 79.492,
-"end": 79.762
-},
-{
-"text": "yeh",
-"highlight": false,
-"shot": "S50",
-"start": 79.792,
-"end": 79.994
-},
-{
-"text": "hai...",
-"highlight": false,
-"shot": "S50",
-"start": 80.024,
-"end": 80.226
-},
-{
-"text": "Ek",
-"highlight": false,
-"shot": "S50",
-"start": 80.416,
-"end": 80.584
-},
-{
-"text": "saal",
-"highlight": false,
-"shot": "S50",
-"start": 80.614,
-"end": 80.85
-},
-{
-"text": "se",
-"highlight": false,
-"shot": "S50",
-"start": 80.88,
-"end": 81.048
-},
-{
-"text": "zyada",
-"highlight": false,
-"shot": "S50",
-"start": 81.078,
-"end": 81.348
-},
-{
-"text": "ho",
-"highlight": false,
-"shot": "S50",
-"start": 81.378,
-"end": 81.546
-},
-{
-"text": "gaya.",
-"highlight": false,
-"shot": "S50",
-"start": 81.576,
-"end": 81.812
-},
-{
-"text": "Chor",
-"highlight": false,
-"shot": "S52",
-"start": 82.002,
-"end": 82.238
-},
-{
-"text": "jail",
-"highlight": false,
-"shot": "S52",
-"start": 82.268,
-"end": 82.504
-},
-{
-"text": "mein",
-"highlight": false,
-"shot": "S52",
-"start": 82.534,
-"end": 82.77
-},
-{
-"text": "hain.",
-"highlight": false,
-"shot": "S52",
-"start": 82.8,
-"end": 83.036
-},
-{
-"text": "Par",
-"highlight": false,
-"shot": "S52",
-"start": 83.226,
-"end": 83.428
-},
-{
-"text": "gehne...",
-"highlight": false,
-"shot": "S52",
-"start": 83.458,
-"end": 83.728
-},
-{
-"text": "aaj",
-"highlight": false,
-"shot": "S52",
-"start": 83.918,
-"end": 84.12
-},
-{
-"text": "tak",
-"highlight": false,
-"shot": "S52",
-"start": 84.15,
-"end": 84.352
-},
-{
-"text": "nahi",
-"highlight": false,
-"shot": "S52",
-"start": 84.382,
-"end": 84.618
-},
-{
-"text": "mile.",
-"highlight": false,
-"shot": "S52",
-"start": 84.648,
-"end": 84.884
-},
-{
-"text": "Toh",
-"highlight": false,
-"shot": "S53",
-"start": 85.074,
-"end": 85.276
-},
-{
-"text": "₹900",
-"highlight": false,
-"shot": "S53",
-"start": 85.306,
-"end": 85.542
-},
-{
-"text": "crore",
-"highlight": false,
-"shot": "S53",
-"start": 85.572,
-"end": 85.842
-},
-{
-"text": "ka",
-"highlight": false,
-"shot": "S53",
-"start": 85.872,
-"end": 86.04
-},
-{
-"text": "khazana",
-"highlight": false,
-"shot": "S53",
-"start": 86.07,
-"end": 86.408
-},
-{
-"text": "aakhir",
-"highlight": false,
-"shot": "S53",
-"start": 86.438,
-"end": 86.742
-},
-{
-"text": "hai",
-"highlight": false,
-"shot": "S53",
-"start": 86.772,
-"end": 86.974
-},
-{
-"text": "kahan?",
-"highlight": false,
-"shot": "S53",
-"start": 87.004,
-"end": 87.274
-},
-{
-"text": "Comment",
-"highlight": false,
-"shot": "S53",
-"start": 87.464,
-"end": 87.802
-},
-{
-"text": "mein",
-"highlight": false,
-"shot": "S53",
-"start": 87.832,
-"end": 88.068
-},
-{
-"text": "batao.",
-"highlight": false,
-"shot": "S53",
-"start": 88.098,
-"end": 88.368
-}
-]
+ "engine": "whisper+manual",
+ "match_rate": 0.7678571428571429,
+ "duration": 91.97,
+ "words": [
+  {
+   "text": "7",
+   "highlight": false,
+   "shot": "S01",
+   "start": 0.0,
+   "end": 0.44
+  },
+  {
+   "text": "minute.",
+   "highlight": false,
+   "shot": "S01",
+   "start": 0.44,
+   "end": 1.0
+  },
+  {
+   "text": "Bas",
+   "highlight": false,
+   "shot": "S01",
+   "start": 1.0,
+   "end": 1.24
+  },
+  {
+   "text": "7",
+   "highlight": false,
+   "shot": "S01",
+   "start": 1.24,
+   "end": 1.72
+  },
+  {
+   "text": "minute.",
+   "highlight": false,
+   "shot": "S01",
+   "start": 1.72,
+   "end": 2.06
+  },
+  {
+   "text": "Aur",
+   "highlight": false,
+   "shot": "S02",
+   "start": 2.06,
+   "end": 2.24
+  },
+  {
+   "text": "duniya",
+   "highlight": false,
+   "shot": "S02",
+   "start": 2.24,
+   "end": 2.62
+  },
+  {
+   "text": "ke",
+   "highlight": false,
+   "shot": "S02",
+   "start": 2.62,
+   "end": 2.76
+  },
+  {
+   "text": "sabse",
+   "highlight": false,
+   "shot": "S02",
+   "start": 2.76,
+   "end": 3.2
+  },
+  {
+   "text": "famous",
+   "highlight": false,
+   "shot": "S02",
+   "start": 3.2,
+   "end": 3.46
+  },
+  {
+   "text": "museum",
+   "highlight": false,
+   "shot": "S02",
+   "start": 3.46,
+   "end": 3.8
+  },
+  {
+   "text": "se...",
+   "highlight": false,
+   "shot": "S02",
+   "start": 3.8,
+   "end": 4.06
+  },
+  {
+   "text": "₹900",
+   "highlight": false,
+   "shot": "S03",
+   "start": 4.06,
+   "end": 4.64
+  },
+  {
+   "text": "crore",
+   "highlight": false,
+   "shot": "S03",
+   "start": 4.64,
+   "end": 4.86
+  },
+  {
+   "text": "ke",
+   "highlight": false,
+   "shot": "S03",
+   "start": 4.86,
+   "end": 5.46
+  },
+  {
+   "text": "shahi",
+   "highlight": false,
+   "shot": "S03",
+   "start": 5.46,
+   "end": 5.58
+  },
+  {
+   "text": "gehne",
+   "highlight": false,
+   "shot": "S03",
+   "start": 5.58,
+   "end": 5.9
+  },
+  {
+   "text": "gayab.",
+   "highlight": false,
+   "shot": "S03",
+   "start": 5.9,
+   "end": 6.46
+  },
+  {
+   "text": "Par",
+   "highlight": false,
+   "shot": "S05",
+   "start": 6.46,
+   "end": 7.02
+  },
+  {
+   "text": "asli",
+   "highlight": false,
+   "shot": "S05",
+   "start": 7.02,
+   "end": 7.22
+  },
+  {
+   "text": "kahani",
+   "highlight": false,
+   "shot": "S05",
+   "start": 7.22,
+   "end": 7.48
+  },
+  {
+   "text": "chori",
+   "highlight": false,
+   "shot": "S05",
+   "start": 7.48,
+   "end": 7.66
+  },
+  {
+   "text": "nahi...",
+   "highlight": false,
+   "shot": "S05",
+   "start": 7.66,
+   "end": 7.92
+  },
+  {
+   "text": "chori",
+   "highlight": false,
+   "shot": "S05",
+   "start": 7.92,
+   "end": 8.52
+  },
+  {
+   "text": "ke",
+   "highlight": false,
+   "shot": "S05",
+   "start": 8.52,
+   "end": 8.68
+  },
+  {
+   "text": "baad",
+   "highlight": false,
+   "shot": "S05",
+   "start": 8.68,
+   "end": 8.98
+  },
+  {
+   "text": "ki",
+   "highlight": false,
+   "shot": "S05",
+   "start": 8.98,
+   "end": 9.12
+  },
+  {
+   "text": "galtiyaan",
+   "highlight": false,
+   "shot": "S05",
+   "start": 9.12,
+   "end": 9.52
+  },
+  {
+   "text": "hain.",
+   "highlight": false,
+   "shot": "S05",
+   "start": 9.52,
+   "end": 9.6
+  },
+  {
+   "text": "19",
+   "highlight": false,
+   "shot": "S07",
+   "start": 9.62,
+   "end": 10.36
+  },
+  {
+   "text": "October",
+   "highlight": false,
+   "shot": "S07",
+   "start": 10.36,
+   "end": 10.8
+  },
+  {
+   "text": "2025.",
+   "highlight": false,
+   "shot": "S07",
+   "start": 10.8,
+   "end": 11.86
+  },
+  {
+   "text": "Paris.",
+   "highlight": false,
+   "shot": "S07",
+   "start": 11.86,
+   "end": 12.48
+  },
+  {
+   "text": "Louvre",
+   "highlight": false,
+   "shot": "S07",
+   "start": 12.48,
+   "end": 12.72
+  },
+  {
+   "text": "museum.",
+   "highlight": false,
+   "shot": "S07",
+   "start": 12.72,
+   "end": 13.08
+  },
+  {
+   "text": "Subah",
+   "highlight": false,
+   "shot": "S08",
+   "start": 13.08,
+   "end": 13.78
+  },
+  {
+   "text": "9",
+   "highlight": false,
+   "shot": "S08",
+   "start": 13.08,
+   "end": 13.78
+  },
+  {
+   "text": "baje",
+   "highlight": false,
+   "shot": "S08",
+   "start": 13.78,
+   "end": 14.08
+  },
+  {
+   "text": "museum",
+   "highlight": false,
+   "shot": "S08",
+   "start": 14.08,
+   "end": 14.38
+  },
+  {
+   "text": "khulta",
+   "highlight": false,
+   "shot": "S08",
+   "start": 14.38,
+   "end": 14.64
+  },
+  {
+   "text": "hai.",
+   "highlight": false,
+   "shot": "S08",
+   "start": 14.64,
+   "end": 14.76
+  },
+  {
+   "text": "Andar",
+   "highlight": false,
+   "shot": "S08",
+   "start": 14.74,
+   "end": 15.18
+  },
+  {
+   "text": "hazaaron",
+   "highlight": false,
+   "shot": "S08",
+   "start": 15.18,
+   "end": 15.62
+  },
+  {
+   "text": "tourists.",
+   "highlight": false,
+   "shot": "S08",
+   "start": 15.62,
+   "end": 16.0
+  },
+  {
+   "text": "Bahar,",
+   "highlight": false,
+   "shot": "S11",
+   "start": 16.04,
+   "end": 16.66
+  },
+  {
+   "text": "Seine",
+   "highlight": false,
+   "shot": "S11",
+   "start": 16.66,
+   "end": 17.0
+  },
+  {
+   "text": "nadi",
+   "highlight": false,
+   "shot": "S11",
+   "start": 17.0,
+   "end": 17.2
+  },
+  {
+   "text": "ki",
+   "highlight": false,
+   "shot": "S11",
+   "start": 17.2,
+   "end": 17.36
+  },
+  {
+   "text": "taraf...",
+   "highlight": false,
+   "shot": "S11",
+   "start": 17.36,
+   "end": 17.58
+  },
+  {
+   "text": "ek",
+   "highlight": false,
+   "shot": "S11",
+   "start": 17.58,
+   "end": 17.82
+  },
+  {
+   "text": "truck",
+   "highlight": false,
+   "shot": "S11",
+   "start": 17.82,
+   "end": 18.02
+  },
+  {
+   "text": "aakar",
+   "highlight": false,
+   "shot": "S11",
+   "start": 18.02,
+   "end": 18.26
+  },
+  {
+   "text": "rukta",
+   "highlight": false,
+   "shot": "S11",
+   "start": 18.26,
+   "end": 18.52
+  },
+  {
+   "text": "hai.",
+   "highlight": false,
+   "shot": "S11",
+   "start": 18.52,
+   "end": 18.6
+  },
+  {
+   "text": "Truck",
+   "highlight": false,
+   "shot": "S12",
+   "start": 18.62,
+   "end": 19.2
+  },
+  {
+   "text": "pe",
+   "highlight": false,
+   "shot": "S12",
+   "start": 18.62,
+   "end": 19.2
+  },
+  {
+   "text": "furniture",
+   "highlight": false,
+   "shot": "S12",
+   "start": 19.2,
+   "end": 19.42
+  },
+  {
+   "text": "chadhane",
+   "highlight": false,
+   "shot": "S12",
+   "start": 19.42,
+   "end": 19.88
+  },
+  {
+   "text": "wali",
+   "highlight": false,
+   "shot": "S12",
+   "start": 19.88,
+   "end": 20.18
+  },
+  {
+   "text": "lift",
+   "highlight": false,
+   "shot": "S12",
+   "start": 20.18,
+   "end": 20.36
+  },
+  {
+   "text": "lagi",
+   "highlight": false,
+   "shot": "S12",
+   "start": 20.36,
+   "end": 20.48
+  },
+  {
+   "text": "hai.",
+   "highlight": false,
+   "shot": "S12",
+   "start": 20.48,
+   "end": 20.6
+  },
+  {
+   "text": "Chaar",
+   "highlight": false,
+   "shot": "S13",
+   "start": 20.62,
+   "end": 21.52
+  },
+  {
+   "text": "aadmi.",
+   "highlight": false,
+   "shot": "S13",
+   "start": 20.62,
+   "end": 21.52
+  },
+  {
+   "text": "Peeli",
+   "highlight": false,
+   "shot": "S13",
+   "start": 21.52,
+   "end": 22.12
+  },
+  {
+   "text": "jacket,",
+   "highlight": false,
+   "shot": "S13",
+   "start": 22.12,
+   "end": 22.36
+  },
+  {
+   "text": "helmet.",
+   "highlight": false,
+   "shot": "S13",
+   "start": 22.36,
+   "end": 22.7
+  },
+  {
+   "text": "Bilkul",
+   "highlight": false,
+   "shot": "S13",
+   "start": 22.36,
+   "end": 22.88
+  },
+  {
+   "text": "construction",
+   "highlight": false,
+   "shot": "S13",
+   "start": 22.88,
+   "end": 23.46
+  },
+  {
+   "text": "workers",
+   "highlight": false,
+   "shot": "S13",
+   "start": 23.46,
+   "end": 23.82
+  },
+  {
+   "text": "jaise.",
+   "highlight": false,
+   "shot": "S13",
+   "start": 23.82,
+   "end": 24.5
+  },
+  {
+   "text": "Sadak",
+   "highlight": false,
+   "shot": "S16",
+   "start": 24.54,
+   "end": 24.66
+  },
+  {
+   "text": "pe",
+   "highlight": false,
+   "shot": "S16",
+   "start": 24.54,
+   "end": 24.66
+  },
+  {
+   "text": "orange",
+   "highlight": false,
+   "shot": "S16",
+   "start": 24.64,
+   "end": 25.52
+  },
+  {
+   "text": "cones",
+   "highlight": false,
+   "shot": "S16",
+   "start": 25.52,
+   "end": 26.04
+  },
+  {
+   "text": "laga",
+   "highlight": false,
+   "shot": "S16",
+   "start": 26.04,
+   "end": 26.36
+  },
+  {
+   "text": "dete",
+   "highlight": false,
+   "shot": "S16",
+   "start": 26.36,
+   "end": 26.54
+  },
+  {
+   "text": "hain.",
+   "highlight": false,
+   "shot": "S16",
+   "start": 26.54,
+   "end": 26.76
+  },
+  {
+   "text": "Taaki",
+   "highlight": false,
+   "shot": "S16",
+   "start": 26.54,
+   "end": 26.76
+  },
+  {
+   "text": "koi",
+   "highlight": false,
+   "shot": "S16",
+   "start": 26.76,
+   "end": 27.02
+  },
+  {
+   "text": "shak",
+   "highlight": false,
+   "shot": "S16",
+   "start": 27.02,
+   "end": 27.14
+  },
+  {
+   "text": "na",
+   "highlight": false,
+   "shot": "S16",
+   "start": 27.14,
+   "end": 27.44
+  },
+  {
+   "text": "kare.",
+   "highlight": false,
+   "shot": "S16",
+   "start": 27.44,
+   "end": 27.6
+  },
+  {
+   "text": "9:30.",
+   "highlight": false,
+   "shot": "S18",
+   "start": 27.64,
+   "end": 28.54
+  },
+  {
+   "text": "Lift",
+   "highlight": false,
+   "shot": "S18",
+   "start": 28.54,
+   "end": 29.5
+  },
+  {
+   "text": "upar",
+   "highlight": false,
+   "shot": "S18",
+   "start": 29.5,
+   "end": 29.62
+  },
+  {
+   "text": "uthti",
+   "highlight": false,
+   "shot": "S18",
+   "start": 29.58,
+   "end": 29.86
+  },
+  {
+   "text": "hai.",
+   "highlight": false,
+   "shot": "S18",
+   "start": 29.86,
+   "end": 30.1
+  },
+  {
+   "text": "Do",
+   "highlight": false,
+   "shot": "S20",
+   "start": 30.12,
+   "end": 30.7
+  },
+  {
+   "text": "aadmi",
+   "highlight": false,
+   "shot": "S20",
+   "start": 30.7,
+   "end": 30.96
+  },
+  {
+   "text": "seedha",
+   "highlight": false,
+   "shot": "S20",
+   "start": 30.96,
+   "end": 31.34
+  },
+  {
+   "text": "pahunchte",
+   "highlight": false,
+   "shot": "S20",
+   "start": 31.34,
+   "end": 31.68
+  },
+  {
+   "text": "hain...",
+   "highlight": false,
+   "shot": "S20",
+   "start": 31.68,
+   "end": 32.0
+  },
+  {
+   "text": "Apollo",
+   "highlight": false,
+   "shot": "S20",
+   "start": 32.0,
+   "end": 32.4
+  },
+  {
+   "text": "Gallery",
+   "highlight": false,
+   "shot": "S20",
+   "start": 32.4,
+   "end": 32.68
+  },
+  {
+   "text": "ki",
+   "highlight": false,
+   "shot": "S20",
+   "start": 32.68,
+   "end": 32.8
+  },
+  {
+   "text": "balcony",
+   "highlight": false,
+   "shot": "S20",
+   "start": 32.8,
+   "end": 33.16
+  },
+  {
+   "text": "tak.",
+   "highlight": false,
+   "shot": "S20",
+   "start": 33.16,
+   "end": 33.3
+  },
+  {
+   "text": "Aur",
+   "highlight": false,
+   "shot": "S22",
+   "start": 33.32,
+   "end": 33.96
+  },
+  {
+   "text": "yahan",
+   "highlight": false,
+   "shot": "S22",
+   "start": 33.32,
+   "end": 33.96
+  },
+  {
+   "text": "pehli",
+   "highlight": false,
+   "shot": "S22",
+   "start": 33.96,
+   "end": 34.36
+  },
+  {
+   "text": "badi",
+   "highlight": false,
+   "shot": "S22",
+   "start": 34.36,
+   "end": 34.82
+  },
+  {
+   "text": "galti",
+   "highlight": false,
+   "shot": "S22",
+   "start": 34.82,
+   "end": 35.04
+  },
+  {
+   "text": "museum",
+   "highlight": false,
+   "shot": "S22",
+   "start": 35.04,
+   "end": 35.32
+  },
+  {
+   "text": "ki",
+   "highlight": false,
+   "shot": "S22",
+   "start": 35.32,
+   "end": 35.6
+  },
+  {
+   "text": "thi...",
+   "highlight": false,
+   "shot": "S22",
+   "start": 35.6,
+   "end": 35.74
+  },
+  {
+   "text": "Is",
+   "highlight": false,
+   "shot": "S22",
+   "start": 35.74,
+   "end": 35.92
+  },
+  {
+   "text": "balcony",
+   "highlight": false,
+   "shot": "S22",
+   "start": 35.74,
+   "end": 35.92
+  },
+  {
+   "text": "pe",
+   "highlight": false,
+   "shot": "S22",
+   "start": 35.92,
+   "end": 36.4
+  },
+  {
+   "text": "ek",
+   "highlight": false,
+   "shot": "S22",
+   "start": 36.4,
+   "end": 36.8
+  },
+  {
+   "text": "bhi",
+   "highlight": false,
+   "shot": "S22",
+   "start": 36.8,
+   "end": 37.0
+  },
+  {
+   "text": "CCTV",
+   "highlight": false,
+   "shot": "S22",
+   "start": 37.0,
+   "end": 37.26
+  },
+  {
+   "text": "camera",
+   "highlight": false,
+   "shot": "S22",
+   "start": 37.26,
+   "end": 37.44
+  },
+  {
+   "text": "nahi",
+   "highlight": false,
+   "shot": "S22",
+   "start": 37.44,
+   "end": 38.26
+  },
+  {
+   "text": "tha.",
+   "highlight": false,
+   "shot": "S22",
+   "start": 38.26,
+   "end": 38.58
+  },
+  {
+   "text": "Angle",
+   "highlight": false,
+   "shot": "S23",
+   "start": 38.6,
+   "end": 39.3
+  },
+  {
+   "text": "grinder",
+   "highlight": false,
+   "shot": "S23",
+   "start": 39.3,
+   "end": 39.6
+  },
+  {
+   "text": "se",
+   "highlight": false,
+   "shot": "S23",
+   "start": 39.6,
+   "end": 39.72
+  },
+  {
+   "text": "khidki",
+   "highlight": false,
+   "shot": "S23",
+   "start": 39.7,
+   "end": 39.96
+  },
+  {
+   "text": "kaati.",
+   "highlight": false,
+   "shot": "S23",
+   "start": 39.96,
+   "end": 40.48
+  },
+  {
+   "text": "Andar",
+   "highlight": false,
+   "shot": "S23",
+   "start": 40.48,
+   "end": 40.72
+  },
+  {
+   "text": "ghuse.",
+   "highlight": false,
+   "shot": "S23",
+   "start": 40.72,
+   "end": 40.9
+  },
+  {
+   "text": "Saamne",
+   "highlight": false,
+   "shot": "S25",
+   "start": 41.6,
+   "end": 41.86
+  },
+  {
+   "text": "sone",
+   "highlight": false,
+   "shot": "S25",
+   "start": 41.86,
+   "end": 42.24
+  },
+  {
+   "text": "se",
+   "highlight": false,
+   "shot": "S25",
+   "start": 42.24,
+   "end": 42.42
+  },
+  {
+   "text": "bhari",
+   "highlight": false,
+   "shot": "S25",
+   "start": 42.42,
+   "end": 42.62
+  },
+  {
+   "text": "Apollo",
+   "highlight": false,
+   "shot": "S25",
+   "start": 42.62,
+   "end": 43.08
+  },
+  {
+   "text": "Gallery.",
+   "highlight": false,
+   "shot": "S25",
+   "start": 43.08,
+   "end": 43.25
+  },
+  {
+   "text": "Grinder",
+   "highlight": false,
+   "shot": "S26",
+   "start": 43.3,
+   "end": 44.36
+  },
+  {
+   "text": "se",
+   "highlight": false,
+   "shot": "S26",
+   "start": 44.36,
+   "end": 44.56
+  },
+  {
+   "text": "do",
+   "highlight": false,
+   "shot": "S26",
+   "start": 44.56,
+   "end": 44.88
+  },
+  {
+   "text": "glass",
+   "highlight": false,
+   "shot": "S26",
+   "start": 44.88,
+   "end": 45.16
+  },
+  {
+   "text": "case",
+   "highlight": false,
+   "shot": "S26",
+   "start": 45.16,
+   "end": 45.38
+  },
+  {
+   "text": "kaate.",
+   "highlight": false,
+   "shot": "S26",
+   "start": 45.38,
+   "end": 45.64
+  },
+  {
+   "text": "Pehla",
+   "highlight": false,
+   "shot": "S26",
+   "start": 45.64,
+   "end": 46.22
+  },
+  {
+   "text": "case.",
+   "highlight": false,
+   "shot": "S26",
+   "start": 46.22,
+   "end": 46.46
+  },
+  {
+   "text": "Napoleon",
+   "highlight": false,
+   "shot": "S28",
+   "start": 46.8,
+   "end": 47.22
+  },
+  {
+   "text": "ka",
+   "highlight": false,
+   "shot": "S28",
+   "start": 47.22,
+   "end": 47.38
+  },
+  {
+   "text": "apni",
+   "highlight": false,
+   "shot": "S28",
+   "start": 47.38,
+   "end": 47.6
+  },
+  {
+   "text": "biwi",
+   "highlight": false,
+   "shot": "S28",
+   "start": 47.6,
+   "end": 47.88
+  },
+  {
+   "text": "Marie-Louise",
+   "highlight": false,
+   "shot": "S28",
+   "start": 47.88,
+   "end": 48.32
+  },
+  {
+   "text": "ko",
+   "highlight": false,
+   "shot": "S28",
+   "start": 48.32,
+   "end": 48.64
+  },
+  {
+   "text": "diya",
+   "highlight": false,
+   "shot": "S28",
+   "start": 48.64,
+   "end": 48.76
+  },
+  {
+   "text": "hua...",
+   "highlight": false,
+   "shot": "S28",
+   "start": 48.76,
+   "end": 49.0
+  },
+  {
+   "text": "emerald",
+   "highlight": false,
+   "shot": "S28",
+   "start": 49.0,
+   "end": 49.3
+  },
+  {
+   "text": "aur",
+   "highlight": false,
+   "shot": "S28",
+   "start": 49.3,
+   "end": 49.96
+  },
+  {
+   "text": "diamond",
+   "highlight": false,
+   "shot": "S28",
+   "start": 49.96,
+   "end": 50.5
+  },
+  {
+   "text": "ka",
+   "highlight": false,
+   "shot": "S28",
+   "start": 50.5,
+   "end": 50.62
+  },
+  {
+   "text": "necklace.",
+   "highlight": false,
+   "shot": "S28",
+   "start": 50.58,
+   "end": 50.98
+  },
+  {
+   "text": "Doosra",
+   "highlight": false,
+   "shot": "S31",
+   "start": 51.0,
+   "end": 51.72
+  },
+  {
+   "text": "case.",
+   "highlight": false,
+   "shot": "S31",
+   "start": 51.72,
+   "end": 51.88
+  },
+  {
+   "text": "Rani",
+   "highlight": false,
+   "shot": "S31",
+   "start": 51.88,
+   "end": 52.5
+  },
+  {
+   "text": "Hortense",
+   "highlight": false,
+   "shot": "S31",
+   "start": 52.5,
+   "end": 53.0
+  },
+  {
+   "text": "aur",
+   "highlight": false,
+   "shot": "S31",
+   "start": 53.0,
+   "end": 53.24
+  },
+  {
+   "text": "Marie-Amélie",
+   "highlight": false,
+   "shot": "S31",
+   "start": 53.24,
+   "end": 53.56
+  },
+  {
+   "text": "ka",
+   "highlight": false,
+   "shot": "S31",
+   "start": 53.56,
+   "end": 53.86
+  },
+  {
+   "text": "sapphire",
+   "highlight": false,
+   "shot": "S31",
+   "start": 53.86,
+   "end": 54.1
+  },
+  {
+   "text": "taaj...",
+   "highlight": false,
+   "shot": "S31",
+   "start": 54.1,
+   "end": 54.7
+  },
+  {
+   "text": "necklace",
+   "highlight": false,
+   "shot": "S31",
+   "start": 54.7,
+   "end": 54.98
+  },
+  {
+   "text": "aur",
+   "highlight": false,
+   "shot": "S31",
+   "start": 54.98,
+   "end": 55.72
+  },
+  {
+   "text": "earring.",
+   "highlight": false,
+   "shot": "S31",
+   "start": 55.72,
+   "end": 56.2
+  },
+  {
+   "text": "Andar",
+   "highlight": false,
+   "shot": "S33",
+   "start": 56.2,
+   "end": 56.86
+  },
+  {
+   "text": "sirf",
+   "highlight": false,
+   "shot": "S33",
+   "start": 56.86,
+   "end": 57.12
+  },
+  {
+   "text": "4",
+   "highlight": false,
+   "shot": "S33",
+   "start": 57.12,
+   "end": 57.28
+  },
+  {
+   "text": "minute.",
+   "highlight": false,
+   "shot": "S33",
+   "start": 57.28,
+   "end": 57.48
+  },
+  {
+   "text": "Ab",
+   "highlight": false,
+   "shot": "S33",
+   "start": 57.48,
+   "end": 57.94
+  },
+  {
+   "text": "bhaago.",
+   "highlight": false,
+   "shot": "S33",
+   "start": 57.94,
+   "end": 58.2
+  },
+  {
+   "text": "Lift",
+   "highlight": false,
+   "shot": "S36",
+   "start": 58.2,
+   "end": 58.84
+  },
+  {
+   "text": "se",
+   "highlight": false,
+   "shot": "S36",
+   "start": 58.84,
+   "end": 58.96
+  },
+  {
+   "text": "neeche.",
+   "highlight": false,
+   "shot": "S36",
+   "start": 58.92,
+   "end": 59.16
+  },
+  {
+   "text": "Do",
+   "highlight": false,
+   "shot": "S36",
+   "start": 59.16,
+   "end": 59.58
+  },
+  {
+   "text": "scooter",
+   "highlight": false,
+   "shot": "S36",
+   "start": 59.58,
+   "end": 59.92
+  },
+  {
+   "text": "ready.",
+   "highlight": false,
+   "shot": "S36",
+   "start": 59.92,
+   "end": 60.18
+  },
+  {
+   "text": "Aur",
+   "highlight": false,
+   "shot": "S36",
+   "start": 60.18,
+   "end": 60.44
+  },
+  {
+   "text": "gayab.",
+   "highlight": false,
+   "shot": "S36",
+   "start": 60.44,
+   "end": 60.7
+  },
+  {
+   "text": "Par",
+   "highlight": false,
+   "shot": "S38",
+   "start": 60.72,
+   "end": 61.3
+  },
+  {
+   "text": "bhaagte",
+   "highlight": false,
+   "shot": "S38",
+   "start": 61.3,
+   "end": 61.64
+  },
+  {
+   "text": "bhaagte...",
+   "highlight": false,
+   "shot": "S38",
+   "start": 61.64,
+   "end": 62.0
+  },
+  {
+   "text": "Empress",
+   "highlight": false,
+   "shot": "S38",
+   "start": 62.0,
+   "end": 62.48
+  },
+  {
+   "text": "Eugénie",
+   "highlight": false,
+   "shot": "S38",
+   "start": 62.48,
+   "end": 62.9
+  },
+  {
+   "text": "ka",
+   "highlight": false,
+   "shot": "S38",
+   "start": 62.9,
+   "end": 63.06
+  },
+  {
+   "text": "heeron",
+   "highlight": false,
+   "shot": "S38",
+   "start": 63.06,
+   "end": 63.44
+  },
+  {
+   "text": "wala",
+   "highlight": false,
+   "shot": "S38",
+   "start": 63.44,
+   "end": 63.62
+  },
+  {
+   "text": "taaj",
+   "highlight": false,
+   "shot": "S38",
+   "start": 63.62,
+   "end": 63.88
+  },
+  {
+   "text": "gir",
+   "highlight": false,
+   "shot": "S38",
+   "start": 63.88,
+   "end": 64.0
+  },
+  {
+   "text": "gaya.",
+   "highlight": false,
+   "shot": "S38",
+   "start": 64.0,
+   "end": 64.3
+  },
+  {
+   "text": "Jaate",
+   "highlight": false,
+   "shot": "S39",
+   "start": 64.3,
+   "end": 64.88
+  },
+  {
+   "text": "jaate",
+   "highlight": false,
+   "shot": "S39",
+   "start": 64.3,
+   "end": 64.88
+  },
+  {
+   "text": "truck",
+   "highlight": false,
+   "shot": "S39",
+   "start": 64.88,
+   "end": 65.1
+  },
+  {
+   "text": "ko",
+   "highlight": false,
+   "shot": "S39",
+   "start": 65.1,
+   "end": 65.34
+  },
+  {
+   "text": "aag",
+   "highlight": false,
+   "shot": "S39",
+   "start": 65.34,
+   "end": 65.48
+  },
+  {
+   "text": "lagane",
+   "highlight": false,
+   "shot": "S39",
+   "start": 65.48,
+   "end": 65.76
+  },
+  {
+   "text": "ki",
+   "highlight": false,
+   "shot": "S39",
+   "start": 65.76,
+   "end": 66.04
+  },
+  {
+   "text": "koshish",
+   "highlight": false,
+   "shot": "S39",
+   "start": 66.04,
+   "end": 66.16
+  },
+  {
+   "text": "ki.",
+   "highlight": false,
+   "shot": "S39",
+   "start": 66.04,
+   "end": 66.16
+  },
+  {
+   "text": "Saare",
+   "highlight": false,
+   "shot": "S39",
+   "start": 66.14,
+   "end": 66.4
+  },
+  {
+   "text": "saboot",
+   "highlight": false,
+   "shot": "S39",
+   "start": 66.4,
+   "end": 66.58
+  },
+  {
+   "text": "jalane",
+   "highlight": false,
+   "shot": "S39",
+   "start": 66.58,
+   "end": 67.06
+  },
+  {
+   "text": "ke",
+   "highlight": false,
+   "shot": "S39",
+   "start": 67.06,
+   "end": 67.42
+  },
+  {
+   "text": "liye.",
+   "highlight": false,
+   "shot": "S39",
+   "start": 67.42,
+   "end": 67.68
+  },
+  {
+   "text": "Par",
+   "highlight": false,
+   "shot": "S41",
+   "start": 67.7,
+   "end": 67.82
+  },
+  {
+   "text": "ek",
+   "highlight": false,
+   "shot": "S41",
+   "start": 67.74,
+   "end": 67.98
+  },
+  {
+   "text": "museum",
+   "highlight": false,
+   "shot": "S41",
+   "start": 67.98,
+   "end": 68.12
+  },
+  {
+   "text": "worker",
+   "highlight": false,
+   "shot": "S41",
+   "start": 68.12,
+   "end": 68.46
+  },
+  {
+   "text": "ne",
+   "highlight": false,
+   "shot": "S41",
+   "start": 68.46,
+   "end": 68.86
+  },
+  {
+   "text": "rok",
+   "highlight": false,
+   "shot": "S41",
+   "start": 68.86,
+   "end": 69.1
+  },
+  {
+   "text": "diya.",
+   "highlight": false,
+   "shot": "S41",
+   "start": 69.1,
+   "end": 69.28
+  },
+  {
+   "text": "Aur",
+   "highlight": false,
+   "shot": "S43",
+   "start": 69.3,
+   "end": 69.8
+  },
+  {
+   "text": "peeche",
+   "highlight": false,
+   "shot": "S43",
+   "start": 69.8,
+   "end": 70.06
+  },
+  {
+   "text": "chhoot",
+   "highlight": false,
+   "shot": "S43",
+   "start": 70.06,
+   "end": 70.24
+  },
+  {
+   "text": "gaya...",
+   "highlight": false,
+   "shot": "S43",
+   "start": 70.24,
+   "end": 70.72
+  },
+  {
+   "text": "helmet,",
+   "highlight": false,
+   "shot": "S43",
+   "start": 70.72,
+   "end": 71.36
+  },
+  {
+   "text": "gloves,",
+   "highlight": false,
+   "shot": "S43",
+   "start": 71.36,
+   "end": 72.18
+  },
+  {
+   "text": "peeli",
+   "highlight": false,
+   "shot": "S43",
+   "start": 72.18,
+   "end": 72.38
+  },
+  {
+   "text": "jacket,",
+   "highlight": false,
+   "shot": "S43",
+   "start": 72.38,
+   "end": 72.96
+  },
+  {
+   "text": "blowtorch.",
+   "highlight": false,
+   "shot": "S43",
+   "start": 72.96,
+   "end": 73.4
+  },
+  {
+   "text": "Unpe",
+   "highlight": false,
+   "shot": "S44",
+   "start": 73.4,
+   "end": 74.02
+  },
+  {
+   "text": "chor",
+   "highlight": false,
+   "shot": "S44",
+   "start": 74.02,
+   "end": 74.34
+  },
+  {
+   "text": "ka",
+   "highlight": false,
+   "shot": "S44",
+   "start": 74.34,
+   "end": 74.48
+  },
+  {
+   "text": "DNA",
+   "highlight": false,
+   "shot": "S44",
+   "start": 74.48,
+   "end": 74.82
+  },
+  {
+   "text": "tha.",
+   "highlight": false,
+   "shot": "S44",
+   "start": 74.82,
+   "end": 74.98
+  },
+  {
+   "text": "Aur",
+   "highlight": false,
+   "shot": "S44",
+   "start": 74.98,
+   "end": 75.54
+  },
+  {
+   "text": "kuch",
+   "highlight": false,
+   "shot": "S44",
+   "start": 75.54,
+   "end": 75.72
+  },
+  {
+   "text": "choron",
+   "highlight": false,
+   "shot": "S44",
+   "start": 75.72,
+   "end": 75.94
+  },
+  {
+   "text": "ka",
+   "highlight": false,
+   "shot": "S44",
+   "start": 75.94,
+   "end": 76.06
+  },
+  {
+   "text": "DNA",
+   "highlight": false,
+   "shot": "S44",
+   "start": 76.02,
+   "end": 76.28
+  },
+  {
+   "text": "police",
+   "highlight": false,
+   "shot": "S44",
+   "start": 76.28,
+   "end": 76.68
+  },
+  {
+   "text": "record",
+   "highlight": false,
+   "shot": "S44",
+   "start": 76.68,
+   "end": 76.9
+  },
+  {
+   "text": "mein",
+   "highlight": false,
+   "shot": "S44",
+   "start": 76.9,
+   "end": 77.1
+  },
+  {
+   "text": "pehle",
+   "highlight": false,
+   "shot": "S44",
+   "start": 77.1,
+   "end": 77.32
+  },
+  {
+   "text": "se",
+   "highlight": false,
+   "shot": "S44",
+   "start": 77.32,
+   "end": 77.44
+  },
+  {
+   "text": "tha.",
+   "highlight": false,
+   "shot": "S44",
+   "start": 77.44,
+   "end": 77.58
+  },
+  {
+   "text": "Ek",
+   "highlight": false,
+   "shot": "S46",
+   "start": 77.6,
+   "end": 78.26
+  },
+  {
+   "text": "chor",
+   "highlight": false,
+   "shot": "S46",
+   "start": 78.26,
+   "end": 78.46
+  },
+  {
+   "text": "airport",
+   "highlight": false,
+   "shot": "S46",
+   "start": 78.46,
+   "end": 78.98
+  },
+  {
+   "text": "pe",
+   "highlight": false,
+   "shot": "S46",
+   "start": 78.98,
+   "end": 79.1
+  },
+  {
+   "text": "pakda",
+   "highlight": false,
+   "shot": "S46",
+   "start": 79.1,
+   "end": 79.34
+  },
+  {
+   "text": "gaya.",
+   "highlight": false,
+   "shot": "S46",
+   "start": 79.34,
+   "end": 79.52
+  },
+  {
+   "text": "Desh",
+   "highlight": false,
+   "shot": "S46",
+   "start": 79.52,
+   "end": 79.96
+  },
+  {
+   "text": "chhodne",
+   "highlight": false,
+   "shot": "S46",
+   "start": 79.96,
+   "end": 80.46
+  },
+  {
+   "text": "hi",
+   "highlight": false,
+   "shot": "S46",
+   "start": 80.46,
+   "end": 80.58
+  },
+  {
+   "text": "wala",
+   "highlight": false,
+   "shot": "S46",
+   "start": 80.56,
+   "end": 80.78
+  },
+  {
+   "text": "tha.",
+   "highlight": false,
+   "shot": "S46",
+   "start": 80.78,
+   "end": 80.9
+  },
+  {
+   "text": "10",
+   "highlight": false,
+   "shot": "S48",
+   "start": 80.92,
+   "end": 81.54
+  },
+  {
+   "text": "din",
+   "highlight": false,
+   "shot": "S48",
+   "start": 81.54,
+   "end": 81.66
+  },
+  {
+   "text": "ke",
+   "highlight": false,
+   "shot": "S48",
+   "start": 81.66,
+   "end": 81.78
+  },
+  {
+   "text": "andar",
+   "highlight": false,
+   "shot": "S48",
+   "start": 81.78,
+   "end": 81.96
+  },
+  {
+   "text": "chaaron",
+   "highlight": false,
+   "shot": "S48",
+   "start": 81.96,
+   "end": 82.22
+  },
+  {
+   "text": "andar.",
+   "highlight": false,
+   "shot": "S48",
+   "start": 82.22,
+   "end": 82.4
+  },
+  {
+   "text": "Par",
+   "highlight": false,
+   "shot": "S50",
+   "start": 82.44,
+   "end": 82.94
+  },
+  {
+   "text": "twist",
+   "highlight": false,
+   "shot": "S50",
+   "start": 82.44,
+   "end": 82.94
+  },
+  {
+   "text": "yeh",
+   "highlight": false,
+   "shot": "S50",
+   "start": 82.94,
+   "end": 83.28
+  },
+  {
+   "text": "hai...",
+   "highlight": false,
+   "shot": "S50",
+   "start": 83.28,
+   "end": 83.58
+  },
+  {
+   "text": "Ek",
+   "highlight": false,
+   "shot": "S50",
+   "start": 83.58,
+   "end": 84.18
+  },
+  {
+   "text": "saal",
+   "highlight": false,
+   "shot": "S50",
+   "start": 84.18,
+   "end": 84.4
+  },
+  {
+   "text": "se",
+   "highlight": false,
+   "shot": "S50",
+   "start": 84.4,
+   "end": 84.6
+  },
+  {
+   "text": "zyada",
+   "highlight": false,
+   "shot": "S50",
+   "start": 84.6,
+   "end": 84.72
+  },
+  {
+   "text": "ho",
+   "highlight": false,
+   "shot": "S50",
+   "start": 84.7,
+   "end": 84.92
+  },
+  {
+   "text": "gaya.",
+   "highlight": false,
+   "shot": "S50",
+   "start": 84.92,
+   "end": 85.18
+  },
+  {
+   "text": "Chor",
+   "highlight": false,
+   "shot": "S52",
+   "start": 85.2,
+   "end": 85.68
+  },
+  {
+   "text": "jail",
+   "highlight": false,
+   "shot": "S52",
+   "start": 85.68,
+   "end": 85.9
+  },
+  {
+   "text": "mein",
+   "highlight": false,
+   "shot": "S52",
+   "start": 85.9,
+   "end": 86.1
+  },
+  {
+   "text": "hain.",
+   "highlight": false,
+   "shot": "S52",
+   "start": 86.1,
+   "end": 86.28
+  },
+  {
+   "text": "Par",
+   "highlight": false,
+   "shot": "S52",
+   "start": 86.28,
+   "end": 86.42
+  },
+  {
+   "text": "gehne...",
+   "highlight": false,
+   "shot": "S52",
+   "start": 86.42,
+   "end": 87.1
+  },
+  {
+   "text": "aaj",
+   "highlight": false,
+   "shot": "S52",
+   "start": 87.1,
+   "end": 87.58
+  },
+  {
+   "text": "tak",
+   "highlight": false,
+   "shot": "S52",
+   "start": 87.58,
+   "end": 87.88
+  },
+  {
+   "text": "nahi",
+   "highlight": false,
+   "shot": "S52",
+   "start": 87.88,
+   "end": 88.18
+  },
+  {
+   "text": "mile.",
+   "highlight": false,
+   "shot": "S52",
+   "start": 88.18,
+   "end": 88.3
+  },
+  {
+   "text": "Toh",
+   "highlight": false,
+   "shot": "S53",
+   "start": 88.32,
+   "end": 88.86
+  },
+  {
+   "text": "₹900",
+   "highlight": false,
+   "shot": "S53",
+   "start": 88.86,
+   "end": 89.26
+  },
+  {
+   "text": "crore",
+   "highlight": false,
+   "shot": "S53",
+   "start": 89.26,
+   "end": 89.52
+  },
+  {
+   "text": "ka",
+   "highlight": false,
+   "shot": "S53",
+   "start": 89.52,
+   "end": 89.66
+  },
+  {
+   "text": "khazana",
+   "highlight": false,
+   "shot": "S53",
+   "start": 89.66,
+   "end": 90.08
+  },
+  {
+   "text": "aakhir",
+   "highlight": false,
+   "shot": "S53",
+   "start": 90.08,
+   "end": 90.5
+  },
+  {
+   "text": "hai",
+   "highlight": false,
+   "shot": "S53",
+   "start": 90.5,
+   "end": 90.76
+  },
+  {
+   "text": "kahan?",
+   "highlight": false,
+   "shot": "S53",
+   "start": 90.76,
+   "end": 91.18
+  },
+  {
+   "text": "Comment",
+   "highlight": false,
+   "shot": "S53",
+   "start": 91.18,
+   "end": 91.58
+  },
+  {
+   "text": "mein",
+   "highlight": false,
+   "shot": "S53",
+   "start": 91.58,
+   "end": 91.72
+  },
+  {
+   "text": "batao.",
+   "highlight": false,
+   "shot": "S53",
+   "start": 91.72,
+   "end": 91.94
+  }
+ ]
 }

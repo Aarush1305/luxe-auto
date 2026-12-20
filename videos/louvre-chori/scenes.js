@@ -187,10 +187,49 @@ export const shots = {
     E.char({ type: 'thief', expr: 'scream', pose: 'run', prop: 'sack', h: 1.8, pos: [-4, 0.02, 13], move: [[-4, 0.02, 13], [5, 0.02, 13.5]], run: true, linear: true });
     return { cams: [{ from: [-2, 0.7, 18.5], to: [3, 0.8, 18.5], look: [-3, 1, 13], lookTo: [5, 1, 13.5], fov: 44 }] }; },
   S38: (E) => { quay(E, { skyline: false, trees: true });
-    const c = K.crown(E, { pos: [0, 1.6, 13], s: 2.0, dented: 0 }); E.updaters.push((t) => { const e = Math.min(1, Math.max(0, (t - 0.35) * 2.4)); const y = 1.4 - e * e * 1.1; c.position.y = Math.max(0.3, y) + (e >= 1 ? Math.abs(Math.sin((t - 0.77) * 18)) * Math.max(0, 0.1 - (t - 0.77) * 0.4) : 0); c.rotation.set(e * 1.2, e * 2, e * 0.6); c.position.x = -0.5 + e * 0.5; });
-    E.char({ type: 'thief', expr: 'shocked', pose: 'run', prop: 'sack', h: 1.8, pos: [-3, 0.02, 12.6], move: [[-3.5, 0.02, 12.6], [6, 0.02, 12.6]], run: true, linear: true });
-    return { aperture: 1.0, cam: { from: [-1.6, 0.6, 16.2], to: [-0.4, 0.45, 15.4], look: [-1, 0.9, 12.8], lookTo: [0, 0.35, 13], fov: 44 },
-      overlay: (ctx, t) => { if (t > 0.7) K.royal(ctx, 'EUGÉNIE KA TAAJ', { y: 1460, size: 92, t: (t - 0.7) * 2.5, sub: 'Bhaagte hue gir gaya' }); } }; },
+    // The runner carries the crown in the sack. It works loose, slips out mid-stride and falls with real physics:
+    // projectile + tumble, bounces (restitution), sheds a few stones, then rocks onto its side and settles.
+    const S = 1.1, CR = 0.11 * S, G = 0.02, REL = 2.15;        // crown scale, rim radius, ground y, release second
+    const c = K.crown(E, { pos: [0, 1.4, 12.7], s: S, dented: 0.5 });
+    const run = E.char({ type: 'thief', expr: 'scream', pose: 'run', prop: 'sack', h: 1.8, pos: [-3.5, 0.02, 12.6], move: [[-3.5, 0.02, 12.6], [6.5, 0.02, 12.6]], run: true, linear: true });
+    const gems = [0, 1, 2, 3, 4].map(i => K.looseGem(E, { r: i % 2 ? 0.011 : 0.014, kind: i === 2 ? 'emerald' : 'diamond' })); gems.forEach(g => g.visible = false);
+    const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+    const low = (th) => CR * Math.abs(Math.sin(th)) + 0.032 * S * Math.abs(Math.cos(th));   // origin height above ground when tipped by th
+    const hp = new E.THREE.Vector3(); let off = null;
+    // crown sits in the sack's mouth (the sack hangs from the runner's hand), jiggling with each stride, then works loose
+    const hold = (sec, tf) => { run.userData.hand.getWorldPosition(hp); const o = [hp.x - run.position.x, hp.y, hp.z - run.position.z];
+      if (sec <= REL || !off) off = o; const slip = Math.max(0, Math.min(1, (sec - 1.3) / (REL - 1.3)));
+      const rx = tf === undefined ? run.position.x : -3.5 + 10 * tf;
+      return { x: rx + off[0] + 0.02, y: off[1] + 0.02 + slip * 0.07 + 0.02 * Math.sin(sec * 18), z: run.position.z + off[2] + 0.05, th: -0.15 - slip * 0.55 + 0.1 * Math.sin(sec * 9.4) }; };
+    let rel = null;
+    E.updaters.push((t, sec) => {
+      const D = sec / Math.max(t, 1e-4);
+      if (sec < REL) { const h = hold(sec); c.position.set(h.x, h.y, h.z); c.rotation.set(0.1, 0, h.th); gems.forEach(g => g.visible = false); return; }
+      if (!rel) { const h = hold(REL, REL / D);   // release: the runner's speed carries it forward, the stride kicks it up a little
+        rel = { p: [h.x, h.y, h.z], v: [2.5, 1.2, 0.35], th: h.th, w: -7.5, yaw: 0, wy: 2.6 }; }
+      // integrate from release to now at a fixed step (deterministic for any frame order)
+      let [x, y, z] = rel.p, [vx, vy, vz] = rel.v, th = rel.th, w = rel.w, yaw = rel.yaw, wy = rel.wy, hits = 0, settle = false, hitT = -1, hitP = null;
+      const dt = 1 / 480, n = Math.floor((sec - REL) / dt);
+      for (let k = 0; k < n; k++) {
+        if (!settle) { vy -= 9.81 * dt; x += vx * dt; y += vy * dt; z += vz * dt; th += w * dt; yaw += wy * dt;
+          const fl = G + low(th);
+          if (y < fl) { y = fl; if (vy < 0) { hits++; if (hits === 1) { hitT = REL + k * dt; hitP = [x, G, z]; }
+            vy = -vy * (hits === 1 ? 0.34 : 0.22); vx *= 0.62; vz *= 0.5; w = w * 0.45 - vx * 2; wy *= 0.6;
+            if (hits >= 2 && Math.abs(vy) < 0.6) settle = true; } } }
+        else { // on the ground: slide with friction, tip over onto its side with a damped rock, spin dies out
+          const fr = 3.2 * dt; vx = Math.sign(vx) * Math.max(0, Math.abs(vx) - fr); vz = Math.sign(vz) * Math.max(0, Math.abs(vz) - fr);
+          x += vx * dt; z += vz * dt; const a = -110 * (th - (-1.32)) - 7 * w; w += a * dt; th += w * dt; wy *= 1 - 3 * dt; yaw += wy * dt; y = G + low(th); }
+      }
+      c.position.set(x, y, z); c.rotation.set(0.1, yaw, th);
+      // stones knocked loose on the first impact
+      gems.forEach((g, i) => { if (hitT < 0) { g.visible = false; return; } g.visible = true; const s = sec - hitT;
+        const v0 = [0.6 + rnd(i) * 1.6, 0.9 + rnd(i + 9) * 1.3, (rnd(i + 3) - 0.5) * 1.8]; let gx = hitP[0], gy = G + 0.05, gz = hitP[2], gvx = v0[0], gvy = v0[1], gvz = v0[2];
+        for (let k = 0; k < Math.floor(s / dt); k++) { gvy -= 9.81 * dt; gx += gvx * dt; gy += gvy * dt; gz += gvz * dt;
+          if (gy < G + 0.008) { gy = G + 0.008; gvy = Math.abs(gvy) * 0.3; gvx *= 0.7; gvz *= 0.7; if (gvy < 0.15) gvy = 0; } }
+        g.position.set(gx, gy, gz); g.rotation.set(s * 9 * (1 + rnd(i)), s * 6, 0); });
+    });
+    return { aperture: 1.1, cam: { from: [-1.8, 1.05, 17.3], to: [2.7, 0.45, 14.9], look: [-1.2, 0.95, 12.7], lookTo: [4.0, 0.15, 12.9], fov: 42 },
+      overlay: (ctx, t) => { if (t > 0.8) K.royal(ctx, 'EUGÉNIE KA TAAJ', { y: 1460, size: 92, t: (t - 0.8) * 3, sub: 'Bhaagte hue gir gaya' }); } }; },
   S39: (E) => { quay(E, { skyline: false }); const tr = truck(E);
     E.char({ type: 'thief', expr: 'angry', pose: 'work', prop: 'torch', h: 1.8, pos: [1.1, 0.02, 11.6], yaw: 1.75 });
     const f = K.flames(E, 3, 0.1, 10.9, 1.25); f.scale.setScalar(0.001); E.updaters.push((t) => f.scale.setScalar(Math.max(0.001, Math.min(1, (t - 0.25) * 2.2))));
