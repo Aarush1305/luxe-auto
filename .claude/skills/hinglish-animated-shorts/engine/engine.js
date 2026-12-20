@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { drawPart, poseAngles, RIG, CW, CH } from './chars.js';
 import { T as TX, shadeSprite } from './textures.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
@@ -252,6 +253,33 @@ export class Engine {
   // side alcoves, chamfer alcoves, parapet + guldasta pinnacles, tall drum,
   // onion dome with lotus crown + crescent finial, 4 chattris, plinth blind
   // arcade, 3-balcony minarets leaning outward, red-sandstone mosque + jawab.
+  // ---------- Sculta-built models (engine/models/*.glb, made by ../models/*_gen.py) ----------
+  async loadModels(names = ['taj']) {
+    this.models = this.models || {};
+    const L = new GLTFLoader();
+    for (const n of names) { try { this.models[n] = (await L.loadAsync(`/models/${n}.glb`)).scene; } catch (e) { console.warn('model', n, 'not loaded'); } }
+  }
+  // planar UVs from the dominant normal axis (Sculta GLBs carry no UVs)
+  boxUV(geo, s = 0.05) {
+    if (geo.userData.boxUV) return; const p = geo.attributes.position, nrm = geo.attributes.normal, uv = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) { const ax = Math.abs(nrm.getX(i)), ay = Math.abs(nrm.getY(i)), az = Math.abs(nrm.getZ(i));
+      const [u, v] = ay >= ax && ay >= az ? [p.getX(i), p.getZ(i)] : ax >= az ? [p.getZ(i), p.getY(i)] : [p.getX(i), p.getY(i)];
+      uv[i * 2] = u * s; uv[i * 2 + 1] = v * s; }
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.userData.boxUV = true;
+  }
+  tajModel(glow = 0) {
+    const src = this.models && this.models.taj; if (!src) return null;
+    const g = src.clone(true);
+    const marble = this.mat('#ffffff', { map: TX.marble([1, 1]), roughness: 0.55, emissive: new THREE.Color('#9fb6ff'), emissiveIntensity: glow });
+    const plinth = this.mat('#ffffff', { map: TX.marble([1, 1]), color: '#efe8dc', roughness: 0.65 });
+    const shade = this.mat('#ffffff', { map: TX.marble([1, 1]), color: '#7d7470', roughness: 0.9 });
+    const gold = this.mat('#e8b04a', { metalness: 0.85, roughness: 0.3 });
+    g.traverse(o => { if (!o.isMesh) return; const n = (o.material && o.material.name) || '';
+      this.boxUV(o.geometry, n === 'shade' ? 0.12 : 0.045);
+      o.material = n === 'gold' ? gold : n === 'shade' ? shade : n === 'plinth' ? plinth : marble;
+      o.castShadow = true; o.receiveShadow = true; });
+    return g;
+  }
   taj({ scaffold = 0, cloth = false, glow = 0, jawab = true } = {}) {
     const T = new THREE.Group();
     const marble = this.mat('#ffffff', { map: TX.marble([2, 2]), roughness: 0.6, metalness: 0, emissive: new THREE.Color('#9fb6ff'), emissiveIntensity: glow });
@@ -335,6 +363,8 @@ export class Engine {
     for (const [yy, rr] of [[fy + 1, 0.55], [fy + 2.2, 0.45], [fy + 3.3, 0.38]]) { const sp = new THREE.Mesh(new THREE.SphereGeometry(rr, 12, 10), gold); sp.position.y = yy; T.add(sp); }
     const cres = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.12, 8, 24, Math.PI * 1.3), gold); cres.position.y = fy + 5.9; cres.rotation.z = -Math.PI * 0.15 + Math.PI; T.add(cres);
     this.domeY = domeY;
+    const mdl = this.tajModel(glow);
+    if (mdl) { T.clear(); T.add(mdl); this.domeY = 30.5; this.domeModel = true; } else this.domeModel = false;
     // mosque (west) + jawab (east): red sandstone, three white domes
     if (jawab) for (const sx of [-1, 1]) {
       const J = new THREE.Group(); const red = this.mat('#ffffff', { map: TX.sandstone([3, 1]) });
@@ -350,8 +380,12 @@ export class Engine {
     if (scaffold > 0) this.scaffold(scaffold);
     return T;
   }
+  // the Sculta dome's profile (same formula as models/taj_gen.py), relative to the dome base
+  sculptDomeProfile(k = 1) { const pr = []; for (let i = 0; i <= 32; i++) { const t = i / 32; let r;
+      if (t < 0.35) r = 10.2 + 2.4 * Math.sin(t / 0.35 * Math.PI / 2); else { const u = (t - 0.35) / 0.65; r = 12.6 * Math.pow(Math.cos(u * Math.PI / 2), 0.85) * (1 - 0.25 * u); }
+      pr.push(new THREE.Vector2(Math.max(0.05, r) * k + (t < 0.95 ? 0.5 : 0), t * 26 * (k > 1 ? 1.02 : 1))); } return pr; }
   cloth(color = '#3f6b3a') {
-    const prof = this.onionProfile(1.08).map((v, i) => new THREE.Vector2(v.x + (i === 0 ? 1.5 : 0), v.y));
+    const prof = this.domeModel ? this.sculptDomeProfile(1.06) : this.onionProfile(1.08).map((v, i) => new THREE.Vector2(v.x + (i === 0 ? 1.5 : 0), v.y));
     prof.unshift(new THREE.Vector2(12, -6));
     const g = new THREE.LatheGeometry(prof, 64); const pos = g.attributes.position;
     for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), y = pos.getY(i); const a = Math.atan2(z, x); const k = 1 + 0.04 * Math.sin(a * 18) * Math.min(1, (22 - y) / 22); pos.setX(i, x * k); pos.setZ(i, z * k); }

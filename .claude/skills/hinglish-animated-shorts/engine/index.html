@@ -6,6 +6,7 @@
 <script type="module">
 import { Engine } from '/engine.js';
 const E = new Engine(document.getElementById('out'));
+await E.loadModels();
 const mod = await import('/proj/scenes.js?v=' + Date.now());
 window.shotIds = Object.keys(mod.shots);
 window.setupShot = (id) => { E.reset(); const spec = mod.shots[id](E); E.setShot(spec); return spec.seconds || null; };
