@@ -205,7 +205,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", required=True)
     ap.add_argument("--music", help="background music bed (optional)")
-    ap.add_argument("--music-volume", type=float, default=0.16)
+    ap.add_argument("--music-volume", type=float, default=0.07)
     ap.add_argument("--no-music", action="store_true", help="skip the default synthesized music bed")
     ap.add_argument("--trans", type=float, default=0.22, help="transition length in seconds between shots (0 = hard cuts)")
     ap.add_argument("--whoosh", help="short sfx played on every cut (optional)")
@@ -331,7 +331,7 @@ def main():
     whoosh = args.whoosh or (sfx("whoosh") if have_sfx else None)
     if whoosh:
         for t0 in starts[1:]:
-            events.append((whoosh, max(0, t0 - 0.2), None, 0.22))
+            events.append((whoosh, max(0, t0 - 0.2), None, 0.14))
     if have_sfx:
         for i, s in enumerate(shots):
             a0, a1 = starts[i], ends[i]
@@ -348,7 +348,8 @@ def main():
                     continue
                 loop = nm in ("crickets", "wind", "fire", "plane", "crowd", "fan", "war", "grinder", "scooter", "siren")
                 vol = {"boom": 0.45, "ding": 0.3, "riser": 0.35, "tick": 0.4, "glass": 0.5, "clank": 0.5, "step": 0.35,
-                       "grinder": 0.28, "scooter": 0.35, "siren": 0.2}.get(nm, 0.3)
+                       "grinder": 0.28, "scooter": 0.35, "siren": 0.2,
+                       "wind": 0.12, "crowd": 0.12, "fan": 0.12, "crickets": 0.12, "fire": 0.18, "plane": 0.15, "war": 0.15}.get(nm, 0.3)
                 L = a1 - a0
                 if not when:
                     events.append((sfx(nm), a0, (L + T) if loop else None, vol)); continue
