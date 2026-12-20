@@ -313,10 +313,13 @@ def main():
     afilt = "[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=1.0,asplit=2[vo][vokey]"
     mix = ["[vo]"]
     n = 2
-    music = args.music or (sfx("music_tanpura") if have_sfx and not args.no_music else None)
+    music = args.music or (sfx(next((sh["opts"]["music"] for sh in shots if sh["opts"].get("music")), "music_tanpura")) if have_sfx and not args.no_music else None)
     if music:
         inputs += ["-stream_loop", "-1", "-i", music]
-        afilt += (f";[{n}:a]aresample=48000,aformat=channel_layouts=stereo,volume={args.music_volume},"
+        # director rule: the bed drops out just before a payoff. Shots tagged hush=1 silence it for their length.
+        hush = "".join(f",volume=enable='between(t,{max(0, starts[i] - 0.25):.2f},{ends[i]:.2f})':volume=0.08"
+                       for i, sh in enumerate(shots) if sh["opts"].get("hush"))
+        afilt += (f";[{n}:a]aresample=48000,aformat=channel_layouts=stereo,volume={args.music_volume}{hush},"
                   f"afade=t=out:st={max(0, total - 1.5):.2f}:d=1.5[mb];"
                   f"[mb][vokey]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[mbd]")
         mix.append("[mbd]")
@@ -336,13 +339,30 @@ def main():
                 names.append("boom")
             if s["opts"].get("big") and "ding" not in names:
                 names.append("ding")
-            for nm in names:
+            for tok in names:
+                # name, name@0.6 (at 60% of the shot), name@0.1-0.7 (loop between), name@0.1-0.9/6 (6 hits spread)
+                nm, _, when = tok.partition("@")
                 if not os.path.exists(sfx(nm)):
                     print(f"[render] unknown sfx '{nm}' on {s['id']}")
                     continue
-                loop = nm in ("crickets", "wind", "fire", "plane", "crowd", "fan", "war")
-                vol = {"boom": 0.45, "ding": 0.3, "riser": 0.35, "tick": 0.4}.get(nm, 0.3)
-                events.append((sfx(nm), a0, (a1 - a0 + T) if loop else None, vol))
+                loop = nm in ("crickets", "wind", "fire", "plane", "crowd", "fan", "war", "grinder", "scooter", "siren")
+                vol = {"boom": 0.45, "ding": 0.3, "riser": 0.35, "tick": 0.4, "glass": 0.5, "clank": 0.5, "step": 0.35,
+                       "grinder": 0.28, "scooter": 0.35, "siren": 0.2}.get(nm, 0.3)
+                L = a1 - a0
+                if not when:
+                    events.append((sfx(nm), a0, (L + T) if loop else None, vol)); continue
+                rng_, _, cnt = when.partition("/")
+                u0, _, u1 = rng_.partition("-")
+                u0 = float(u0); u1 = float(u1) if u1 else None
+                if cnt:
+                    c = int(cnt)
+                    for j in range(c):
+                        u = u0 + (u1 - u0) * (j + 0.5) / c
+                        events.append((sfx(nm), a0 + u * L, None, vol * (0.85 + 0.3 * ((j * 7) % 3) / 2)))
+                elif u1 is not None and loop:
+                    events.append((sfx(nm), a0 + u0 * L, max(0.2, (u1 - u0) * L), vol))
+                else:
+                    events.append((sfx(nm), a0 + u0 * L, None, vol))
     for k, (f, st, dur, vol) in enumerate(events):
         ms = int(st * 1000)
         if dur:

@@ -477,9 +477,9 @@ export class Engine {
     const setTex = (mesh, r) => { if (mesh.material.map !== r.tex) { mesh.material.map = r.tex; mesh.material.emissiveMap = r.tex; mesh.material.needsUpdate = true; } };
     const spr = { mesh: root, update: (t, sec) => {
       if (face) { const c = this.camera.position; root.rotation.y = Math.atan2(c.x - root.position.x, c.z - root.position.z); }
-      let gaitPh = sec * (fast ? 13 : 8) + phase;
+      let gaitDist = sec * (fast ? 3.4 : 1.2) * h / 1.8;
       if (o.move) { const [a, b] = o.move; const e = fast || o.linear ? t : ease.inout(t); root.position.set(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e));
-        const D = Math.hypot(b[0] - a[0], b[2] - a[2]); gaitPh = (D * e) / ((fast ? 2.2 : 1.3) * h / 1.8) * Math.PI * 2 + phase;
+        const D = Math.hypot(b[0] - a[0], b[2] - a[2]); gaitDist = D * e;
         const cr = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion); const sx = (b[0] - a[0]) * cr.x + (b[2] - a[2]) * cr.z; if (Math.abs(sx) > 0.05) inner.scale.x = sx < 0 ? -1 : 1; }
       let cur = tl[0], prev = tl[0]; for (const e of tl) if (t >= e.t) { prev = cur; cur = e; }
       // head: expression + blink + talk
@@ -492,7 +492,12 @@ export class Engine {
       const a1 = poseAngles(cur.pose), a0 = poseAngles(cur === tl[0] ? cur.pose : prev.pose);
       const u = cur === tl[0] ? 1 : ease.out(Math.min(1, (t - cur.t) / 0.1));
       if (cur.pose !== curPose) { curPose = cur.pose; arms.forEach((g, i) => { setTex(g.userData.mesh, P(i ? 'armR' : 'armL', { pose: cur.pose })); g.userData.mesh.position.z = (['hands_head', 'salute'].includes(cur.pose) ? 2 : 0) * h * 0.004; }); }
-      const sw = Math.sin(gaitPh), work = cur.pose === 'work';
+      // planted-foot gait: the stance foot stays fixed on the ground while the hip passes over it
+      const legL = 370 * k, gA = fast ? 0.62 : 0.4, stepLen = 2 * legL * Math.sin(gA);
+      const steps = gaitDist / stepLen + phase / Math.PI, stepN = Math.floor(steps), stepU = steps - stepN;
+      const stanceAng = Math.asin(Math.sin(gA) * (1 - 2 * stepU));
+      const swingU = stepU * stepU * (3 - 2 * stepU), swingAng = -Math.asin(Math.sin(gA) * (1 - 2 * swingU));
+      const sw = Math.cos(Math.PI * steps), work = cur.pose === 'work';
       arms.forEach((g, i) => {
         let ang = lerp(a0[i], a1[i], u) + Math.sin(sec * 1.9 + phase + i) * 0.05;
         if (moving && (cur.pose === 'down' || cur.pose === 'hold')) ang += (i ? 1 : -1) * sw * (fast ? 0.7 : 0.35);
@@ -503,9 +508,11 @@ export class Engine {
       if (propMesh && propR && propR.upright) propMesh.rotation.z = -arms[1].rotation.z - torso.rotation.z + Math.sin(sec * 3 + phase) * 0.08;
       if (propMesh && curProp === 'bamboo' && cur.pose === 'carry') propMesh.rotation.z = -arms[1].rotation.z + Math.PI / 2 - 0.1;
       // legs, body bounce, breathing, head sway
-      if (moving) { const A = fast ? 0.8 : 0.42; legs[0].rotation.z = sw * A; legs[1].rotation.z = -sw * A;
-        hips.position.y = (CH - hy) * k + Math.abs(Math.cos(gaitPh)) * h * (fast ? 0.05 : 0.022) - (fast ? h * 0.02 : 0);
-        hips.rotation.z = Math.sin(gaitPh) * 0.03; torso.rotation.z = -(fast ? 0.16 : 0.05) * (o.lean ?? 1) + Math.cos(gaitPh * 2) * 0.015; }
+      if (moving) { const st = stepN % 2; legs[st].rotation.z = stanceAng; legs[1 - st].rotation.z = swingAng;
+        const lift = fast ? Math.sin(Math.PI * stepU) * h * 0.035 : 0;   // flight phase when running
+        hips.position.y = (CH - hy) * k - legL * (1 - Math.cos(stanceAng)) + lift;
+        hips.rotation.z = (st ? 1 : -1) * Math.sin(Math.PI * stepU) * 0.025;
+        torso.rotation.z = -(fast ? 0.16 : 0.05) * (o.lean ?? 1) + Math.cos(Math.PI * 2 * stepU) * 0.012; }
       else if (work) { legs[0].rotation.z = 0.12; legs[1].rotation.z = -0.12; hips.position.y = (CH - hy) * k - h * 0.02; hips.rotation.z = 0; torso.rotation.z = -0.12 + Math.sin(sec * 2.2) * 0.03 + Math.sin(sec * 47) * 0.006; }
       else { const ws = Math.sin(sec * 0.6 + phase); legs[0].rotation.z = 0.04 + Math.max(0, ws) * 0.05; legs[1].rotation.z = -0.04 + Math.min(0, ws) * 0.05; hips.position.y = (CH - hy) * k - Math.abs(ws) * h * 0.004; hips.rotation.z = ws * 0.025; torso.rotation.z = -ws * 0.02 + Math.sin(sec * 1.1 + phase) * 0.012; }
       torso.scale.y = 1 + Math.sin(sec * 2.4 + phase) * 0.012;

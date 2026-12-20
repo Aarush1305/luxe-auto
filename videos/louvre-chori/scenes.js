@@ -47,7 +47,7 @@ export const shots = {
     return { aperture: 1.2, cams: [{ until: 0.5, from: [-2.4, 1.0, 2.4], to: [-2.0, 0.9, 2.0], look: [-0.6, 0.1, 0.1], fov: 40 }, { from: [2.4, 1.8, 2.8], to: [2.0, 1.5, 2.4], look: [0.2, 0.05, 0.1], fov: 40 }] }; },
   S05: (E) => { quay(E, { skyline: false }); truck(E);
     const c = closeup(E, { type: 'thief', expr: 'sweat', pose: 'down', h: 1.8, pos: [-2, 0.25, 3], swap: [{ t: 0.5, expr: 'shocked' }] }, { dist: 2.6, side: 0.3 });
-    c.cam.shake = 0.03; c.overlay = (ctx, t) => { if (t > 0.45) K.title(ctx, 'GALTIYAAN', { y: 1450, size: 140, t: (t - 0.45) * 2, col: 'red' }); }; return c; },
+    c.overlay = (ctx, t) => { if (t > 0.45) K.title(ctx, 'GALTIYAAN', { y: 1450, size: 140, t: (t - 0.45) * 2, col: 'red' }); }; return c; },
 
   // ================= SETUP =================
   S06: (E) => { quay(E, { trees: true });
@@ -109,7 +109,7 @@ export const shots = {
       overlay: (ctx, t) => { K.cctvHUD(ctx, t, { cam: 'CAM 00  —  APOLLO BALCONY', y0: 360, h: 640 }); K.royal(ctx, 'NO CCTV', { y: 1460, size: 140, t, col: 'red', sub: 'Balcony pe ek bhi camera nahi' }); } }; },
   S23: (E) => { quay(E, { skyline: false }); const tr = truck(E, { lift: 1 }); const a = thief(E, [0, 0, 0], { pose: 'work', prop: 'grinder', expr: 'angry' }), b = thief(E, [0, 0, 0], { pose: 'hold', expr: 'sweat' }); ride(E, tr, [a, b], [[-0.25, -0.35], [0.45, 0.2]]);
     K.sparks(E, new E.THREE.Vector3(2.9, 7.4, 1.0), { dir: [-0.4, 0.4, 1] });
-    return { cams: [{ until: 0.5, from: [0.2, 8.2, 6.4], to: [0.5, 8.1, 5.9], look: [3, 7.3, 1.4], fov: 40, shake: 0.03 }, { from: [6.4, 6.6, 6.2], to: [6.1, 6.8, 5.8], look: [3, 7.3, 1.4], fov: 42, shake: 0.04 }] }; },
+    return { cams: [{ until: 0.5, from: [0.2, 8.2, 6.4], to: [0.5, 8.1, 5.9], look: [3, 7.3, 1.4], fov: 40 }, { from: [6.4, 6.6, 6.2], to: [6.1, 6.8, 5.8], look: [3, 7.3, 1.4], fov: 42 }] }; },
   // ================= INSIDE =================
   S24: (E) => { K.apolloGallery(E);
     const win = new E.THREE.Mesh(new E.THREE.PlaneGeometry(1.8, 3.4), new E.THREE.MeshBasicMaterial({ color: '#c8b896' })); win.position.set(-4.65, 2.3, -14); win.rotation.y = Math.PI / 2; E.scene.add(win);
@@ -128,7 +128,7 @@ export const shots = {
     const cut = new E.THREE.Vector3(-2.3, 1.45, -19.6);
     K.sparks(E, cut, { dir: [0.35, 0.5, 0.9], on: (t) => t > 0.08 && t < 0.66 });
     E.updaters.push((t) => { v.userData.glass.visible = t < 0.68; }); K.shatter(E, new E.THREE.Vector3(-1.5, 1.5, -19.6), 0.68, { n: 70 });
-    return { aperture: 1.0, cam: { from: [0.6, 1.8, -16.4], to: [0.3, 1.7, -16.8], look: [-2.0, 1.3, -19.6], fov: 44, shake: 0.012 } }; },
+    return { aperture: 1.0, cam: { from: [0.6, 1.8, -16.4], to: [0.3, 1.7, -16.8], look: [-2.0, 1.3, -19.6], fov: 44 } }; },
   S27: (E) => { K.apolloGallery(E); K.vitrine(E, { pos: [-1.5, 0, -20] }); K.necklace(E, { pos: [-1.5, 1.14, -20], s: 1.5 }); K.vitrine(E, { pos: [1.5, 0, -26] });
     return { aperture: 1.1, cam: { from: [0.8, 1.7, -16.6], to: [-0.6, 1.55, -18.4], look: [-1.5, 1.15, -20], fov: 42 }, overlay: T({ text: 'CASE #1', y: 1460, size: 130 }) }; },
   S28: (E) => { K.apolloGallery(E); K.vitrine(E, { pos: [-1.5, 0, -20], broken: 1 });
@@ -142,7 +142,7 @@ export const shots = {
       overlay: T({ text: 'EMERALD + DIAMOND', y: 1480, size: 90, col: 'gold' }) }; },
   S30: (E) => { K.apolloGallery(E); K.vitrine(E, { pos: [1.5, 0, -26] }); K.tiara(E, { pos: [1.5, 1.12, -26], s: 1.7 }); K.vitrine(E, { pos: [-1.5, 0, -20], broken: 1 });
     E.char({ type: 'thief', expr: 'sly', pose: 'work', prop: 'grinder', h: 1.8, pos: [1.4, 0, -24.9] }); K.sparks(E, new E.THREE.Vector3(1.7, 1.5, -25.5), { dir: [-0.5, 0.6, 0.4] });
-    return { aperture: 1.0, cam: { from: [-0.2, 1.8, -23.2], to: [0.5, 1.6, -24.3], look: [1.5, 1.3, -26], fov: 42, shake: 0.02 }, overlay: T({ text: 'CASE #2', y: 1460, size: 130 }) }; },
+    return { aperture: 1.0, cam: { from: [-0.2, 1.8, -23.2], to: [0.5, 1.6, -24.3], look: [1.5, 1.3, -26], fov: 42 }, overlay: T({ text: 'CASE #2', y: 1460, size: 130 }) }; },
   S31: (E) => { K.apolloGallery(E); const v = K.vitrine(E, { pos: [1.5, 0, -26] }); v.userData.glass.visible = true;
     const b = K.bust(E, { pos: [1.5, 1.1, -26.1], s: 1.1 }); const ti = K.tiara(E, { pos: [0, 0.5, 0.0], s: 0.85, parent: b });
     const pad = K.displayPad(E, { pos: [1.95, 1.1, -25.95], w: 0.5, h: 0.42, rotY: -0.25 }); K.earring(E, { pos: [-0.08, 0.06, 0.012], s: 1.5, parent: pad }); K.earring(E, { pos: [0.08, 0.06, 0.012], s: 1.5, parent: pad });
@@ -161,18 +161,18 @@ export const shots = {
   S34: (E) => { K.apolloGallery(E); K.vitrine(E, { pos: [-1.5, 0, -20], broken: 1 }); K.vitrine(E, { pos: [1.5, 0, -26], broken: 1 });
     E.char({ type: 'thief', expr: 'scream', pose: 'run', prop: 'sack', h: 1.8, pos: [0, 0, -24], move: [[0.5, 0, -25], [-3.5, 0, -15]], run: true });
     E.char({ type: 'thief', expr: 'sweat', pose: 'run', h: 1.8, pos: [0, 0, -22], move: [[-0.8, 0, -23], [-4, 0, -13.6]], run: true });
-    return { aperture: 0.8, cams: [{ until: 0.5, from: [-2.5, 1.4, -11], to: [-2.6, 1.4, -11.5], look: [-1, 1.2, -20], fov: 46, shake: 0.05 }, { from: [2.2, 0.4, -18], to: [1.8, 0.5, -17], look: [-2.5, 1.2, -16], fov: 50, shake: 0.06 }] }; },
+    return { aperture: 0.8, cams: [{ until: 0.5, from: [-2.5, 1.4, -11], to: [-2.6, 1.4, -11.5], look: [-1, 1.2, -20], fov: 46 }, { from: [2.2, 0.4, -18], to: [1.8, 0.5, -17], look: [-2.5, 1.2, -16], fov: 50 }] }; },
   S35: (E) => { quay(E, { skyline: false }); const tr = truck(E); const a = thief(E, [0, 0, 0], { pose: 'hold', prop: 'sack', expr: 'scream' }), b = thief(E, [0, 0, 0], { pose: 'hands_head', expr: 'sweat' }); ride(E, tr, [a, b]);
     E.updaters.push((t) => tr.userData.setLift(1 - E.ease.inout(t)));
-    return { cams: [{ until: 0.5, from: [-4, 8, 12], to: [-3.5, 6.5, 11.5], look: [3, 6.2, 2.5], lookTo: [3, 4, 4.5], fov: 44, shake: 0.03 }, { from: [10, 1.4, 15], to: [9, 1.5, 14], look: [1, 2.5, 4], fov: 46 }] }; },
+    return { cams: [{ until: 0.5, from: [-4, 8, 12], to: [-3.5, 6.5, 11.5], look: [3, 6.2, 2.5], lookTo: [3, 4, 4.5], fov: 44 }, { from: [10, 1.4, 15], to: [9, 1.5, 14], look: [1, 2.5, 4], fov: 46 }] }; },
   S36: (E) => { quay(E, { skyline: false }); truck(E);
     const sc = [K.scooter(E, { pos: [0, 0, 11.2], rotY: 0 }), K.scooter(E, { pos: [0, 0, 13.0], rotY: 0, col: '#2a2a40' })];
     const riders = sc.map((s, i) => E.char({ type: 'thief', expr: i ? 'scream' : 'grin', pose: 'hold', h: 1.5, pos: [0, 0, 0], shadow: false }));
     E.updaters.push((t) => sc.forEach((s, i) => { const x = -8 + E.ease.inout(t) * 30 - i * 2.6; s.position.x = x; riders[i].position.set(x - 0.2, 0.55, s.position.z); }));
-    return { blur: 0.4, cam: { from: [-9, 1.3, 19], to: [21, 1.3, 19], look: [-9, 0.9, 12], lookTo: [21, 0.9, 12], fov: 46, shake: 0.015 } }; },
+    return { blur: 0.4, cam: { from: [-9, 1.3, 19], to: [21, 1.3, 19], look: [-9, 0.9, 12], lookTo: [21, 0.9, 12], fov: 46 } }; },
   S37: (E) => { quay(E, { skyline: false }); truck(E);
     E.char({ type: 'thief', expr: 'scream', pose: 'run', prop: 'sack', h: 1.8, pos: [-4, 0.02, 13], move: [[-4, 0.02, 13], [5, 0.02, 13.5]], run: true, linear: true });
-    return { cams: [{ from: [-2, 0.7, 18.5], to: [3, 0.8, 18.5], look: [-3, 1, 13], lookTo: [5, 1, 13.5], fov: 44, shake: 0.03 }] }; },
+    return { cams: [{ from: [-2, 0.7, 18.5], to: [3, 0.8, 18.5], look: [-3, 1, 13], lookTo: [5, 1, 13.5], fov: 44 }] }; },
   S38: (E) => { quay(E, { skyline: false, trees: true });
     const c = K.crown(E, { pos: [0, 1.6, 13], s: 2.0, dented: 0 }); E.updaters.push((t) => { const e = Math.min(1, Math.max(0, (t - 0.35) * 2.4)); const y = 1.4 - e * e * 1.1; c.position.y = Math.max(0.3, y) + (e >= 1 ? Math.abs(Math.sin((t - 0.77) * 18)) * Math.max(0, 0.1 - (t - 0.77) * 0.4) : 0); c.rotation.set(e * 1.2, e * 2, e * 0.6); c.position.x = -0.5 + e * 0.5; });
     E.char({ type: 'thief', expr: 'shocked', pose: 'run', prop: 'sack', h: 1.8, pos: [-3, 0.02, 12.6], move: [[-3.5, 0.02, 12.6], [6, 0.02, 12.6]], run: true, linear: true });

@@ -216,11 +216,78 @@ def music(sec=75, bpm=84):
     return out
 
 
+# ---- heist kit: material-true one-shots and loops (Louvre video) ----
+def glass(sec=1.4):
+    tt = t(sec); y = hp(rng.standard_normal(len(tt)), 2500) * np.exp(-tt * 9)
+    for k in range(14):  # falling shards: short bright pings at random times
+        t0 = 0.05 + rng.random() * 0.9; f = 2500 + rng.random() * 5000; m = tt > t0
+        y[m] += 0.5 * np.sin(2 * np.pi * f * (tt[m] - t0)) * np.exp(-(tt[m] - t0) * 40)
+    return y * env(len(tt), 0.001, 0.4)
+
+
+def grinder(sec=6):
+    tt = t(sec); f = 2900 + 120 * np.sin(2 * np.pi * 0.7 * tt)
+    whine = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.5 * np.sin(2 * np.pi * np.cumsum(f * 2.01) / SR)
+    grit = hp(rng.standard_normal(len(tt)), 3000) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 9 * tt)))
+    return loop_fade(0.35 * whine + 0.9 * grit)
+
+
+def clank(sec=1.2):
+    tt = t(sec); y = 0
+    for k, a in [(1, 1), (2.32, 0.7), (3.87, 0.5), (5.1, 0.3)]:
+        y = y + a * np.sin(2 * np.pi * 620 * k * tt) * np.exp(-tt * (5 + k * 2))
+    return y + rng.standard_normal(len(tt)) * np.exp(-tt * 120) * 0.8
+
+
+def step(sec=0.18):
+    tt = t(sec); return LP(rng.standard_normal(len(tt)), 900) * np.exp(-tt * 45) * 2 + np.sin(2 * np.pi * 90 * tt) * np.exp(-tt * 40)
+
+
+def scooter(sec=6):
+    tt = t(sec); f = 95 + 35 * (tt / sec)
+    y = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.4 + LP(rng.standard_normal(len(tt)), 1200) * 0.5
+    return LP(y, 1800) * env(len(tt), 0.2, 0.6)
+
+
+def siren(sec=8):
+    tt = t(sec); f = 650 + 250 * np.sign(np.sin(2 * np.pi * 0.9 * tt))
+    return loop_fade(np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.6)
+
+
+def music_heist(sec=95, bpm=96):
+    """Tense heist bed: pulsing low synth ostinato, ticking hats, swelling pad, in D minor."""
+    tt = t(sec); beat = 60 / bpm; y = np.zeros(len(tt))
+    pad = sum(np.sin(2 * np.pi * f * tt) for f in (73.4, 110.0, 146.8, 174.6)) * 0.12 * (0.7 + 0.3 * np.sin(2 * np.pi * tt / 16))
+    y += LP(pad, 900)
+    notes = [73.4, 73.4, 87.3, 73.4, 65.4, 73.4, 98.0, 87.3]
+    for i in range(int(sec / (beat / 2))):
+        t0 = i * beat / 2; n0 = int(t0 * SR); n = int(beat / 2 * SR); f = notes[i % len(notes)]
+        seg = np.arange(min(n, len(tt) - n0)) / SR
+        y[n0:n0 + len(seg)] += 0.35 * np.sign(np.sin(2 * np.pi * f * seg)) * np.exp(-seg * 7)
+        if i % 2 == 1:
+            m = min(int(0.05 * SR), len(tt) - n0)
+            y[n0:n0 + m] += hp(rng.standard_normal(m), 6000) * np.exp(-np.arange(m) / SR * 90) * 0.25
+        if i % 8 == 0:
+            m = min(int(0.4 * SR), len(tt) - n0); sg = np.arange(m) / SR
+            y[n0:n0 + m] += np.sin(2 * np.pi * 50 * sg) * np.exp(-sg * 8) * 0.6
+    y = LP(y, 4000)
+    return y * env(len(tt), 1.0, 3.0)
+
+
+def heist_kit(out):
+    for name, fn in {"glass": glass, "grinder": grinder, "clank": clank, "step": step, "scooter": scooter,
+                     "siren": siren, "music_heist": music_heist}.items():
+        save(os.path.join(out, f"{name}.wav"), fn()); print("[sfx]", name)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
+    ap.add_argument("--heist", action="store_true", help="only build the heist kit")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
+    if a.heist:
+        heist_kit(a.out); return
     lib = {"whoosh": whoosh, "boom": boom, "ding": ding, "riser": riser, "tick": tick,
            "crickets": crickets, "wind": wind, "fire": fire, "plane": plane,
            "crowd": crowd, "fan": fan, "war": war, "music_tanpura": music}
