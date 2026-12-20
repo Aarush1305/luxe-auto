@@ -279,7 +279,8 @@ def main():
 
     silent = os.path.join(tmp, "silent.mp4")
     if T and len(shot_files) > 1:
-        cycle = ["fade", "smoothleft", "zoomin", "fade", "hblur", "smoothright", "fadewhite" if False else "fade", "circleopen"]
+        # zoomin/hblur/pixel-style xfades produce blocky frames at short durations: keep clean ones only
+        cycle = ["fade", "smoothleft", "fade", "smoothright", "fade", "circleopen"]
         inputs_v = []
         for f in shot_files:
             inputs_v += ["-i", f]
