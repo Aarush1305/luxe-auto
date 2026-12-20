@@ -444,6 +444,7 @@ export class Engine {
     const k = h / CH, me = this;
     const root = new THREE.Group(); root.position.set(...pos); this.scene.add(root);
     const inner = new THREE.Group(); root.add(inner); if (flip) inner.scale.x = -1;
+    if (o.shadow !== false) { const sh = new THREE.Mesh(new THREE.CircleGeometry(h * 0.16, 24), new THREE.MeshBasicMaterial({ map: this.softDot(), color: '#000000', transparent: true, opacity: 0.55, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.scale.y = 0.55; sh.position.y = 0.012; sh.renderOrder = -1; root.add(sh); }
     const mats = [];
     const mkMat = (tex, glow = o.glow ?? 0.2) => { const m = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new THREE.Color('#ffffff'), emissiveIntensity: glow, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1, metalness: 0, color: '#efe6de' }); mats.push(m); return m; };
     const part = (r, z) => { // plane positioned so r.pivot is at the group origin
@@ -476,7 +477,10 @@ export class Engine {
     const setTex = (mesh, r) => { if (mesh.material.map !== r.tex) { mesh.material.map = r.tex; mesh.material.emissiveMap = r.tex; mesh.material.needsUpdate = true; } };
     const spr = { mesh: root, update: (t, sec) => {
       if (face) { const c = this.camera.position; root.rotation.y = Math.atan2(c.x - root.position.x, c.z - root.position.z); }
-      if (o.move) { const [a, b] = o.move; const e = fast || o.linear ? t : ease.inout(t); root.position.set(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)); }
+      let gaitPh = sec * (fast ? 13 : 8) + phase;
+      if (o.move) { const [a, b] = o.move; const e = fast || o.linear ? t : ease.inout(t); root.position.set(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e));
+        const D = Math.hypot(b[0] - a[0], b[2] - a[2]); gaitPh = (D * e) / ((fast ? 2.2 : 1.3) * h / 1.8) * Math.PI * 2 + phase;
+        const cr = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion); const sx = (b[0] - a[0]) * cr.x + (b[2] - a[2]) * cr.z; if (Math.abs(sx) > 0.05) inner.scale.x = sx < 0 ? -1 : 1; }
       let cur = tl[0], prev = tl[0]; for (const e of tl) if (t >= e.t) { prev = cur; cur = e; }
       // head: expression + blink + talk
       const blink = ((sec + phase) % blinkP) < 0.12 && cur.expr !== 'shocked';
@@ -488,20 +492,22 @@ export class Engine {
       const a1 = poseAngles(cur.pose), a0 = poseAngles(cur === tl[0] ? cur.pose : prev.pose);
       const u = cur === tl[0] ? 1 : ease.out(Math.min(1, (t - cur.t) / 0.1));
       if (cur.pose !== curPose) { curPose = cur.pose; arms.forEach((g, i) => { setTex(g.userData.mesh, P(i ? 'armR' : 'armL', { pose: cur.pose })); g.userData.mesh.position.z = (['hands_head', 'salute'].includes(cur.pose) ? 2 : 0) * h * 0.004; }); }
-      const sw = Math.sin(sec * (fast ? 13 : 8) + phase);
+      const sw = Math.sin(gaitPh), work = cur.pose === 'work';
       arms.forEach((g, i) => {
         let ang = lerp(a0[i], a1[i], u) + Math.sin(sec * 1.9 + phase + i) * 0.05;
         if (moving && (cur.pose === 'down' || cur.pose === 'hold')) ang += (i ? 1 : -1) * sw * (fast ? 0.7 : 0.35);
         if (o.wave) ang += Math.sin(sec * 11 + phase + i * 2.1) * 0.28;
+        if (work) ang += Math.sin(sec * 2.2 + i) * 0.1 + Math.sin(sec * 43 + i) * 0.025;
         g.rotation.z = ang;
       });
       if (propMesh && propR && propR.upright) propMesh.rotation.z = -arms[1].rotation.z - torso.rotation.z + Math.sin(sec * 3 + phase) * 0.08;
       if (propMesh && curProp === 'bamboo' && cur.pose === 'carry') propMesh.rotation.z = -arms[1].rotation.z + Math.PI / 2 - 0.1;
       // legs, body bounce, breathing, head sway
-      if (moving) { legs[0].rotation.z = sw * (fast ? 0.75 : 0.45); legs[1].rotation.z = -sw * (fast ? 0.75 : 0.45);
-        hips.position.y = (CH - hy) * k + Math.abs(Math.cos(sec * (fast ? 13 : 8) + phase)) * h * (fast ? 0.045 : 0.025);
-        torso.rotation.z = (fast ? 0.12 : 0.04) * (o.lean ?? 1); }
-      else { legs[0].rotation.z = 0; legs[1].rotation.z = 0; torso.rotation.z = Math.sin(sec * 1.1 + phase) * 0.015; }
+      if (moving) { const A = fast ? 0.8 : 0.42; legs[0].rotation.z = sw * A; legs[1].rotation.z = -sw * A;
+        hips.position.y = (CH - hy) * k + Math.abs(Math.cos(gaitPh)) * h * (fast ? 0.05 : 0.022) - (fast ? h * 0.02 : 0);
+        hips.rotation.z = Math.sin(gaitPh) * 0.03; torso.rotation.z = -(fast ? 0.16 : 0.05) * (o.lean ?? 1) + Math.cos(gaitPh * 2) * 0.015; }
+      else if (work) { legs[0].rotation.z = 0.12; legs[1].rotation.z = -0.12; hips.position.y = (CH - hy) * k - h * 0.02; hips.rotation.z = 0; torso.rotation.z = -0.12 + Math.sin(sec * 2.2) * 0.03 + Math.sin(sec * 47) * 0.006; }
+      else { const ws = Math.sin(sec * 0.6 + phase); legs[0].rotation.z = 0.04 + Math.max(0, ws) * 0.05; legs[1].rotation.z = -0.04 + Math.min(0, ws) * 0.05; hips.position.y = (CH - hy) * k - Math.abs(ws) * h * 0.004; hips.rotation.z = ws * 0.025; torso.rotation.z = -ws * 0.02 + Math.sin(sec * 1.1 + phase) * 0.012; }
       torso.scale.y = 1 + Math.sin(sec * 2.4 + phase) * 0.012;
       neck.rotation.z = Math.sin(sec * 1.5 + phase) * 0.05 + (talk ? Math.sin(sec * 9) * 0.03 : 0);
       neck.position.y = (hy - RIG.neck[1]) * k + Math.sin(sec * 2.4 + phase) * h * 0.003;

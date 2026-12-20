@@ -15,13 +15,13 @@ const quay = (E, o = {}) => { sun(E, 'sunrise', 0.0022);
 const TRUCK = { pos: [3, 0, 6.2], rotY: Math.PI / 2, angle: 0.62, len: 9.8 };
 const truck = (E, o = {}) => K.liftTruck(E, { ...TRUCK, ...o });
 // keep characters standing on the lift platform
-function ride(E, tr, chars, offs = [[-0.35, 0.3], [0.35, -0.3]]) {
+function ride(E, tr, chars, offs = [[-0.3, 0.25], [0.3, -0.25]]) {
   const v = new E.THREE.Vector3();
   E.updaters.push(() => { tr.userData.platform.getWorldPosition(v); chars.forEach((c, i) => c.position.set(v.x + offs[i][0], v.y + 0.05, v.z + offs[i][1])); });
 }
 function closeup(E, o, { dist = 2.6, drift = 0.25, side = 0, up = 0, dof = 8, fov = 38 } = {}) {
   const h = o.h || 1.8, [x, y, z] = o.pos; E.char({ ...o, bob: 0.015 });
-  const hy = y + h * 0.88;
+  const hy = y + h * 0.69;
   return { dof, cam: { from: [x + side, hy + 0.12 + up, z + dist], to: [x + side * 0.6, hy + 0.14 + up, z + dist - drift], look: [x, hy + 0.06 + up, z], fov } };
 }
 const T = (s) => (ctx, t) => K.title(ctx, s.text, { y: s.y ?? 560, size: s.size ?? 150, t, col: s.col, sub: s.sub });
@@ -93,7 +93,7 @@ export const shots = {
     return { cams: [{ until: 0.5, from: [-4.5, 1.5, 5.4], to: [-4.3, 1.5, 5.1], look: [-6, 1.3, 2.2], fov: 40 }, { from: [-1.8, 1.4, 5.2], to: [-1.9, 1.45, 4.9], look: [-2.2, 1.3, 3.2], fov: 40 }] }; },
   S18: (E) => { quay(E, { skyline: false }); const tr = truck(E); const a = thief(E, [0, 0, 0], { pose: 'hold', prop: 'grinder', expr: 'sly' }), b = thief(E, [0, 0, 0], { pose: 'down', prop: 'sack', expr: 'smug' }); ride(E, tr, [a, b]);
     E.updaters.push((t) => tr.userData.setLift(E.ease.inout(Math.min(1, t * 1.05))));
-    return { cams: [{ until: 0.5, from: [-1.5, 0.5, 12], to: [-1.4, 0.7, 11.6], look: [3, 2.5, 8], lookTo: [3, 4.5, 5], fov: 52 }, { from: [-6, 5, 12], to: [-5, 6.5, 11], look: [3, 5.5, 3], fov: 44 }],
+    return { cams: [{ until: 0.5, from: [-1.5, 0.5, 12], to: [-1.4, 0.7, 11.6], look: [3, 2.5, 8], lookTo: [3, 4.5, 5], fov: 52 }, { from: [-6, 5, 12], to: [-5, 6.5, 11], look: [3, 5.5, 3], fov: 44 }], keep: 0,
       overlay: T({ text: '9:30 AM', y: 520, size: 150 }) }; },
   S19: (E) => { quay(E, { skyline: false }); const tr = truck(E); const a = thief(E, [0, 0, 0], { pose: 'hold', prop: 'grinder' }), b = thief(E, [0, 0, 0], { pose: 'down', expr: 'smug' }); ride(E, tr, [a, b]);
     E.updaters.push((t) => tr.userData.setLift(0.55 + 0.45 * E.ease.out(t)));
@@ -124,17 +124,17 @@ export const shots = {
     return { aperture: 0.6, cam: { from: [0, 1.7, -2], to: [0, 1.6, -9], look: [0, 2.2, -40], fov: 52 } }; },
   S26: (E) => { K.apolloGallery(E); const v = K.vitrine(E, { pos: [-1.5, 0, -20] }); v.userData.glass.visible = true;
     const pad = K.displayPad(E, { pos: [-1.5, 1.1, -20.05] }); K.necklace(E, { pos: [0, 0.12, 0.012], s: 0.95, rot: [0, 0, 0], parent: pad });
-    E.char({ type: 'thief', expr: 'angry', pose: 'work', prop: 'grinder', h: 1.8, pos: [-1.55, 0, -18.92], yaw: Math.PI, swap: [{ t: 0.72, pose: 'reach', prop: null }] });
-    const cut = new E.THREE.Vector3(-1.55, 1.55, -19.56);
+    E.char({ type: 'thief', expr: 'angry', pose: 'work', prop: 'grinder', h: 1.8, pos: [-2.75, 0, -19.55], swap: [{ t: 0.72, pose: 'present', prop: null }] });
+    const cut = new E.THREE.Vector3(-2.3, 1.45, -19.6);
     K.sparks(E, cut, { dir: [0.35, 0.5, 0.9], on: (t) => t > 0.08 && t < 0.66 });
     E.updaters.push((t) => { v.userData.glass.visible = t < 0.68; }); K.shatter(E, new E.THREE.Vector3(-1.5, 1.5, -19.6), 0.68, { n: 70 });
-    return { aperture: 1.0, cam: { from: [1.5, 1.75, -17.0], to: [1.2, 1.7, -17.4], look: [-1.45, 1.35, -19.6], fov: 40, shake: 0.012 } }; },
+    return { aperture: 1.0, cam: { from: [0.6, 1.8, -16.4], to: [0.3, 1.7, -16.8], look: [-2.0, 1.3, -19.6], fov: 44, shake: 0.012 } }; },
   S27: (E) => { K.apolloGallery(E); K.vitrine(E, { pos: [-1.5, 0, -20] }); K.necklace(E, { pos: [-1.5, 1.14, -20], s: 1.5 }); K.vitrine(E, { pos: [1.5, 0, -26] });
     return { aperture: 1.1, cam: { from: [0.8, 1.7, -16.6], to: [-0.6, 1.55, -18.4], look: [-1.5, 1.15, -20], fov: 42 }, overlay: T({ text: 'CASE #1', y: 1460, size: 130 }) }; },
   S28: (E) => { K.apolloGallery(E); K.vitrine(E, { pos: [-1.5, 0, -20], broken: 1 });
     const pad = K.displayPad(E, { pos: [-1.5, 1.1, -20.05] }); const n = K.necklace(E, { pos: [0, 0.12, 0.012], s: 0.95, rot: [0, 0, 0], parent: pad });
     E.updaters.push((t) => { const u = Math.max(0, (t - 0.65) / 0.35); n.position.z = 0.012 + u * 0.5; n.position.y = 0.12 + u * 0.25; });
-    E.char({ type: 'thief', expr: 'grin', pose: 'reach', h: 1.8, pos: [-1.35, 0, -19.0], yaw: Math.PI * 0.92 });
+    E.char({ type: 'thief', expr: 'grin', pose: 'present', h: 1.8, pos: [-2.6, 0, -19.4] });
     return { aperture: 1.6, cam: { from: [-0.4, 1.85, -18.6], to: [-0.75, 1.75, -18.85], look: [-1.5, 1.3, -20.0], fov: 36 },
       overlay: R({ text: 'NAPOLEON', y: 450, size: 130, kicker: 'EMPEROR', sub: 'ka apni biwi Marie-Louise ko tohfa' }) }; },
   S29: (E) => { K.jewelStage(E, { col: '#7affb0' }); const n = K.necklace(E, { pos: [0, 1.55, 0], s: 2.2, rot: [0, 0, 0] }); E.updaters.push((t, s) => { n.rotation.y = -0.5 + t * 1.0; });
@@ -167,8 +167,8 @@ export const shots = {
     return { cams: [{ until: 0.5, from: [-4, 8, 12], to: [-3.5, 6.5, 11.5], look: [3, 6.2, 2.5], lookTo: [3, 4, 4.5], fov: 44, shake: 0.03 }, { from: [10, 1.4, 15], to: [9, 1.5, 14], look: [1, 2.5, 4], fov: 46 }] }; },
   S36: (E) => { quay(E, { skyline: false }); truck(E);
     const sc = [K.scooter(E, { pos: [0, 0, 11.2], rotY: 0 }), K.scooter(E, { pos: [0, 0, 13.0], rotY: 0, col: '#2a2a40' })];
-    const riders = sc.map((s, i) => E.char({ type: 'thief', expr: i ? 'scream' : 'grin', pose: 'ride', h: 1.75, pos: [0, 0, 0], yaw: Math.PI / 2 }));
-    E.updaters.push((t) => sc.forEach((s, i) => { const x = -8 + E.ease.inout(t) * 30 - i * 2.6; s.position.x = x; riders[i].position.set(x - 0.3, 0.12, s.position.z); riders[i].rotation.y = Math.PI / 2; }));
+    const riders = sc.map((s, i) => E.char({ type: 'thief', expr: i ? 'scream' : 'grin', pose: 'hold', h: 1.5, pos: [0, 0, 0], shadow: false }));
+    E.updaters.push((t) => sc.forEach((s, i) => { const x = -8 + E.ease.inout(t) * 30 - i * 2.6; s.position.x = x; riders[i].position.set(x - 0.2, 0.55, s.position.z); }));
     return { blur: 0.4, cam: { from: [-9, 1.3, 19], to: [21, 1.3, 19], look: [-9, 0.9, 12], lookTo: [21, 0.9, 12], fov: 46, shake: 0.015 } }; },
   S37: (E) => { quay(E, { skyline: false }); truck(E);
     E.char({ type: 'thief', expr: 'scream', pose: 'run', prop: 'sack', h: 1.8, pos: [-4, 0.02, 13], move: [[-4, 0.02, 13], [5, 0.02, 13.5]], run: true, linear: true });
@@ -185,7 +185,7 @@ export const shots = {
   S40: (E) => { quay(E, { skyline: false }); truck(E); K.flames(E, 3, 0.1, 10.9, 1.1); E.embers([3, 0.3, 10.9], 120, 3, '#ffb35a', 1.2);
     return { aperture: 1.1, cam: { from: [1.4, 0.7, 14.2], to: [1.9, 0.8, 13.4], look: [3, 0.8, 10.9], fov: 42 }, grade: ['#ff7a2a', 0.2] }; },
   S41: (E) => { quay(E, { skyline: false }); truck(E); K.flames(E, 3, 0.1, 10.9, 0.6);
-    E.char({ type: 'museum', expr: 'angry', pose: 'point', h: 1.8, pos: [-6, 0.02, 13], move: [[-3.6, 0.02, 13], [-0.9, 0.02, 12.8]], run: true, swap: [{ t: 0.6, pose: 'point' }] });
+    E.char({ type: 'museum', expr: 'angry', pose: 'present', h: 1.8, pos: [-6, 0.02, 13], move: [[-3.6, 0.02, 13], [-0.9, 0.02, 12.8]], run: true, swap: [{ t: 0.6, pose: 'present' }] });
     E.char({ type: 'thief', expr: 'shocked', pose: 'hands_head', h: 1.8, pos: [0.4, 0.02, 13.2], yaw: -1.2 });
     return { cam: { from: [-1.3, 2.4, 19.4], to: [-1.1, 2.3, 18.8], look: [-1.0, 1.0, 12.4], fov: 60 } }; },
   // ================= EVIDENCE =================
@@ -203,8 +203,8 @@ export const shots = {
       overlay: (ctx, t) => { K.fingerprint(ctx, t, 540, 760, 200); K.scanUI(ctx, t, { label: 'POLICE RECORD MATCH' }); } }; },
   S46: (E) => { K.airport(E); K.airportDetail(E); K.policeCar(E, { pos: [-18, 0, -20] });
     E.char({ type: 'thief', expr: 'shocked', pose: 'hands_head', prop: null, h: 1.8, pos: [0, 0, 2], yaw: 0.2 });
-    E.char({ type: 'police', expr: 'angry', pose: 'push', h: 1.85, pos: [0.75, 0, 1.6], yaw: -0.6 });
-    E.char({ type: 'police', expr: 'smug', pose: 'point', h: 1.85, pos: [-0.9, 0, 2.6], yaw: 0.9 });
+    E.char({ type: 'police', expr: 'angry', pose: 'push', h: 1.85, pos: [0.75, 0, 1.6], flip: true });
+    E.char({ type: 'police', expr: 'smug', pose: 'present', h: 1.85, pos: [-0.9, 0, 2.6], yaw: 0.9 });
     E.char({ type: 'tourist', pose: 'hold', h: 1.75, pos: [-6, 0, 6], move: [[-7, 0, 7], [-3, 0, 6]], walk: true });
     E.char({ type: 'tourist2', pose: 'down', h: 1.68, pos: [5, 0, 7], move: [[6, 0, 8], [3, 0, 6.5]], walk: true });
     return { cam: { from: [2.4, 1.9, 7.4], to: [1.6, 1.75, 6.2], look: [0, 1.3, 2], fov: 42 }, overlay: (ctx, t) => { if (t > 0.3) K.royal(ctx, 'CDG AIRPORT', { y: 470, size: 100, t: (t - 0.3) * 2, sub: 'Desh chhodne hi wala tha' }); } }; },
@@ -246,7 +246,6 @@ export const shots = {
 for (const id of Object.keys(shots)) {
   const build = shots[id];
   shots[id] = (E) => {
-    E.real3d = true;
     const spec = build(E);
     if (spec.cams) {
       const c = { ...spec.cams[spec.keep ?? spec.cams.length - 1] }; delete c.until;
