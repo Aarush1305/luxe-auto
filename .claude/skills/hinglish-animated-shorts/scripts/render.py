@@ -212,7 +212,7 @@ def main():
     ap.add_argument("--caption-y", type=float, default=0.66,
                     help="caption centre as fraction of height (0.66 = lower third, clear of the UI)")
     ap.add_argument("--max-words", type=int, default=2)
-    ap.add_argument("--max-shot", type=float, default=2.5,
+    ap.add_argument("--max-shot", type=float, default=6.0,
                     help="longest time one visual may stay on screen; longer shots get re-framed cuts")
     ap.add_argument("--preview", action="store_true", help="fast low-quality render")
     args = ap.parse_args()

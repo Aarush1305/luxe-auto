@@ -3,6 +3,7 @@
 // shotSpec = { cam: {from, to, look, lookTo, fov, ease, shake}, dof, update(t, E), overlay(ctx, t, E), grade }
 import * as THREE from 'three';
 import { drawPart, poseAngles, RIG, CW, CH } from './chars.js';
+import { char3d } from './chars3d.js';
 import { T as TX, shadeSprite } from './textures.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -438,6 +439,7 @@ export class Engine {
     return this.texCache.get(key);
   }
   char(o) {
+    if (this.real3d || o.real) return char3d(this, o);
     const { pos = [0, 0, 0], h = 4, flip = false, bob = 0.03, face = true } = o;
     const k = h / CH, me = this;
     const root = new THREE.Group(); root.position.set(...pos); this.scene.add(root);
