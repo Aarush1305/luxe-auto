@@ -65,8 +65,21 @@ export const shots = {
   S10: (E) => { quay(E);
     return { cams: [{ until: 0.5, from: [-40, 12, 70], to: [-20, 10, 64], look: [0, 6, 0], fov: 42 }, { from: [20, 2.5, 30], to: [10, 2.8, 26], look: [0, 4, 4], fov: 46 }] }; },
   S11: (E) => { quay(E); const tr = truck(E, { angle: 0, lift: 0 });
-    const base = [...tr.position.toArray()]; E.updaters.push((t) => { const e = E.ease.out(Math.min(1, t * 1.3)); tr.position.set(base[0] - 30 * (1 - e), 0, base[2] + 3 * (1 - e)); tr.rotation.y = Math.PI / 2 - (1 - e) * 1.2; });
-    return { cams: [{ until: 0.55, from: [-14, 1.2, 14], to: [-10, 1.4, 13], look: [0, 1.2, 6], fov: 44 }, { from: [10, 3, 16], to: [8, 3.2, 14], look: [2, 1.5, 6], fov: 44 }] }; },
+    // real drive: cruise along the road (heading +x), left turn of radius R into the kerb, brake, settle.
+    const [ex, , ez] = TRUCK.pos, R = 7, L = 1.5, ARC = Math.PI * R / 2, S = L + ARC;
+    const V = 6.5, DEC = 5, BR = V * V / (2 * DEC), TC = (S - BR) / V, TB = V / DEC;   // cruise then brake
+    const at = (d) => { if (d < L) return [ex - R - L + d, ez + R, 0];                // straight, heading +x
+      const a = (d - L) / R; return [ex - R + R * Math.sin(a), ez + R * Math.cos(a), a]; };   // arc, centre (ex-R, ez)
+    E.updaters.push((t, sec) => {
+      let d, v, acc = 0;
+      if (sec < TC) { d = sec * V; v = V; } else if (sec < TC + TB) { const u = sec - TC; d = V * TC + V * u - DEC * u * u / 2; v = V - DEC * u; acc = -DEC; } else { d = S; v = 0; }
+      const [x, z, a] = at(Math.min(d, S)); tr.position.set(x, 0, z); tr.rotation.y = a;
+      const inArc = d > L ? Math.min(1, (d - L) / 1.5) * Math.min(1, (S - d) / 2.5) : 0;
+      const after = sec - TC - TB;   // nose dives while braking, then rocks back and settles
+      const pitch = acc ? -0.014 * Math.min(1, (sec - TC) * 4) : (after > 0 ? -0.014 * Math.exp(-after * 3.5) * Math.cos(after * 11) : 0);
+      tr.userData.drive(d, 0.55 * inArc, pitch, 0.012 * inArc * (v / V) ** 2);
+    });
+    return { cam: { from: [13, 1.6, 16.8], to: [11.5, 1.9, 16], look: [-5, 1.4, 12.8], lookTo: [2.2, 1.6, 6.5], fov: 50 } }; },
   S12: (E) => { quay(E, { skyline: false }); const tr = truck(E);
     const tilt = tr.userData.tilt;
     E.updaters.push((t) => { tilt.rotation.z = TRUCK.angle * E.ease.inout(Math.min(1, t * 1.4)); tr.userData.platform.rotation.z = -tilt.rotation.z; });

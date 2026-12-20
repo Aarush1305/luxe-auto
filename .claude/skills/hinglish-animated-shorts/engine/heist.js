@@ -377,8 +377,10 @@ export function liftTruck(E, { pos = [0, 0, 9], rotY = 0, angle = 1.05, len = 13
   const tyreGeo = new THREE.LatheGeometry([[0.3, -0.16], [0.44, -0.17], [0.5, -0.12], [0.52, -0.05], [0.52, 0.05], [0.5, 0.12], [0.44, 0.17], [0.3, 0.16]].map(([r, y]) => new THREE.Vector2(r, y)), 28);
   const rimGeo = new THREE.LatheGeometry([[0.0, 0.17], [0.12, 0.17], [0.15, 0.12], [0.28, 0.1], [0.31, 0.16], [0.31, -0.1]].map(([r, y]) => new THREE.Vector2(r, y)), 28);
   const nutGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.05, 6);
+  const wheelPivots = new Set(), spinners = [], steerers = [];
   const wheel = (x, z, dual) => { const s = Math.sign(z);
-    for (const d of dual ? [0, 0.34] : [0]) { const w = new THREE.Group(); w.position.set(x, 0.52, z - s * d); w.rotation.x = s * Math.PI / 2; g.add(w);
+    for (const d of dual ? [0, 0.34] : [0]) { const piv = new THREE.Group(); piv.position.set(x, 0.52, z - s * d); g.add(piv); wheelPivots.add(piv);
+      const w = new THREE.Group(); w.rotation.x = s * Math.PI / 2; piv.add(w); spinners.push([w, s]); if (!dual) steerers.push(piv);
       add(tyreGeo, tire, 0, 0, 0, w); add(rimGeo, d ? aluDark : alu, 0, 0, 0, w);
       if (!d) for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; add(nutGeo, k.chrome, Math.cos(a) * 0.2, 0.17, Math.sin(a) * 0.2, w); } }
     // mudguard arch
@@ -444,6 +446,14 @@ export function liftTruck(E, { pos = [0, 0, 9], rotY = 0, angle = 1.05, len = 13
   const setLift = (u) => { plat.position.set(1.0 + u * (len - 2.0), 0.2, 0); };
   setLift(lift);
   g.userData.setLift = setLift; g.userData.platform = plat; g.userData.tilt = tilt;
+  // body on suspension: everything except the wheels, so it can pitch/roll over planted tyres
+  const body = new THREE.Group(); [...g.children].forEach(c => { if (!wheelPivots.has(c)) body.add(c); }); g.add(body);
+  // drive(dist m rolled, steer rad, pitch rad (+ = nose up), roll rad (+ = lean right))
+  g.userData.drive = (dist, steer = 0, pitch = 0, roll = 0) => {
+    spinners.forEach(([w, s]) => { w.rotation.y = -s * dist / 0.52; });
+    steerers.forEach(p => { p.rotation.y = steer; });
+    body.rotation.set(roll, 0, pitch); };
+  g.userData.body = body;
   g.position.set(...pos); g.rotation.y = rotY;
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); E.scene.add(g); return g;
 }
