@@ -138,28 +138,68 @@ export function char3d(E, o) {
       if (moving) root.rotation.y = Math.atan2(dx, dz); }
     else if (o.walk || (fast && !mv)) { moving = true; dist = sec * (fast ? 4 : 1.3) * k; }
     if (!moving) { if (o.yaw !== undefined) root.rotation.y = o.yaw; else if (o.face !== false) { const c = E.camera.position; const want = Math.atan2(c.x - root.position.x, c.z - root.position.z); root.rotation.y = want * 0.85 + (o.turn ?? 0); } }
-    let cur = tl[0]; for (const e of tl) if (t >= e.t) cur = e;
+    // pose timeline with a short blend between poses
+    let ci = 0; for (let i = 0; i < tl.length; i++) if (t >= tl[i].t) ci = i;
+    const cur = tl[ci], prev = tl[Math.max(0, ci - 1)];
     if (cur.prop !== curProp) { curProp = cur.prop; setProp(curProp); }
-    const P = poseOf(cur.pose);
+    const bu = ci === 0 ? 1 : ease(Math.min(1, (t - cur.t) / 0.08));
+    const P0 = poseOf(prev.pose), P1 = poseOf(cur.pose);
+    const pose = cur.pose, work = pose === 'work', seated = pose === 'ride', push = pose === 'push';
     const ph = moving ? dist / stride * Math.PI * 2 + phase : 0, sw = Math.sin(ph);
-    const A = moving ? (fast ? 0.75 : 0.42) : 0;
-    // legs
-    legs.forEach((l, i) => { const s = i ? -sw : sw, c = Math.cos(ph + (i ? Math.PI : 0));
-      l.hp.rotation.x = -s * A; l.kn.rotation.x = moving ? Math.max(0, -c) * (fast ? 1.5 : 0.75) + 0.05 : 0.03;
-      l.an.rotation.x = moving ? Math.max(0, s) * 0.3 - 0.05 : 0; });
-    if (cur.pose === 'ride') { legs.forEach((l) => { l.hp.rotation.x = -1.45; l.kn.rotation.x = 1.55; l.an.rotation.x = -0.1; }); }
-    pelvis.position.y = 0.97 - (moving ? (fast ? 0.06 : 0.02) + Math.abs(Math.cos(ph)) * -(fast ? 0.035 : 0.018) : 0) + (cur.pose === 'work' ? -0.04 : 0);
-    pelvis.rotation.y = moving ? sw * 0.12 : 0; chest.rotation.y = moving ? -sw * 0.18 : Math.sin(sec * 0.9 + phase) * 0.04;
-    spine.rotation.x = (moving ? (fast ? 0.32 : 0.06) : 0) + (cur.pose === 'work' ? 0.22 : 0) + (cur.pose === 'ride' ? 0.3 : 0) + Math.sin(sec * 2.2 + phase) * 0.012;
-    chest.scale.setScalar(1 + Math.sin(sec * 2.4 + phase) * 0.008);
-    // arms
-    arms.forEach((a, i) => { const [f, s, e] = P[i]; let ff = f;
-      if (moving && ['down', 'hold', 'run', 'carry'].includes(cur.pose)) ff += (i ? 1 : -1) * sw * (fast ? 0.9 : 0.45) * -1;
-      a.sh.rotation.x = -ff + Math.sin(sec * 1.7 + phase + i) * 0.02; a.sh.rotation.z = (i ? -1 : 1) * s; a.el.rotation.x = -e;
-      if (cur.pose === 'work') a.sh.rotation.x += Math.sin(sec * 24) * 0.015; });
+    const S2 = Math.sin(sec * 0.55 + phase), S3 = Math.sin(sec * 0.9 + phase * 1.7);   // slow idle drifts
+    const breath = Math.sin(sec * 2.3 + phase);
+    // ---------------- legs ----------------
+    legs.forEach((l, i) => {
+      const side = i ? -1 : 1;
+      if (seated) { l.hp.rotation.set(-1.45, 0, side * 0.12); l.kn.rotation.x = 1.55 + Math.sin(sec * 11 + i) * 0.02; l.an.rotation.x = -0.15; return; }
+      if (moving) { const p = ph + (i ? Math.PI : 0), s = Math.sin(p), c = Math.cos(p);
+        const A = fast ? 0.85 : 0.45;
+        l.hp.rotation.set(-s * A + (fast ? -0.15 : 0), 0, side * 0.03);
+        const swing = Math.max(0, c) ** 1.4;                     // knee folds while the leg swings through
+        const strike = Math.max(0, s) * Math.max(0, -c) * 0.25;  // small give after heel strike
+        l.kn.rotation.x = 0.06 + swing * (fast ? 1.9 : 1.05) + strike;
+        l.an.rotation.x = (s > 0 ? -0.18 * s : 0.35 * -s * (c < 0 ? 1 : 0.3)); // heel strike up, toe-off push
+      } else {
+        const wide = work ? 0.13 : push ? 0.08 : 0.06, bend = work ? 0.28 : push ? (i ? 0.1 : 0.35) : 0.04 + Math.max(0, S2 * side) * 0.12;
+        l.hp.rotation.set(work ? -0.18 - bend * 0.3 : push ? (i ? 0.25 : -0.45) : -bend * 0.5, 0, side * wide);
+        l.kn.rotation.x = bend; l.an.rotation.x = -bend * 0.4;
+      }
+    });
+    // ---------------- pelvis / torso ----------------
+    if (moving) {
+      const bob = fast ? 0.05 : 0.022;
+      pelvis.position.set(Math.sin(ph) * (fast ? 0.012 : 0.028), 0.95 - (fast ? 0.05 : 0.01) - Math.cos(ph * 2) * bob * (fast ? -1 : 1) * 0.5 - bob * 0.5, 0);
+      pelvis.rotation.set(0, sw * (fast ? 0.18 : 0.12), -Math.sin(ph) * 0.05);
+      spine.rotation.set((fast ? 0.34 : 0.07) + Math.abs(Math.cos(ph)) * 0.03, 0, Math.sin(ph) * 0.04);
+      chest.rotation.set(0, -sw * (fast ? 0.32 : 0.22), 0);
+    } else if (seated) {
+      pelvis.position.set(0, 0.95 + Math.abs(Math.sin(sec * 11)) * 0.008, 0); pelvis.rotation.set(0, 0, 0);
+      spine.rotation.set(0.32, 0, Math.sin(sec * 1.3) * 0.03); chest.rotation.set(0, 0, 0);
+    } else {
+      const drop = work ? 0.07 : push ? 0.06 : 0.01 + Math.abs(S2) * 0.01;
+      pelvis.position.set(S2 * 0.02, 0.97 - drop, 0); pelvis.rotation.set(0, S3 * 0.05, -S2 * 0.04);
+      spine.rotation.set((work ? 0.28 : push ? 0.22 : 0.0) + breath * 0.012, 0, S2 * 0.035);
+      chest.rotation.set(0, work ? Math.sin(sec * 1.8) * 0.06 : S3 * 0.06, 0);
+      if (work) { chest.position.x = Math.sin(sec * 47) * 0.003; chest.rotation.z = Math.sin(sec * 53) * 0.01; }
+    }
+    chest.scale.set(1 + breath * 0.012, 1 + breath * 0.006, 1 + breath * 0.012);
+    // ---------------- arms ----------------
+    arms.forEach((a, i) => { const side = i ? -1 : 1;
+      let f = lerp(P0[i][0], P1[i][0], bu), s = lerp(P0[i][1], P1[i][1], bu), e = lerp(P0[i][2], P1[i][2], bu);
+      if (moving && ['down', 'hold', 'run', 'carry', 'point'].includes(pose)) { const swing = -side * sw;
+        if (fast) { f = 0.25 + swing * 0.95; e = 1.45 + Math.max(0, swing) * 0.35; s = 0.14; }
+        else { f += swing * 0.42; e += Math.max(0, swing) * 0.35 + 0.1; } }
+      else if (!moving) { f += Math.sin(sec * 1.6 + phase + i) * 0.025; e += breath * 0.02;
+        if (work) { f += Math.sin(sec * 2.0) * 0.1 + Math.sin(sec * 41 + i) * 0.015; e -= Math.sin(sec * 2.0) * 0.12; }
+        if (pose === 'point') f += Math.sin(sec * 5) * 0.04;
+        if (pose === 'hands_head') { f += Math.sin(sec * 3 + i) * 0.04; } }
+      a.sh.rotation.x = -f; a.sh.rotation.z = side * s + side * (moving ? 0.04 : 0.02 * breath); a.el.rotation.x = -e;
+      a.hand.rotation.x = moving ? -0.15 : -0.05 + Math.sin(sec * 1.2 + i) * 0.04; });
     if (propG?.userData.disc) propG.userData.disc.rotation.y = sec * 60;
-    // head: look at camera a little, react with brows
-    neck.rotation.y = moving ? 0 : Math.sin(sec * 0.7 + phase) * 0.12; neck.rotation.x = Math.sin(sec * 1.3 + phase) * 0.03 - (fast ? 0.2 : 0);
+    // ---------------- head ----------------
+    if (moving) { neck.rotation.set(-(fast ? 0.28 : 0.05) + Math.cos(ph * 2) * 0.02, sw * 0.12, Math.sin(ph) * 0.04); }
+    else { const look = Math.sin(sec * 0.45 + phase) * 0.28 + Math.sin(sec * 1.7 + phase) * 0.05;
+      neck.rotation.set((work ? 0.3 : 0) + Math.sin(sec * 1.3 + phase) * 0.03, work ? 0 : look, -S2 * 0.04); }
     const ex = cur.expr; brows.forEach((b, i) => { b.rotation.z = (i ? -1 : 1) * (ex === 'angry' ? 0.35 : ex === 'worried' || ex === 'sweat' ? -0.3 : 0); b.position.y = ex === 'shocked' || ex === 'scream' ? 0.052 : 0.043; });
   } };
   E.sprites.push(spr);

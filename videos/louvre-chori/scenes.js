@@ -185,7 +185,7 @@ export const shots = {
   S40: (E) => { quay(E, { skyline: false }); truck(E); K.flames(E, 3, 0.1, 10.9, 1.1); E.embers([3, 0.3, 10.9], 120, 3, '#ffb35a', 1.2);
     return { aperture: 1.1, cam: { from: [1.4, 0.7, 14.2], to: [1.9, 0.8, 13.4], look: [3, 0.8, 10.9], fov: 42 }, grade: ['#ff7a2a', 0.2] }; },
   S41: (E) => { quay(E, { skyline: false }); truck(E); K.flames(E, 3, 0.1, 10.9, 0.6);
-    E.char({ type: 'museum', expr: 'angry', pose: 'point', h: 1.8, pos: [-6, 0.02, 13], move: [[-4.8, 0.02, 13], [-1.4, 0.02, 12.8]], run: true, swap: [{ t: 0.6, pose: 'point' }] });
+    E.char({ type: 'museum', expr: 'angry', pose: 'point', h: 1.8, pos: [-6, 0.02, 13], move: [[-3.6, 0.02, 13], [-0.9, 0.02, 12.8]], run: true, swap: [{ t: 0.6, pose: 'point' }] });
     E.char({ type: 'thief', expr: 'shocked', pose: 'hands_head', h: 1.8, pos: [0.4, 0.02, 13.2], yaw: -1.2 });
     return { cam: { from: [-1.3, 2.4, 19.4], to: [-1.1, 2.3, 18.8], look: [-1.0, 1.0, 12.4], fov: 60 } }; },
   // ================= EVIDENCE =================
