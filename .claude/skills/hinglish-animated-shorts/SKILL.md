@@ -15,6 +15,18 @@ Skill dir below = this folder. Projects live in `videos/<slug>/` at the repo
 root (create it). The user follows the session in the Claude app, so put
 deliverables there, not in /tmp.
 
+
+## Always direct with the `director` skill
+
+Every video made with this skill also follows `.claude/skills/director/SKILL.md`. Before building scenes:
+- Write a `DIRECTION.md` in the video folder. Cover the four tracks per shot (movement, light, camera, sound): hero, change and payoff.
+- Every move eases. Big moves get a wind-up (pull back 10-15%) and follow-through on loose parts.
+- One brightest spot per shot, on the hero; the world around it at least twice as dark.
+- Every camera move has a reason and arrives just after the action. Do not add shake for its own sake.
+- Every visible move gets a material-matched sound on the contact frame. Drop the music bed just before the payoff.
+- Run at least two look-and-fix rounds on contact sheets, using the director's checklist.
+- For standalone 6-15 s films, or a hero moment, use `node ../director/scripts/direct.mjs check|stills|all film.js`.
+
 ## Step 1: Topic → script (send it to the user before making any images)
 Write `videos/<slug>/script.md` in **Roman-script Hinglish**. Write it the
 way people talk ("Toh basically...", "Socho zara", "Aur yahin pe twist
