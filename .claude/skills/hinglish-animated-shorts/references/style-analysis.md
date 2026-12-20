@@ -74,3 +74,33 @@ design (see `visual-bible.md`).
   Studio screenshot) is the creator's own sales pitch and is unverified.
 - The "Comment ZERO" CTA is an Instagram DM-funnel tactic. On YouTube, use a
   pinned-comment or subscribe CTA instead.
+
+## Reference 2: the creator's "3D engine" ad and the train-signal story (118 s screen recording)
+
+What the creator says about it, from the screen text:
+- Profile: "3D story Shorts, built in code with Claude".
+- Sells "3D ENGINE + STUDIO + DISCORD", "CLAUDE CODE SKILL", "STUDIO / 2 EDITABLE FILMS".
+- So it is a code 3D engine like ours, not AI images. The difference is in craft and density.
+
+Why it looks rich, frame by frame:
+1. **Atmosphere in every shot.**
+   - Strong aerial haze: far objects fade into a warm or cool fog colour.
+   - The sun is a glowing disc with bloom and soft god-rays.
+   - Falling particles: snow in that film. For us: dust, ash, fireflies or rain.
+   - Steam and smoke drift through the frame.
+2. **Prop density.** Every frame is packed with modelled things:
+   - Signal posts with ladders, finials and lamps; rails with sleepers and ballast.
+   - Station buildings with lit windows, bare trees, telegraph poles, fences, snow on every top surface.
+   - Nothing is an empty plane.
+3. **Practical lights.** Warm lamps, windows and lanterns against a cool blue ambient (teal and orange). Lanterns glow with bloom and light the character's face.
+4. **Camera.**
+   - Low angles and very close to props: a lamp fills half the frame and the world sits soft behind it.
+   - Over-the-shoulder and Dutch-tilt framings.
+   - A slow constant push or orbit, rack focus, heavy depth of field.
+   - Shots are about 2 s long.
+5. **Characters.**
+   - Pale cream egg heads, small dark brows and dot eyes, bold moustaches.
+   - Glossy black peaked caps with a specular highlight; thick outlines on the clothes.
+   - Cel shading with a soft shadow side.
+   - Framed big (head and chest fill the screen) and held props in the foreground (lantern, bundle of flags).
+6. **Grade.** Lifted blacks, soft bloom on every light, mild film grain, warm highlights and cool shadows.

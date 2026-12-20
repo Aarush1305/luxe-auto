@@ -110,9 +110,9 @@ export const shots = {
     return closeup(E, { type: 'officer', expr: 'sly', pose: 'hold', prop: 'bamboo', h: 6, pos: [-2, 0, 125], swap: [{ t: 0.45, expr: 'grin' }], talk: [0.5, 1] }, { dist: 6.8, side: 0.8 }); },
   // ---- the cover-up ----
   S13: (E) => { E.light('golden'); E.garden(); E.taj();
-    E.crowd(24, { center: [0, 0.4, 85], spread: [12, 70], types: ['worker', 'worker', 'villager'], h: 4, pose: 'carry', prop: 'bamboo', expr: ['happy', 'neutral', 'sweat'], move: [0, 0, -25] });
+    E.crowd(12, { center: [-6.2, 0.4, 85], spread: [2.2, 60], types: ['worker', 'worker', 'villager'], h: 4, pose: 'carry', prop: 'bamboo', expr: ['happy', 'neutral', 'sweat'], move: [0, 0, -25] }); E.crowd(12, { center: [6.2, 0.4, 80], spread: [2.2, 60], types: ['worker', 'worker', 'villager'], h: 4, pose: 'carry', prop: 'bamboo', expr: ['happy', 'neutral', 'sweat'], move: [0, 0, -25] });
     E.embers([0, 1, 80], 300, 60, '#ffd590', 0.6);
-    return { cam: { from: [22, 9, 120], to: [14, 9, 104], look: [0, 6, 60], fov: 48 } }; },
+    return { cam: { from: [0, 5.5, 118], to: [0, 6, 102], look: [0, 4, 70], fov: 48 } }; },
   S14: (E) => { E.light('golden'); E.garden(); E.taj({ scaffold: 0.7 });
     for (let i = 0; i < 12; i++) { const a = 1.2 + i * 0.13, y = 23 + (i % 6) * 3.4; E.char({ type: 'worker', expr: i % 3 ? 'sweat' : 'happy', pose: 'raise', h: 3.2, pos: [Math.cos(a) * 15.2, y, Math.sin(a) * 15.2], wave: true }); }
     return { cam: { from: [10, 8, 56], to: [8, 9, 50], look: [0, 30, 0], lookTo: [0, 42, 0], fov: 45 } }; },
