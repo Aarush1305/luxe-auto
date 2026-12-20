@@ -205,7 +205,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", required=True)
     ap.add_argument("--music", help="background music bed (optional)")
-    ap.add_argument("--music-volume", type=float, default=0.35)
+    ap.add_argument("--music-volume", type=float, default=0.16)
     ap.add_argument("--no-music", action="store_true", help="skip the default synthesized music bed")
     ap.add_argument("--trans", type=float, default=0.22, help="transition length in seconds between shots (0 = hard cuts)")
     ap.add_argument("--whoosh", help="short sfx played on every cut (optional)")

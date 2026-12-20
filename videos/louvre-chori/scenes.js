@@ -145,10 +145,10 @@ export const shots = {
   S27: (E) => { K.apolloGallery(E); K.vitrine(E, { pos: [-1.5, 0, -20] }); K.necklace(E, { pos: [-1.5, 1.14, -20], s: 1.5 }); K.vitrine(E, { pos: [1.5, 0, -26] });
     return { aperture: 1.1, cam: { from: [0.8, 1.7, -16.6], to: [-0.6, 1.55, -18.4], look: [-1.5, 1.15, -20], fov: 42 }, overlay: T({ text: 'CASE #1', y: 1460, size: 130 }) }; },
   S28: (E) => { K.apolloGallery(E); K.vitrine(E, { pos: [-1.5, 0, -20], broken: 1 });
-    const pad = K.displayPad(E, { pos: [-1.5, 1.1, -20.05] }); const n = K.necklace(E, { pos: [0, 0.12, 0.012], s: 0.95, rot: [0, 0, 0], parent: pad });
-    E.updaters.push((t) => { const u = Math.max(0, (t - 0.65) / 0.35); n.position.z = 0.012 + u * 0.5; n.position.y = 0.12 + u * 0.25; });
+    const pad = K.displayPad(E, { pos: [-1.5, 1.1, -20.05] }); const n = K.necklace(E, { pos: [0, 0.23, 0.012], s: 0.88, rot: [0, 0, 0], parent: pad });   // centred on the velvet (necklace centre sits 0.26*s below its origin)
+    E.updaters.push((t) => { const u = Math.max(0, (t - 0.65) / 0.35); n.position.z = 0.012 + u * 0.55; n.position.y = 0.23 + u * 0.08; });
     E.char({ type: 'thief', expr: 'grin', pose: 'present', h: 1.8, pos: [-2.6, 0, -19.4] });
-    return { aperture: 1.6, cam: { from: [-0.4, 1.85, -18.6], to: [-0.75, 1.75, -18.85], look: [-1.5, 1.3, -20.0], fov: 36 },
+    return { aperture: 1.6, cam: { from: [-1.5, 1.62, -17.5], to: [-1.5, 1.56, -17.85], look: [-1.5, 1.34, -20.0], fov: 36 },
       overlay: R({ text: 'NAPOLEON', y: 450, size: 130, kicker: 'EMPEROR', sub: 'ka apni biwi Marie-Louise ko tohfa' }) }; },
   S29: (E) => { K.jewelStage(E, { col: '#7affb0' }); const n = K.necklace(E, { pos: [0, 1.55, 0], s: 2.2, rot: [0, 0, 0] }); E.updaters.push((t, s) => { n.rotation.y = -0.5 + t * 1.0; });
     return { aperture: 1.6, cams: [{ until: 0.5, from: [0, 1.2, 1.5], to: [0.15, 1.15, 1.3], look: [0, 1.05, 0], fov: 40 }, { from: [0.8, 1.6, 2.2], to: [0.5, 1.5, 2.0], look: [0, 1.2, 0], fov: 40 }],
@@ -277,12 +277,12 @@ export const shots = {
     const c = closeup(E, { type: 'thief', expr: 'bored', pose: 'down', h: 1.8, pos: [0, 0, 1.0], swap: [{ t: 0.55, expr: 'sly' }] }, { dist: 2.4, side: 0.4 });
     return c; },
   S52: (E) => { K.apolloGallery(E); K.vitrine(E, { pos: [-1.5, 0, -20], broken: 1 }); K.displayPad(E, { pos: [-1.5, 1.1, -20.05] });
-    return { aperture: 1.4, cam: { from: [0.3, 1.9, -17.6], to: [-0.4, 1.75, -18.3], look: [-1.5, 1.25, -20], fov: 40 }, grade: ['#2040a0', 0.25],
+    return { aperture: 1.4, cam: { from: [-1.5, 1.66, -17.3], to: [-1.5, 1.6, -17.75], look: [-1.5, 1.34, -20], fov: 40 }, grade: ['#2040a0', 0.25],
       overlay: (ctx, t) => K.stamp(ctx, 'MISSING', Math.max(0, t - 0.45), { y: 860 }) }; },
   S53: (E) => { K.jewelRoom(E, { col: '#ffcf70', ped: 0.9 });
     // the empty plinth: only the outline in the velvet is left, loose stones scatter into the dark
     const pad = K.displayPad(E, { pos: [0, 0.98, -0.05], w: 0.8, h: 0.6 });
-    const n = K.necklace(E, { pos: [0, 0.1, 0.012], s: 0.85, rot: [0, 0, 0], parent: pad });
+    const n = K.necklace(E, { pos: [0, 0.22, 0.012], s: 0.85, rot: [0, 0, 0], parent: pad });
     const stones = []; n.traverse(o => { if (o.isMesh && o.geometry.type !== 'TubeGeometry') stones.push([o, o.position.clone(), (stones.length * 2.399) % 6.28, 0.3 + ((stones.length * 0.618) % 1)]); });
     E.updaters.push((t) => { const u = Math.max(0, (t - 0.25) / 0.75); stones.forEach(([o, p0, a, sp]) => { o.position.set(p0.x + Math.cos(a) * u * u * 0.35 * sp, p0.y + Math.sin(a) * u * u * 0.35 * sp - u * u * 0.2, p0.z + u * 0.2 * sp); o.rotation.set(u * 6 * sp, u * 4, 0); }); });
     return { aperture: 1.4, cam: { from: [0, 1.5, 2.2], to: [0, 1.45, 1.6], look: [0, 1.22, 0], fov: 40 },
