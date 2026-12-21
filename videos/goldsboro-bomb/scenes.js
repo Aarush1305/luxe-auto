@@ -65,7 +65,7 @@ function desk(E, { preset = 'grey' } = {}) {
   const mug = new T3.Mesh(new T3.CylinderGeometry(0.045, 0.04, 0.1, 24), new T3.MeshPhysicalMaterial({ color: '#efe9dc', roughness: 0.2, clearcoat: 1 })); mug.position.set(0.42, 0.05, -0.28); mug.castShadow = true; E.scene.add(mug);
   const cof = new T3.Mesh(new T3.CircleGeometry(0.04, 24), new T3.MeshPhysicalMaterial({ color: '#2a160a', roughness: 0.05, clearcoat: 1 })); cof.rotation.x = -Math.PI / 2; cof.position.set(0.42, 0.095, -0.28); E.scene.add(cof);
   const pen = new T3.Mesh(new T3.CylinderGeometry(0.006, 0.006, 0.16, 12), new T3.MeshPhysicalMaterial({ color: '#1a1a1a', metalness: 0.6, roughness: 0.2, clearcoat: 1 })); pen.rotation.z = Math.PI / 2; pen.rotation.y = 0.5; pen.position.set(-0.4, 0.006, 0.3); E.scene.add(pen);
-  for (let i = 0; i < 3; i++) { const f = new T3.Mesh(new T3.BoxGeometry(0.5, 0.004, 0.68), new T3.MeshStandardMaterial({ color: ['#c9a66b', '#d8b980', '#b8935a'][i], roughness: 0.9 })); f.position.set(-0.5 + i * 0.03, 0.002 + i * 0.004, -0.35 + i * 0.02); f.rotation.y = 0.3 - i * 0.12; f.receiveShadow = true; E.scene.add(f); }
+  for (let i = 0; i < 3; i++) { const f = new T3.Mesh(new T3.BoxGeometry(0.5, 0.004, 0.68), new T3.MeshStandardMaterial({ color: ['#c9a66b', '#d8b980', '#b8935a'][i], roughness: 0.9 })); f.position.set(-0.78 + i * 0.03, 0.001 + i * 0.001, -0.5 + i * 0.02); f.rotation.y = 0.3 - i * 0.12; f.receiveShadow = true; E.scene.add(f); }
   return E.camera;
 }
 function mudPuff(E, at, t0, { n = 40, s = 1, col = '#5a3e28', up = 4, spread = 3 } = {}) {
@@ -204,7 +204,7 @@ export const shots = {
       c.fillStyle = '#a01a1a'; c.font = 'bold 90px Poppins, sans-serif'; boxes.forEach(([x, y], i) => { if (t > 0.5 + i * 0.1) c.fillText(String(i + 1), x + 42, y + 105); });
       const tp = tip2 || tip; if (tp && t < 0.93) N.pencilHand(c, tp[0], tp[1], 1.1); } });
     E.updaters.push((t) => sh.userData.redraw(t));
-    return { aperture: 1.6, cam: { from: [0.1, 1.85, 0.75], to: [0.03, 1.4, 0.45], look: [0, 0, 0.04], fov: 38 },
+    return { aperture: 1.6, cam: { from: [0.0, 2.2, 0.75], to: [0.0, 1.85, 0.5], look: [0, 0, 0.02], fov: 38 },
       overlay: (ctx, t) => { if (t > 0.6) N.hudLabel(ctx, '4 STEPS', 540, 1560, { t: t - 0.6 }); } }; },
   S13: (E) => { const p = bombInside(E, { lamps: [0, 0, 0, 0] });
     const AT = [0.2, 0.45, 0.7];
@@ -309,7 +309,7 @@ export const shots = {
     const lines = ['GOLDSBORO REVISITED', 'SANDIA  —  1969', '', '"ONE SIMPLE, DYNAMO-', 'TECHNOLOGY, LOW VOLTAGE', 'SWITCH STOOD BETWEEN', 'THE UNITED STATES AND', 'A MAJOR CATASTROPHE"'];
     const sh = N.sheet(E, { pos: [0, 0.004, 0], draw: (c, w, h, t) => { N.typed(c, lines, sm(t / 0.75), { x: 50, y: 220, size: 58, lh: 120 }); c.fillStyle = '#1d1d1d'; c.fillRect(70, 245, w - 140, 6); } });
     E.updaters.push((t) => sh.userData.redraw(t));
-    return { aperture: 1.6, cam: { from: [0.08, 1.7, 0.7], to: [0.02, 1.15, 0.36], look: [0, 0, 0.02], fov: 40 },
+    return { aperture: 1.6, cam: { from: [0.0, 2.1, 0.7], to: [0.0, 1.75, 0.45], look: [0, 0, 0.0], fov: 40 },
       overlay: (ctx, t) => { if (t > 0.78) K.stamp(ctx, 'SECRET', (t - 0.78) * 4, { y: 1500 }); } }; },
   S25: (E) => { const p = bombInside(E, { lamps: [1, 1, 1, 0] });
     E.updaters.push((t, sec) => { const u = sm((t - 0.2) / 0.6); p.userData.setLever(0.42 - 0.36 * u + 0.01 * Math.sin(sec * 40) * u); p.userData.resetLight(); [1, 1, 1].forEach((v, i) => p.userData.setLamp(i, v)); p.userData.setLamp(3, 0.25 * u * (Math.sin(sec * 23) > 0 ? 1 : 0.3)); });
