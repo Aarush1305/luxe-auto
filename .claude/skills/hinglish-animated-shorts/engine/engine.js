@@ -2,7 +2,7 @@
 // A project's scenes.js exports `shots`: { S01: (E) => shotSpec, ... }
 // shotSpec = { cam: {from, to, look, lookTo, fov, ease, shake}, dof, update(t, E), overlay(ctx, t, E), grade }
 import * as THREE from 'three';
-import { drawPart, poseAngles, RIG, CW, CH } from './chars.js';
+import { drawPart, poseAngles, poseBends, RIG, CW, CH } from './chars.js';
 import { char3d } from './chars3d.js';
 import { T as TX, shadeSprite } from './textures.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -16,16 +16,16 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 
 // final colour pass: contrast, saturation, warmth, vignette, grain
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, sat: { value: 1.04 }, con: { value: 1.08 }, warm: { value: 0.012 }, vig: { value: 0.35 }, lift: { value: 0.0 }, time: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, sat: { value: 1.04 }, con: { value: 1.08 }, warm: { value: 0.012 }, vig: { value: 0.35 }, lift: { value: 0.0 }, grain: { value: 0.035 }, time: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, con, warm, vig, lift, time; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, con, warm, vig, lift, grain, time; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + time) * 43758.5453); }
     void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb;
       float l = dot(col, vec3(0.299,0.587,0.114)); col = mix(vec3(l), col, sat);
       col = (col - 0.5) * con + 0.5; col += vec3(warm, warm*0.35, -warm);
       vec2 d = vUv - 0.5; d.x *= 0.62; col *= 1.0 - vig * smoothstep(0.25, 0.75, length(d)*1.4);
       col = col * (1.0 - lift) + lift * vec3(1.0, 0.82, 0.62);
-      col += (h(vUv*1000.) - 0.5) * 0.035;
+      col += (h(vUv*1000.) - 0.5) * grain;
       gl_FragColor = vec4(col, c.a); }`,
 };
 
@@ -158,6 +158,7 @@ export class Engine {
   }
 
   godrays(dir, col, n = 7) {
+    if (globalThis.NO_GODRAYS) return;
     const m = new THREE.MeshBasicMaterial({ map: TX.ray(), color: col, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
     const d = new THREE.Vector3(...dir).normalize();
     for (let i = 0; i < n; i++) {
@@ -463,8 +464,9 @@ export class Engine {
       g.translate(((x0 + x1) / 2 - r.pivot[0]) * k, (r.pivot[1] - (y0 + y1) / 2) * k, z * h * 0.004);
       const m = new THREE.Mesh(g, mkMat(r.tex)); m.castShadow = true; return m; };
     const grp = (parent, x, y) => { const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g); return g; };
-    const P = (name, extra = {}) => { const oo = { type: o.type, expr: o.expr, pose: o.pose, prop: o.prop, ...extra };
-      const key = [oo.type, name, name === 'head' ? oo.expr : '', name === 'head' ? !!oo.blink + '' + !!oo.talk : '', name.startsWith('arm') ? oo.pose : '', name === 'prop' ? oo.prop : ''].join('|');
+    const lookKey = o.look ? JSON.stringify(o.look) : '';
+    const P = (name, extra = {}) => { const oo = { type: o.type, expr: o.expr, pose: o.pose, prop: o.prop, look: o.look, ...extra };
+      const key = [oo.type, lookKey, name, name === 'head' ? oo.expr : '', name === 'head' ? !!oo.blink + '' + !!oo.talk + (oo.gaze ? oo.gaze.join(',') : '') : '', name.startsWith('arm') ? oo.pose : '', name === 'prop' ? oo.prop : ''].join('|');
       return this.partTex(key, () => drawPart(name, oo)); };
     const [hx, hy] = RIG.hips;
     const hips = grp(inner, 0, (CH - hy) * k);
@@ -472,16 +474,21 @@ export class Engine {
     const torso = grp(hips, 0, 0); torso.add(part(P('torso'), 1));
     const neck = grp(torso, 0, (hy - RIG.neck[1]) * k);
     const headR = P('head'); const headMesh = part(headR, 3); neck.add(headMesh);
+    const FRONT = ['hands_head', 'salute', 'scratch', 'shield', 'cower', 'yoke', 'fists', 'clipboard', 'tap', 'grip', 'shovel'];
     const arms = ['armL', 'armR'].map((n, i) => { const j = i ? RIG.shR : RIG.shL; const g = grp(torso, (j[0] - hx) * k, (hy - j[1]) * k);
-      const m = part(P(n), 2); if (['hands_head', 'salute'].includes(o.pose)) m.position.z = 2 * h * 0.004; g.add(m); g.userData.mesh = m; return g; });
-    const hand = grp(arms[1], 0, -RIG.armLen * k);
+      const m = part(P(n + '_up'), 2); const el = grp(g, 0, -RIG.armLen / 2 * k); const lo = part(P(n + '_lo'), 2.2); el.add(lo);
+      if (FRONT.includes(o.pose)) { m.position.z = 2 * h * 0.004; el.position.z = 2 * h * 0.004; }
+      g.add(m); g.userData.mesh = m; g.userData.lo = lo; g.userData.el = el; return g; });
+    const hand = grp(arms[1].userData.el, 0, -RIG.armLen / 2 * k);
     let propMesh = null, propR = null;
     const setProp = (pr) => { if (propMesh) { hand.remove(propMesh); propMesh = null; } if (!pr) return; propR = P('prop', { prop: pr }); if (!propR) return;
       propMesh = part(propR, 5); hand.add(propMesh); if (propR.glow) { propMesh.material.emissiveIntensity = 1.2; } };
     setProp(o.prop);
     // timeline of expression/pose/prop changes
     const tl = [{ t: -1, expr: o.expr, pose: o.pose, prop: o.prop }];
-    for (const sw of o.swap || []) { const prev = tl[tl.length - 1]; tl.push({ t: sw.t, expr: sw.expr ?? prev.expr, pose: sw.pose ?? prev.pose, prop: sw.prop !== undefined ? sw.prop : prev.prop }); }
+    tl[0].gaze = o.gaze || null; tl[0].lookAt = o.lookAt || null;
+    for (const sw of o.swap || []) { const prev = tl[tl.length - 1]; tl.push({ t: sw.t, expr: sw.expr ?? prev.expr, pose: sw.pose ?? prev.pose, prop: sw.prop !== undefined ? sw.prop : prev.prop,
+      gaze: sw.gaze !== undefined ? sw.gaze : (sw.lookAt ? null : prev.gaze), lookAt: sw.lookAt !== undefined ? sw.lookAt : (sw.gaze ? null : prev.lookAt) }); }
     const phase = rnd() * 6.28, blinkP = 2.6 + rnd() * 1.6;
     const moving = !!(o.move || o.walk || o.run), fast = !!o.run;
     let curExpr = null, curPose = o.pose, curProp = o.prop, curHead = headR;
@@ -494,15 +501,22 @@ export class Engine {
         const cr = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion); const sx = (b[0] - a[0]) * cr.x + (b[2] - a[2]) * cr.z; if (Math.abs(sx) > 0.05) inner.scale.x = sx < 0 ? -1 : 1; }
       let cur = tl[0], prev = tl[0]; for (const e of tl) if (t >= e.t) { prev = cur; cur = e; }
       // head: expression + blink + talk
-      const blink = ((sec + phase) % blinkP) < 0.12 && cur.expr !== 'shocked';
+      const blink = ((sec + phase) % blinkP) < 0.12 && !['shocked', 'panic', 'gritpanic'].includes(cur.expr);
       const talkOn = o.talk === true || (Array.isArray(o.talk) && t >= o.talk[0] && t <= o.talk[1]);
       const talk = talkOn && Math.sin(sec * 21 + phase) * Math.sin(sec * 6.3) > -0.1;
-      const hr = P('head', { expr: cur.expr, blink, talk }); setTex(headMesh, hr);
+      let gz = cur.gaze;
+      if (cur.lookAt) { const la = typeof cur.lookAt === 'function' ? cur.lookAt(t, sec) : cur.lookAt; const tp = new THREE.Vector3(...la).project(this.camera), hp = new THREE.Vector3(); headMesh.getWorldPosition(hp); hp.project(this.camera);
+        let dx = (tp.x - hp.x) * (inner.scale.x < 0 ? -1 : 1), dy = tp.y - hp.y; const L = Math.hypot(dx, dy) || 1; const m = Math.min(1, L * 6); gz = [dx / L * m, -dy / L * m]; }
+      if (gz) gz = [Math.round(gz[0] * 3) / 3, Math.round(gz[1] * 3) / 3];
+      const hr = P('head', { expr: cur.expr, blink, talk, gaze: gz }); setTex(headMesh, hr);
       if (cur.prop !== curProp) { curProp = cur.prop; setProp(curProp); }
       // arms: tween between poses
       const a1 = poseAngles(cur.pose), a0 = poseAngles(cur === tl[0] ? cur.pose : prev.pose);
       const u = cur === tl[0] ? 1 : ease.out(Math.min(1, (t - cur.t) / 0.1));
-      if (cur.pose !== curPose) { curPose = cur.pose; arms.forEach((g, i) => { setTex(g.userData.mesh, P(i ? 'armR' : 'armL', { pose: cur.pose })); g.userData.mesh.position.z = (['hands_head', 'salute'].includes(cur.pose) ? 2 : 0) * h * 0.004; }); }
+      if (cur.pose !== curPose) { curPose = cur.pose; arms.forEach((g, i) => { setTex(g.userData.mesh, P((i ? 'armR' : 'armL') + '_up', { pose: cur.pose })); setTex(g.userData.lo, P((i ? 'armR' : 'armL') + '_lo', { pose: cur.pose }));
+        const zf = (FRONT.includes(cur.pose) ? 2 : 0) * h * 0.004; g.userData.mesh.position.z = zf; g.userData.el.position.z = zf; }); }
+      const b1 = poseBends(cur.pose), b0 = poseBends(cur === tl[0] ? cur.pose : prev.pose);
+      arms.forEach((g, i) => { g.userData.el.rotation.z = lerp(b0[i], b1[i], u) + Math.sin(sec * 2.3 + phase + i * 1.7) * 0.04 + (cur.pose === 'tap' && i ? Math.max(0, Math.sin(sec * 9)) * 0.25 : 0) + (cur.pose === 'scratch' && i ? Math.sin(sec * 14) * 0.12 : 0); });
       // planted-foot gait: the stance foot stays fixed on the ground while the hip passes over it
       const legL = 370 * k, gA = fast ? 0.62 : 0.4, stepLen = 2 * legL * Math.sin(gA);
       const steps = gaitDist / stepLen + phase / Math.PI, stepN = Math.floor(steps), stepU = steps - stepN;
@@ -872,7 +886,8 @@ export class Engine {
     this.post(ctx, sec);
   }
   buildComposer() {
-    const c = new EffectComposer(this.renderer); c.setPixelRatio(this.renderer.getPixelRatio()); c.setSize(W, H);
+    const pr0 = this.renderer.getPixelRatio(); const rt0 = new THREE.WebGLRenderTarget(W * pr0, H * pr0, { type: THREE.HalfFloatType, samples: this.spec.msaa ?? 4 });
+    const c = new EffectComposer(this.renderer, rt0); c.setPixelRatio(this.renderer.getPixelRatio()); c.setSize(W, H);
     c.addPass(new RenderPass(this.scene, this.camera));
     // guard: a light sitting exactly on a surface can produce NaN/Inf pixels that bloom spreads over the whole frame
     c.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -885,7 +900,7 @@ export class Engine {
     { // thin-lens blur: circle of confusion grows as |d - s| / d, so things near the lens blur far more than the stock linear model gives
       const m = this.bokeh.materialBokeh; m.fragmentShader = m.fragmentShader.replace('float factor = ( focus + viewZ );', 'float factor = ( focus + viewZ ) * focus / max( -viewZ, 0.001 );'); m.needsUpdate = true; }
     const night = this.preset === 'night';
-    c.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), night ? 0.45 : 0.25, 0.5, night ? 0.82 : 0.9));
+    { const bl = this.spec.bloom || [night ? 0.45 : 0.25, 0.5, night ? 0.82 : 0.9]; c.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), bl[0], bl[1], bl[2])); }
     this.gradePass = new ShaderPass(GradeShader); c.addPass(this.gradePass);
     this.dirBlur = new ShaderPass(DirBlurShader); this.dirBlur.enabled = false; c.addPass(this.dirBlur);
     if (this.spec.agx) { this.renderer.toneMapping = THREE.AgXToneMapping; }

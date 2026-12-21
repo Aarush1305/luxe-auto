@@ -152,7 +152,7 @@ export function armPanel(E, { s = 1, pos = [0, 0, 0], rot = [0, 0, 0] } = {}) {
   const red = P(E, { color: '#b3140e', roughness: 0.3, clearcoat: 1 });
   const ink = new THREE.MeshStandardMaterial({ color: '#efe9d6', roughness: 0.6 });
   const redink = new THREE.MeshStandardMaterial({ color: '#e5402a', roughness: 0.6, emissive: '#3a0500' });
-  const dark = new THREE.MeshStandardMaterial({ color: '#0d0d0d', roughness: 0.6 });
+  const dark = P(E, { color: '#3a3c40', metalness: 1, roughness: 0.32 });
   const lamps = [];
   for (let i = 0; i < 4; i++) lamps.push(new THREE.MeshPhysicalMaterial({ color: '#4a0b08', emissive: '#ff2a12', emissiveIntensity: 0, roughness: 0.12, clearcoat: 1, transmission: 0.0 }));
   let lever = null;
@@ -577,7 +577,14 @@ export function farm2(E, { cx = 0, cz = 0, crops = false, mud = false, hole = 0,
     for (let i = 0; i < 40; i++) pines.push([cx + 74 + rnd() * 40, cz - 70 + i * 4 + rnd() * 3, 0.9 + rnd() * 0.5, rnd() * 6.28]);
     for (let i = 0; i < 30; i++) oaks.push([cx - 80 - rnd() * 70, cz - 60 + rnd() * 140, 0.9 + rnd() * 0.5, rnd() * 6.28]);
     for (let i = 0; i < 14; i++) oaks.push([cx - 40 + rnd() * 140, cz + 105 + rnd() * 40, 0.9 + rnd() * 0.5, rnd() * 6.28]);
-    scatter(E, 'pine', pines, { tint: 0.15 }); scatter(E, 'oak', oaks, { tint: 0.15 }); }
+    // broadleaf treeline only (no stacked-cone pines): vary scale so the canopy line is uneven
+    scatter(E, 'oak', [...pines.map(([x, z, s, r]) => [x, z, s * (0.8 + rnd() * 0.5), r]), ...oaks], { tint: 0.18 });
+    // telephone poles + sagging wires along the road
+    const poleM = new THREE.MeshStandardMaterial({ color: '#5a4430', roughness: 0.9 }), wireM = new THREE.MeshStandardMaterial({ color: '#2a2622', roughness: 0.6 });
+    const tops = []; for (let x = cx - 150; x <= cx + 150; x += 32) { const pz = cz + 70; const p = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 9, 8), poleM); p.position.set(x, 4.5, pz); p.rotation.z = (rnd() - 0.5) * 0.04; p.castShadow = true; E.scene.add(p);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 2.2), poleM); bar.position.set(x, 8.4, pz); E.scene.add(bar); tops.push([x, pz]); }
+    for (let i = 0; i < tops.length - 1; i++) for (const dz of [-0.9, 0.9]) { const a = new THREE.Vector3(tops[i][0], 8.5, tops[i][1] + dz), b = new THREE.Vector3(tops[i + 1][0], 8.5, tops[i + 1][1] + dz), m = a.clone().lerp(b, 0.5); m.y -= 1.1;
+      const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 16, 0.02, 4), wireM); E.scene.add(w); } }
   const fence = []; for (let x = cx - 66; x <= cx + 66; x += 3) fence.push([x, cz + 61, 1, 0]); scatter(E, 'fence', fence);
   // dirt road
   const road = new THREE.Mesh(new THREE.PlaneGeometry(1400, 6, 200, 2), new THREE.MeshStandardMaterial({ color: '#b89a72', roughness: 1.0, bumpMap: grainTex(E), bumpScale: 1.5 }));
@@ -587,4 +594,18 @@ export function farm2(E, { cx = 0, cz = 0, crops = false, mud = false, hole = 0,
     if (lit) house.traverse(o => { if (o.isMesh && /glass/.test(o.material.name)) { o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ffb04a'); o.material.emissiveIntensity = 2.2; } }); }
   field.userData.height = fh; field.userData.house = house; field.userData.barn = barnM;
   return field;
+}
+
+// sculpted cumulus: each cloud is a cluster of lumpy spheres, one instanced mesh for the whole layer, lit by the scene
+export function cumulus(E, { n = 40, y = -40, spread = 900, size = 30, col = '#dfe6f4', flatBottom = true, seed = 1 } = {}) {
+  const geo = new THREE.SphereGeometry(1, 28, 18), p = geo.attributes.position;
+  for (let k = 0; k < p.count; k++) { const x = p.getX(k), yy = p.getY(k), z = p.getZ(k), f = 1 + 0.08 * Math.sin(x * 7 + z * 5) + 0.05 * Math.sin(yy * 11 + x * 3); p.setXYZ(k, x * f, yy * f, z * f); } geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 1, metalness: 0, emissive: '#3a4a6a', emissiveIntensity: 0.12 });
+  const per = 11, im = new THREE.InstancedMesh(geo, mat, n * per), M = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+  let i = 0; const r = () => rnd();
+  for (let c = 0; c < n; c++) { const cxp = (r() - 0.5) * spread, czp = (r() - 0.5) * spread, cy = y + (r() - 0.5) * 8, S = size * (0.6 + r() * 0.8);
+    for (let k = 0; k < per; k++) { const a = (k / per) * 6.28 + r(), rr = k === 0 ? 0 : S * (0.35 + r() * 0.6), ss = S * (k === 0 ? 0.75 : 0.32 + r() * 0.3);
+      v.set(cxp + Math.cos(a) * rr, cy + (k === 0 ? ss * 0.25 : ss * (0.1 + r() * 0.5)), czp + Math.sin(a) * rr * 0.6);
+      sc.set(ss * (1.1 + r() * 0.4), ss * (flatBottom ? 0.7 : 1), ss); q.setFromEuler(new THREE.Euler(0, r() * 6, 0)); M.compose(v, q, sc); im.setMatrixAt(i++, M); } }
+  im.count = i; im.castShadow = false; im.receiveShadow = true; E.scene.add(im); return im;
 }

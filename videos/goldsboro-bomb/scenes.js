@@ -8,23 +8,40 @@
 //   macro : arming panel at the origin facing +Z (0.32 x 0.20 m); lamps at x = -0.105 + i*0.07, y 0.045; lever at (0.06,-0.045).
 //   desk  : desk top at y=0, floor at y=-0.78; paper sheet 0.62 x 0.86 m at the origin.
 import * as N from '/nuke.js';
+globalThis.NO_GODRAYS = true;   // no additive ray planes: they read as radial polygon glitches
 
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const sm = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
 const lens = (mm) => 2 * Math.atan(18 / mm) * 180 / Math.PI;           // vertical FOV of a full-frame lens held upright
-const CINE = (o) => ({ agx: true, gradeU: { sat: 1.06, con: 1.12, warm: 0.018, vig: 0.42, lift: 0.03 }, ...o });
+// sharpness table: kind 'char' = character medium/close-up, f/4-5.6 locked on the eyes; every other kind (wide, sky, text, panel) = DOF off, tack sharp.
+// grain off, soft bloom only above 1.3, MSAA in the composer; whip-pans keep their short directional blur.
+const CINE = (o) => { const k = o.kind || 'wide', out = { agx: true, bloom: [0.1, 0.35, 1.3], msaa: 4, gradeU: { sat: 1.08, con: 1.14, warm: 0.018, vig: 0.32, lift: 0.025, grain: 0 }, ...o };
+  if (k === 'char') { out.fstop = Math.min(5.6, Math.max(4, o.fstop ?? 4.8)); out.dofGain = 1; out.maxblur = 0.03; } else { delete out.fstop; delete out.focusOn; out.dof = false; }
+  return out; };
+// look sheet: every person gets their own skin, hair and clothes (no repeated faces)
+const LOOK = {
+  farmer1: { skin: '#c98e62', body: '#3f6e4a', fold: '#2d5236', vest: '#7a5a34', vestDark: '#5a4024', hatCol: '#d9c9a0', band: '#7a5a34', legs: '#4a5a78' },
+  farmer2: { skin: '#f1cfae', body: '#b8862e', fold: '#8a6420', vest: null, hat: 'none', hair: '#6a4a2a', legs: '#3c4a62', tache: 'big', grey: true },
+  pilot:   { skin: '#e6b994', hair: '#2b1b12' },
+  copilot: { skin: '#8a5a3a', hair: '#141010', scarf: '#c9d6e0' },
+  crew1:   { skin: '#d9a77c', hair: '#5a3a1a' }, crew2: { skin: '#6e4630', hair: '#121010' }, crew3: { skin: '#f3d3b4', hair: '#c8962a' },
+  officer: { skin: '#b07a52' }, official: { skin: '#e8c4a0', hair: '#3a2a20', body: '#4a3a2e', fold: '#33271e', legs: '#3a2e24' },
+  scientist: { skin: '#9a6a48', hair: '#1a1410' }, typist: { skin: '#f0cfa8', hair: '#8a4a22' },
+  sold1: { skin: '#e9c29e' }, sold2: { skin: '#7a4c32' }, sold3: { skin: '#c58c5e' }, sold4: { skin: '#f2d6b8' }, sold5: { skin: '#a0704c' }, sold6: { skin: '#d8a57a' },
+};
 
 // ---------------------------------------------------------------- shared pieces
-function sky(E, { flow = 70, lights = true } = {}) {
-  N.nightSky(E, { moon: [-0.6, 0.35, -0.7] });
-  E.scene.fog.density = 0.0011; E.scene.environmentIntensity = 1.0; E.renderer.toneMappingExposure = 1.7;
-  N.clearLights(E);
-  // cool moon rim from behind, warm low key from the towns below, soft blue fill
-  N.rig3(E, { key: '#ffcf9a', keyI: 1.8, keyPos: [60, -40, 90], fill: '#8fa6d8', fillI: 1.0, rim: '#b9caff', rimI: 2.6, rimPos: [-80, 50, -120], hemi: 1.3, shadow: 40 });
-  const cl1 = N.moonClouds(E, { y: -45, n: 70, spread: 1400 }), cl2 = N.moonClouds(E, { y: 70, n: 20, spread: 1600, op: 0.25 });
-  const gl = lights ? N.groundLights(E) : null;
-  E.updaters.push((t, sec) => { const d = (sec * flow) % 1400; cl1.position.x = -d; cl2.position.x = -sec * flow * 0.6; if (gl) gl.position.x = -sec * flow * 0.05; });
-  return { cl1, cl2, gl };
+function sky(E, { flow = 70 } = {}) {
+  // blue hour: deep blue zenith, warm amber band on the horizon, a low moon; sculpted cumulus below and beside the flight path
+  E.light('dusk'); N.clearLights(E);
+  const dome = E.scene.children[0].material.uniforms; dome.top.value.set('#1c3570'); dome.mid.value.set('#7d93cc'); dome.bot.value.set('#e9b48a');
+  E.scene.traverse(o => { if (o.isPoints) o.visible = false; });
+  E.scene.fog = new E.THREE.FogExp2('#a8b4d8', 0.00045); E.scene.environmentIntensity = 1.4; E.renderer.toneMappingExposure = 1.4;
+  N.rig3(E, { key: '#ffc890', keyI: 3.4, keyPos: [-120, 40, 80], fill: '#a9bcec', fillI: 1.8, rim: '#d6e4ff', rimI: 2.4, rimPos: [90, 60, -120], hemi: 1.6, shadow: 40 });
+  // a deck of cumulus far below (fills the lower frame), a few towers at flight level
+  const deck = N.cumulus(E, { y: -140, n: 260, spread: 3200, size: 60, col: '#e6ebf6' }), cl1 = N.cumulus(E, { y: -55, n: 50, spread: 1600, size: 30, col: '#eef1f8' }), cl2 = N.cumulus(E, { y: 25, n: 12, spread: 1400, size: 24, col: '#f2f3f8' });
+  E.updaters.push((t, sec) => { const d = (sec * flow) % 800; cl1.position.x = -d; cl2.position.x = -sec * flow * 0.7; deck.position.x = -sec * flow * 0.5; });
+  return { cl1, cl2 };
 }
 function plane(E, o = {}) { return N.b52(E, { night: true, ...o }); }
 // cloud wisps that stream past the lens (foreground layer for the air shots); dir [-1,0] = right-to-left, [0,1] = upward
@@ -83,7 +100,7 @@ function room(E, { w = 7, d = 6, h = 3.2, floorY = 0, wall = '#c8b393', win = tr
   N.motes(E, { at: [-1.5, floorY + 1.6, -0.3], r: 1.4, n: 140, size: 0.012 });
 }
 // a canvas sheet that lives in the world (paper, board, calendar), optionally re-drawn per frame
-function sheet3(E, { w, h, res = 1024, pos = [0, 0, 0], rot = [0, 0, 0], draw, rough = 0.9, transparent = false }) {
+function sheet3(E, { w, h, res = 2048, pos = [0, 0, 0], rot = [0, 0, 0], draw, rough = 0.9, transparent = false }) {
   const T3 = E.THREE, cw = res, ch = Math.round(res * h / w), c = document.createElement('canvas'); c.width = cw; c.height = ch; const ctx = c.getContext('2d');
   const tx = new T3.CanvasTexture(c); tx.colorSpace = T3.SRGBColorSpace; tx.anisotropy = 8;
   const m = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshPhysicalMaterial({ map: tx, roughness: rough, side: T3.DoubleSide, transparent, alphaTest: transparent ? 0.3 : 0 }));
@@ -157,13 +174,15 @@ export const shots = {
   // ================= HOOK =================
   S01: (E) => { fieldWorld(E, 'sunrise', { crops: false });
     N.bombInGround(E, { pos: [0, 0, 0], lean: 0.3 });
-    N.sprop(E, 'oak', { pos: [-6.5, 0, -7.5], s: 1.1, rotY: 0.8 });
-    const ch = N.parachute(E, { r: 2.4 }); ch.position.set(-4.4, 6.6, -5.2); ch.rotation.set(0.5, 0, 0.9); ch.userData.setOpen(0.6);
-    // FG framing: corn stalk at the right edge and a fence post at the left edge, right at the lens
-    N.sprop(E, 'corn', { pos: [3.4, 0, 4.4], rotY: 0.6 }); N.sprop(E, 'corn', { pos: [2.9, 0, 4.9], rotY: 2.1, s: 0.9 });
-    E.char({ type: 'farmer', expr: 'shocked', pose: 'hands_head', h: 1.75, pos: [1.5, 0.1, 2.0], move: [[1.5, 0.1, 2.0], [1.75, 0.1, 2.35]], walk: true, lean: -1, swap: [{ t: 0.5, expr: 'scream' }] });
-    return CINE({ fstop: 2.0, focusOn: [0.5, 2.0, 0.3], hh: 0.008,
-      cam: { from: [4.5, 1.0, 6.7], to: [3.9, 1.05, 5.8], look: [0.6, 1.75, 0.4], lookTo: [0.7, 1.85, 0.5], fov: lens(50) } }); },
+    N.sprop(E, 'oak', { pos: [-6.5, 0, -7.5], s: 1.1, rotY: 0.8 }); N.sprop(E, 'oak', { pos: [7.5, 0, -12], s: 0.9, rotY: 2.0 });
+    // FG: a fence post and a few corn stalks at the far right edge, never across the face
+    N.sprop(E, 'fence', { pos: [4.2, 0, 3.6], rotY: 1.2 }); N.sprop(E, 'corn', { pos: [4.9, 0, 3.4], rotY: 0.6, s: 0.9 });
+    clods(E, [[2.6, 0.1, 3.4, 0.14], [2.2, 0.08, 3.0, 0.1], [0.8, 0.1, 1.2, 0.18]]);
+    const B = [0.1, 2.4, 0.2];
+    E.char({ type: 'farmer', look: LOOK.farmer1, expr: 'tense', pose: 'down', h: 1.75, pos: [1.5, 0.1, 2.0], lookAt: [3.5, 1.6, 5], swap: [{ t: 0.3, lookAt: B }, { t: 0.42, expr: 'panic', pose: 'shield' }] });
+    const fa = new E.THREE.Vector3(1.5, 1.62, 2.0), fb = new E.THREE.Vector3(0.9, 1.9, 1.2);
+    return CINE({ kind: 'char', fstop: 5.6, focusOn: (t) => t < 0.45 ? fa : fb, hh: 0.008,
+      cam: { from: [2.3, 1.62, 3.85], to: [4.0, 1.3, 6.4], look: [1.5, 1.58, 2.0], lookTo: [0.7, 1.95, 0.8], fov: lens(50) } }); },
   S02: (E) => { const p = bombInside(E);
     E.updaters.push((t, sec) => p.userData.setLever(0.42 + 0.03 * Math.sin(sec * 31) * sm((t - 0.55) * 4)));
     return CINE({ whipIn: 'right', fstop: 1.8, focusOn: [0.06, -0.03, 0.02], dofGain: 1.0,
@@ -171,11 +190,11 @@ export const shots = {
       cam: { from: [0, 0.06, 0.9], look: [0, 0, 0], fov: lens(85) } }); },
 
   // ================= THE FLIGHT =================
-  S03: (E) => { sky(E); const pl = plane(E); lensWisps(E, { speed: 0.9 });
+  S03: (E) => { sky(E); const pl = plane(E); 
     E.updaters.push((t, sec) => { pl.rotation.x = 0.03 * Math.sin(sec * 0.9); pl.position.y = 0.4 * Math.sin(sec * 1.1); });
     return CINE({ whipIn: 'right', fstop: 2.8, focusOn: [18, 2, 0],
       cam: { from: [58, 12, 50], to: [44, 9, 58], look: [2, 0, 0], lookTo: [4, 0.5, 2], fov: lens(35) } }); },
-  S04: (E) => { sky(E, { lights: true }); const pl = plane(E); const T3 = E.THREE;
+  S04: (E) => { sky(E); const pl = plane(E); const T3 = E.THREE;
     // x-ray cutaway: the hull turns to ghosted metal so the two bombs read inside the belly
     const ghost = new T3.MeshPhysicalMaterial({ color: '#9fb4d0', metalness: 0.3, roughness: 0.35, transparent: true, opacity: 0.0, depthWrite: false, side: T3.DoubleSide });
     const solid = []; pl.userData.model.traverse(o => { if (o.isMesh && o.material !== ghost) solid.push([o, o.material]); });
@@ -200,34 +219,35 @@ export const shots = {
       if (t > 0.6) { c.lineWidth = 9; c.beginPath(); c.moveTo(720, 225); c.lineTo(720 + 330 * sm((t - 0.6) / 0.2), 228); c.stroke(); } } });
     E.updaters.push((t) => board.userData.redraw(t));
     N.sprop(E, 'filecab', { pos: [-1.5, 0, -1.9] }); N.mk39(E, { s: 0.1, pos: [-1.5, 1.36, -1.9], rot: [0, 0.6, 0] });
-    E.char({ type: 'officer', expr: 'back', pose: 'point_up', h: 1.8, pos: [0.7, 0, -0.7], swap: [{ t: 0.55, pose: 'hold' }] });
+    E.char({ type: 'officer', look: LOOK.officer, expr: 'back', pose: 'point', h: 1.8, pos: [0.7, 0, -0.7], swap: [{ t: 0.55, pose: 'tap' }] });
     E.renderer.toneMappingExposure = 1.7;
     return CINE({ whipIn: 'left', fstop: 2.4, focusOn: [0.5, 1.75, -2.1], hh: 0.01,
       cam: { from: [1.9, 2.05, 2.9], to: [1.6, 1.95, 2.15], look: [0.15, 1.5, -2.1], lookTo: [0.4, 1.6, -2.1], fov: lens(50) } }); },
-  S06: (E) => { sky(E); const pl = plane(E); fuelSpray(E, pl.userData.model, [-11.5, 0.15, 17.5], { n: 700, size: 1.3 }); lensWisps(E, { speed: 1.2, n: 2 });
+  S06: (E) => { sky(E); const pl = plane(E); fuelSpray(E, pl.userData.model, [-11.5, 0.15, 17.5], { n: 700, size: 1.3 });
     const wk = new E.THREE.DirectionalLight('#ffd2a0', 2.6); wk.position.set(-40, -25, 30); E.scene.add(wk);
     E.updaters.push((t, sec) => { pl.position.y = 0.3 * Math.sin(sec * 1.1); });
     return CINE({ whipIn: 'right', fstop: 2.0, focusOn: [-8, 0, 12], hh: 0.006, dofGain: 0.25,
       cam: { from: [-72, 20, 52], to: [-62, 16, 46], look: [-8, 0, 12], lookTo: [-9, 0, 13], fov: lens(50) } }); },
   S07: (E) => { const T3 = E.THREE; E.light('night'); N.clearLights(E); E.scene.children[0].visible = false;
-    E.scene.background = new T3.Color('#141d36'); E.scene.fog = new T3.FogExp2('#141d36', 0.05); E.camera.near = 0.05;
-    const ck = N.sprop(E, 'cockpit', { pos: [0, 0, 0] });
-    const cm = []; ck.traverse(o => { if (!o.isMesh) return; if (/gaugeface/.test(o.material.name)) { o.material.emissive = new T3.Color('#ffb060'); o.material.emissiveIntensity = 0.35; }
+    E.scene.background = new T3.Color('#1a2444'); E.scene.fog = new T3.FogExp2('#1a2444', 0.04); E.camera.near = 0.05;
+    const ck = N.sprop(E, 'cockpit', { pos: [0, -0.32, 0] });   // glare shield sits below the pilot's chin
+    const cm = []; ck.traverse(o => { if (!o.isMesh) return; if (/gaugeface/.test(o.material.name)) { o.material.emissive = new T3.Color('#ffb060'); o.material.emissiveIntensity = 0.45; }
       if (/caution/.test(o.material.name)) { o.material = o.material.clone(); o.material.emissive = new T3.Color('#ff3020'); cm.push(o.material); } });
-    const glow = new T3.PointLight('#ffb466', 3, 3, 1.5); glow.position.set(0, 1.1, 0.55); E.scene.add(glow);
-    const moon = new T3.DirectionalLight('#a9bcff', 1.2); moon.position.set(-2, 4, -3); E.scene.add(moon);
-    E.scene.add(new T3.HemisphereLight('#9fb0e0', '#3a2a20', 0.7));
-    const warnL = new T3.PointLight('#ff3a1a', 0, 2.5, 1.6); warnL.position.set(0.6, 1.4, 0.3); E.scene.add(warnL);
-    const win = new T3.Mesh(new T3.PlaneGeometry(4, 2), new T3.MeshBasicMaterial({ color: '#2a3a6a', fog: false })); win.position.set(0, 2.1, -1.2); E.scene.add(win);
-    E.scene.traverse(o => { if (o.isPoints) o.visible = false; });
-    const wallM = pbrMat(E, { color: '#3a3f44', roughness: 0.6, metalness: 0.3 }); for (const x of [-1.3, 2.1]) { const wl = new T3.Mesh(new T3.BoxGeometry(0.08, 2.4, 3.6), wallM); wl.position.set(x, 1.2, 0.6); wl.receiveShadow = true; E.scene.add(wl); }
-    E.char({ type: 'airman', expr: 'worried', pose: 'hands_head', h: 1.75, pos: [-0.45, 0.0, 0.85], talk: [0.3, 0.85], swap: [{ t: 0.55, expr: 'shocked', pose: 'hold' }], bob: 0.01 });
-    E.char({ type: 'airman', expr: 'back', pose: 'hold', h: 1.75, pos: [1.15, -0.1, 1.55], bob: 0.01 });
-    E.updaters.push((t, sec) => { const on = Math.sin(sec * 9) > 0 ? 1 : 0.1; cm.forEach(m => m.emissiveIntensity = 3 * on); warnL.intensity = 2.2 * on; });
+    const glow = new T3.PointLight('#ffb466', 4, 3, 1.5); glow.position.set(0, 1.0, 0.9); E.scene.add(glow);
+    const moon = new T3.DirectionalLight('#a9bcff', 1.4); moon.position.set(-2, 4, -3); E.scene.add(moon);
+    E.scene.add(new T3.HemisphereLight('#a8b8e8', '#3a2a20', 0.9));
+    const warnL = new T3.PointLight('#ff3a1a', 0, 2.5, 1.6); warnL.position.set(0.6, 1.3, 0.6); E.scene.add(warnL);
+    // side window on the right: the leaking wing outside lights the pilot's cheek orange
+    const wingL = new T3.PointLight('#ff9a4a', 3, 6, 1.4); wingL.position.set(2.4, 1.6, 0.4); E.scene.add(wingL);
+    const win = new T3.Mesh(new T3.PlaneGeometry(4, 2), new T3.MeshBasicMaterial({ color: '#33467a', fog: false })); win.position.set(0, 2.1, -1.2); E.scene.add(win);
+    const sw = new T3.Mesh(new T3.PlaneGeometry(1.0, 0.7), new T3.MeshBasicMaterial({ color: '#ffb070', fog: false })); sw.position.set(2.05, 1.6, 0.4); sw.rotation.y = -Math.PI / 2; E.scene.add(sw);
+    const wallM = pbrMat(E, { color: '#3a3f44', roughness: 0.6, metalness: 0.3 }); for (const x of [-1.3, 2.1]) { const wl = new T3.Mesh(new T3.BoxGeometry(0.08, 2.4, 3.6), wallM); wl.position.set(x, 1.2, 0.6); wl.receiveShadow = true; if (x < 0) E.scene.add(wl); }
+    E.char({ type: 'airman', look: LOOK.pilot, expr: 'worried', pose: 'yoke', h: 1.75, pos: [-0.35, 0.0, 0.95], gaze: [0.6, 0], bob: 0.01, swap: [{ t: 0.4, expr: 'panic', gaze: [1, -0.1] }, { t: 0.75, expr: 'gritpanic' }] });
+    E.updaters.push((t, sec) => { const on = Math.sin(sec * 9) > 0 ? 1 : 0.1; cm.forEach(m => m.emissiveIntensity = 3 * on); warnL.intensity = 2.2 * on; wingL.intensity = 3 + 1.5 * Math.sin(sec * 17) * Math.sin(sec * 5.3); });
     E.renderer.toneMappingExposure = 1.5;
-    return CINE({ fstop: 2.4, focusOn: [-0.45, 1.5, 0.85], hh: 0.012,
-      cam: { from: [1.75, 1.62, 2.7], to: [1.5, 1.58, 2.35], look: [-0.3, 1.35, 0.6], lookTo: [-0.35, 1.38, 0.7], fov: lens(35) } }); },
-  S08: (E) => { sky(E); const pl = plane(E), w = pl.userData.wingR; lensWisps(E, { speed: 0.8, n: 4 });
+    return CINE({ kind: 'char', fstop: 4.8, focusOn: [-0.35, 1.5, 0.95], hh: 0.016,
+      cam: { from: [0.9, 1.55, 3.0], to: [0.7, 1.52, 2.55], look: [-0.3, 1.38, 0.95], lookTo: [-0.32, 1.42, 0.95], fov: lens(35) } }); },
+  S08: (E) => { sky(E); const pl = plane(E), w = pl.userData.wingR;
     const TT = 0.34; E.explosion(-6, 0.5, 6, TT + 0.02, 0.9);
     E.updaters.push((t) => { const u = Math.max(0, t - TT), k = u * 3.4;
       w.position.set(-k * k * 6, -k * k * 2.2, k * 3.5); w.rotation.set(k * 1.4, -k * 0.3, -k * 0.5);
@@ -237,9 +257,8 @@ export const shots = {
     impactAt(E, spec, TT, { amp: 1.6, frames: 11, punch: 0.12 });
     return spec; },
   S09: (E) => { sky(E, { flow: 25 }); const pl = plane(E); pl.userData.setBay(0.75); pl.userData.wingR.visible = false; pl.position.set(10, 26, 0); pl.rotation.set(0.4, 0, -0.15);
-    lensWisps(E, { speed: 1.4, n: 6, dir: [0, 1] });
     const bombs = [0, 1].map(i => N.mk39(E, { pos: [i * 3, 22, 0], rot: [0, 0, -Math.PI / 2] }));
-    const crew = [0, 1, 2].map(i => { const c = E.char({ type: 'airman', expr: 'scream', pose: 'raise', h: 1.8, pos: [0, 0, 0], shadow: false }); const ch = N.parachute(E, { r: 1.5 }); return [c, ch, i]; });
+    const crew = [0, 1, 2].map(i => { const c = E.char({ type: 'airman', look: LOOK['crew' + (i + 1)], expr: ['panic', 'gritpanic', 'panic'][i], pose: ['shield', 'raise', 'cower'][i], h: 1.8, pos: [0, 0, 0], shadow: false }); const ch = N.parachute(E, { r: 1.5 }); return [c, ch, i]; });
     E.updaters.push((t, sec) => {
       pl.position.set(10 + sec * 9, 26 + sec * 2, 0);
       bombs.forEach((b, i) => { const u = Math.max(0, sec - 0.35 - i * 0.45); b.position.set(6 + i * 3 + u * 3, 24.5 - 4.9 * u * u, 0); b.rotation.z = -Math.PI / 2 + sm(u * 0.8) * 1.2 + i * 0.2; b.rotation.x = u * 0.6; });
@@ -248,17 +267,16 @@ export const shots = {
     return CINE({ fstop: 2.8, focusOn: () => bombs[0].position, hh: 0.006,
       update: (t, E) => { const b = bombs[0].position; E.camera.position.set(b.x + 12 - t * 4, b.y + 6, 30 - t * 6); E.camera.lookAt(b.x - 3, b.y + 3.5, 0); },
       cam: { from: [18, 30, 40], look: [0, 24, 0], fov: lens(35) } }); },
-  S10: (E) => { sky(E, { flow: 0, lights: true });
+  S10: (E) => { sky(E, { flow: 0 });
     const b = N.mk39(E, { pos: [0, 0, 0], rot: [Math.PI, 0, 0] }); const ch = N.parachute(E, { r: 4.2 });
     const back = new E.THREE.DirectionalLight('#c8d4ff', 3); back.position.set(-10, 40, -20); E.scene.add(back);
     E.updaters.push((t, sec) => { const o = sm((t - 0.18) / 0.32), pop = o + 0.08 * Math.sin(cl((t - 0.3) / 0.5) * Math.PI) * o;
       ch.userData.setOpen(0.04 + 0.96 * Math.min(1.06, pop), sec); ch.position.set(0, 0.6 + 5.4 * Math.min(1, o * 1.3), 0);
       const sw = Math.sin(sec * 1.6) * 0.06 * o; b.rotation.set(Math.PI + sw, 0, sw * 0.6); ch.rotation.set(sw * 0.4, sec * 0.1, sw * 0.3); });
-    lensWisps(E, { speed: 0.5, n: 4, dir: [0, 1] });
     return CINE({ fstop: 2.0, focusOn: [0, 1.5, 0], hh: 0.006,
       cam: { from: [8, -10, 13], to: [6.5, -7, 10.5], look: [0, 1.5, 0], lookTo: [0, 3, 0], fov: lens(50) } }); },
   S11: (E) => { fieldWorld(E, 'night', { crops: false });
-    N.sprop(E, 'pine', { pos: [-6.5, 0, -5.5], s: 1.1 }); N.sprop(E, 'pine', { pos: [-11, 0, -3], s: 0.9 }); N.sprop(E, 'oak', { pos: [9, 0, -9] });
+    N.sprop(E, 'oak', { pos: [-6.5, 0, -5.5], s: 1.0 }); N.sprop(E, 'oak', { pos: [-11, 0, -3], s: 0.8, rotY: 2 }); N.sprop(E, 'oak', { pos: [9, 0, -9] });
     clods(E, [[2.2, 0.12, 7.6, 0.16], [3.0, 0.1, 7.2, 0.12], [1.6, 0.1, 8.0, 0.1], [2.6, 0.14, 8.3, 0.2]]);
     const b = N.mk39(E, { pos: [0, 12, 0], rot: [Math.PI, 0, 0.3] }); const ch = N.parachute(E, { r: 4.2 });
     const LAND = 0.68;
@@ -285,7 +303,7 @@ export const shots = {
       c.fillStyle = '#a01a1a'; c.font = 'bold 90px Poppins, sans-serif'; boxes.forEach(([x, y], i) => { if (t > 0.5 + i * 0.1) c.fillText(String(i + 1), x + 42, y + 105); });
       const tp = tip2 || tip; if (tp && t < 0.93) N.pencilHand(c, tp[0], tp[1], 1.1); } });
     E.updaters.push((t) => sh.userData.redraw(t));
-    E.char({ type: 'scientist', expr: 'back', pose: 'hold', h: 1.75, pos: [-0.4, -0.78, 0.52], bob: 0.01 });
+    E.char({ type: 'scientist', look: LOOK.scientist, expr: 'back', pose: 'hold', h: 1.75, pos: [-0.4, -0.78, 0.52], bob: 0.01 });
     return CINE({ whipIn: 'left', fstop: 2.4, focusOn: [0.05, 0, 0.05], hh: 0.01, dofGain: 0.8,
       cam: { from: [0.12, 1.25, 1.25], to: [0.08, 1.02, 0.95], look: [0.02, 0, 0.05], lookTo: [0.03, 0, 0.08], fov: lens(50) } }); },
   S13: (E) => { const p = bombInside(E, { lamps: [0, 0, 0, 0] });
@@ -298,21 +316,38 @@ export const shots = {
     E.updaters.push((t, sec) => { p.userData.setLever(0.42 - 0.08 * Math.sin(cl((t - 0.35) / 0.3) * Math.PI) + 0.004 * Math.sin(sec * 37) * sm((t - 0.7) * 5)); });
     return CINE({ fstop: 1.8, focusOn: [0.06, -0.05, 0.01], dofGain: 1.0,
       cam: { from: [-0.08, 0.09, 0.75], to: [0.21, 0.04, 0.28], look: [0.0, 0.0, 0], lookTo: [0.055, -0.042, 0.02], fov: lens(85), fovTo: lens(100) } }); },
-  S15: (E) => { fieldWorld(E, 'golden', { crops: true, fog: 0.0006, shadow: 120, exp: 0.85 }); E.town({ cx: 260, cz: -120, n: 80, spread: 160 }); E.town({ cx: -320, cz: 200, n: 60, spread: 140 });
+  S15: (E) => { fieldWorld(E, 'golden', { crops: false, fog: 0.0006, shadow: 120, exp: 0.95 }); E.town({ cx: 260, cz: -120, n: 80, spread: 160 }); E.town({ cx: -320, cz: 200, n: 60, spread: 140 });
     const T3 = E.THREE;
-    const fireTex = E.canvasTex('nk_fire', 512, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#fff2c0'); g.addColorStop(0.4, '#ffb050'); g.addColorStop(1, '#c8401a'); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { c.fillStyle = `rgba(${i % 2 ? '255,240,200' : '140,40,10'},${(i % 7) * 0.04})`; c.beginPath(); c.arc((i * 97) % w, (i * 53) % h, 4 + (i % 20), 0, 7); c.fill(); } });
-    const dome = new T3.Mesh(new T3.SphereGeometry(1, 96, 48, 0, Math.PI * 2, 0, Math.PI / 2), new T3.MeshStandardMaterial({ map: fireTex, emissiveMap: fireTex, emissive: '#ffffff', emissiveIntensity: 1.3, transparent: true, opacity: 0.85 })); E.scene.add(dome);
-    const fl = new T3.PointLight('#ff9a50', 0, 3000, 1.1); fl.position.set(0, 80, 0); E.scene.add(fl);
-    E.updaters.push((t, sec) => { const r = 5 + 300 * sm((t - 0.12) / 0.6); dome.scale.set(r, r * (0.85 + 0.1 * sm(t)), r); dome.rotation.y = sec * 0.1; fl.intensity = 2.5e4 * sm((t - 0.12) * 4); dome.material.opacity = 0.92 - 0.25 * sm((t - 0.6) * 2); });
-    return CINE({ whipOut: 'right', fstop: 2.8, focusOn: [0, 0, 0],
-      cam: { from: [70, 60, 150], to: [300, 340, 820], look: [0, 10, 0], lookTo: [0, 50, 0], fov: lens(24), ease: 'out' } }); },
-
-  // ================= BOMB #2 =================
-  S16: (E) => { sky(E, { flow: 0, lights: true });
+    // the cloud that never happened: layered billows (fire inside, lit smoke outside), a white flash, a dust shockwave racing over the fields
+    const geo = new T3.SphereGeometry(1, 26, 18), gp = geo.attributes.position; for (let k = 0; k < gp.count; k++) { const x = gp.getX(k), y = gp.getY(k), z = gp.getZ(k), f = 1 + 0.12 * Math.sin(x * 5 + z * 4) + 0.08 * Math.sin(y * 9); gp.setXYZ(k, x * f, y * f, z * f); } geo.computeVertexNormals();
+    const smokeM = new T3.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }), fireM = new T3.MeshStandardMaterial({ color: '#ffb050', emissive: '#ff8a2a', emissiveIntensity: 2.4, roughness: 1 });
+    const B = []; const add = (kind, n) => { for (let i = 0; i < n; i++) B.push({ kind, a: E.rnd() * 6.283, r: E.rnd(), h: E.rnd(), s: 0.6 + E.rnd() * 0.6, ph: E.rnd() * 6 }); };
+    add('cap', 120); add('capfill', 40); add('stem', 60); add('skirt', 90);
+    const sm1 = new T3.InstancedMesh(geo, smokeM, B.length), fi = new T3.InstancedMesh(geo, fireM, B.length); sm1.castShadow = true; E.scene.add(sm1); E.scene.add(fi);
+    const col = new T3.Color(), M = new T3.Matrix4(), q = new T3.Quaternion(), v = new T3.Vector3(), sc = new T3.Vector3();
+    const flash = new T3.Sprite(new T3.SpriteMaterial({ map: E.softDot(), color: '#fff6e0', transparent: true, depthWrite: false, blending: T3.AdditiveBlending, fog: false })); E.scene.add(flash);
+    const fl = new T3.PointLight('#ff9a50', 0, 4000, 1.1); fl.position.set(0, 120, 0); E.scene.add(fl);
+    E.updaters.push((t, sec) => { const u = sm((t - 0.1) / 0.75), age = Math.max(0, t - 0.1);
+      const Hc = 20 + 240 * u, Rc = 18 + 95 * u, Rs = 10 + 26 * u, Rk = 20 + 330 * sm((t - 0.1) / 0.6);
+      B.forEach((b, i) => { let x, y, z, S; const sw = Math.sin(sec * 0.8 + b.ph);
+        if (b.kind === 'cap') { const ang = b.a + sec * 0.15, tor = b.h * 6.283 + sec * 0.6; const rr = Rc * (0.55 + 0.45 * Math.cos(tor)); x = Math.cos(ang) * rr; z = Math.sin(ang) * rr; y = Hc + Rc * 0.45 * Math.sin(tor); S = Rc * 0.32 * b.s; }
+        else if (b.kind === 'capfill') { x = Math.cos(b.a) * Rc * 0.5 * b.r; z = Math.sin(b.a) * Rc * 0.5 * b.r; y = Hc + Rc * 0.25 * (b.h - 0.3); S = Rc * 0.4 * b.s; }
+        else if (b.kind === 'stem') { const hh = b.h * Hc * 0.9; x = Math.cos(b.a) * Rs * 0.6 + sw * 2; z = Math.sin(b.a) * Rs * 0.6; y = hh; S = Rs * (0.7 + 0.3 * (1 - b.h)) * b.s; }
+        else { const rr = Rk * (0.65 + 0.35 * b.r); x = Math.cos(b.a) * rr; z = Math.sin(b.a) * rr; y = 4 + b.h * 10 * u; S = (8 + 22 * u) * b.s; }
+        v.set(x, y, z); sc.set(S, S * (b.kind === 'skirt' ? 0.45 : 0.85), S); q.setFromAxisAngle(new T3.Vector3(0, 1, 0), b.ph + sec * 0.2); M.compose(v, q, sc); sm1.setMatrixAt(i, M);
+        const heat = b.kind === 'skirt' ? 0 : Math.max(0, 1 - age * 1.6 - (b.kind === 'cap' ? 0.2 * Math.cos(b.h * 6.283) : 0));
+        sc.multiplyScalar(0.82 * Math.min(1, heat * 1.4)); M.compose(v, q, sc); fi.setMatrixAt(i, M);
+        if (b.kind === 'skirt') col.set('#c9a982'); else col.setRGB(0.75 + 0.2 * b.h, 0.62 + 0.18 * b.h, 0.52 + 0.16 * b.h); sm1.setColorAt(i, col); });
+      sm1.instanceMatrix.needsUpdate = fi.instanceMatrix.needsUpdate = true; if (sm1.instanceColor) sm1.instanceColor.needsUpdate = true;
+      sm1.visible = fi.visible = t > 0.1; fireM.emissiveIntensity = 2.4 * Math.max(0.15, 1 - age * 1.2);
+      const fk = Math.max(0, 1 - Math.abs(t - 0.13) / 0.08); flash.material.opacity = fk; flash.scale.setScalar(260 + 400 * fk); flash.position.set(0, 40, 0);
+      fl.intensity = 2.0e4 * sm((t - 0.1) * 6) * (0.4 + 0.6 * Math.max(0, 1 - age)); });
+    return CINE({ whipOut: 'right',
+      cam: { from: [90, 50, 260], to: [230, 160, 640], look: [0, 60, 0], lookTo: [0, 170, 0], fov: lens(28), ease: 'out' } }); },
+  S16: (E) => { sky(E, { flow: 0 });
     const b = N.mk39(E, { pos: [0, 0, 0], rot: [Math.PI, 0, 0.12] });
     const T3 = E.THREE, straps = [];
     for (let i = 0; i < 3; i++) { const g = new T3.PlaneGeometry(0.08, 1.6, 1, 12); g.translate(0, 0.8, 0); const m = new T3.Mesh(g, new T3.MeshStandardMaterial({ color: '#56603a', side: T3.DoubleSide, roughness: 0.8 })); m.position.set(Math.cos(i * 2.1) * 0.2, 0.05, Math.sin(i * 2.1) * 0.2); b.add(m); straps.push(m); }
-    lensWisps(E, { speed: 2.2, n: 7, dir: [0, 1] });
     E.updaters.push((t, sec) => { b.rotation.x = Math.PI + 0.08 * Math.sin(sec * 2.3); b.rotation.y = sec * 0.4;
       straps.forEach((s, i) => { const p = s.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const y = p.getY(k); p.setZ(k, Math.sin(sec * 22 + y * 5 + i) * 0.12 * y); } p.needsUpdate = true; }); });
     return CINE({ whipIn: 'left', fstop: 2.0, focusOn: [0, -1.4, 0], hh: 0.01,
@@ -342,46 +377,57 @@ export const shots = {
     const bucket = N.pbrize(E, new T3.Mesh(new T3.CylinderGeometry(0.9, 0.7, 1.1, 20), new T3.MeshStandardMaterial({ color: '#5a5a52', metalness: 0.7, roughness: 0.45 }))); E.scene.add(bucket);
     N.sprop(E, 'armytruck', { pos: [14, 0, -8], rotY: -0.9 }); N.sprop(E, 'armytruck', { pos: [19, 0, -1], rotY: -1.3 });
     // site notice board with the calendar: the days crossed out as the weeks pass
-    const nb = N.sprop(E, 'chalkboard', { pos: [7.5, 0, 9.5], rotY: -0.5, s: 0.62 }); nb.updateMatrixWorld(true);
+    const nbd = N.sprop(E, "chalkboard", { pos: [7.5, 0, 9.5], rotY: -0.5, s: 0.62 }); nbd.updateMatrixWorld(true);
     const cal = sheet3(E, { w: 0.95, h: 0.7, draw: (c, w, h, t) => { paperBG(c, w, h, '#f2ead6');
       c.fillStyle = '#a01a1a'; c.fillRect(0, 0, w, 120); c.fillStyle = '#fff'; c.font = 'bold 78px Poppins, sans-serif'; c.fillText('FEBRUARY 1961', 40, 88);
       const cw = w / 7, ch = (h - 140) / 4; c.strokeStyle = '#5a4a3a'; c.lineWidth = 2; c.font = 'bold 40px Poppins, sans-serif'; c.fillStyle = '#2a2a2a';
       const crossed = Math.floor(4 + 24 * sm(t / 0.85));
       for (let i = 0; i < 28; i++) { const x = (i % 7) * cw, y = 140 + Math.floor(i / 7) * ch; c.strokeRect(x + 4, y + 4, cw - 8, ch - 8); c.fillText(String(i + 1), x + 14, y + 50);
         if (i < crossed) { c.strokeStyle = '#b01818'; c.lineWidth = 9; c.beginPath(); c.moveTo(x + 14, y + 14); c.lineTo(x + cw - 14, y + ch - 14); c.moveTo(x + cw - 14, y + 14); c.lineTo(x + 14, y + ch - 14); c.stroke(); c.strokeStyle = '#5a4a3a'; c.lineWidth = 2; } } } });
-    cal.position.copy(new T3.Vector3(0, 1.55, 0.09).applyMatrix4(nb.matrixWorld)); cal.rotation.y = -0.5;
+    cal.position.copy(new T3.Vector3(0, 1.55, 0.09).applyMatrix4(nbd.matrixWorld)); cal.rotation.y = -0.5;
     E.updaters.push((t) => cal.userData.redraw(t));
-    for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28 + 0.9, r = 8.6; E.char({ type: 'soldier', expr: i % 2 ? 'sweat' : 'worried', pose: 'work', prop: 'shovel', h: 1.8, pos: [Math.cos(a) * r, 0.1, Math.sin(a) * r], flip: Math.cos(a) > 0, bob: 0.05 }); }
-    E.char({ type: 'officer', expr: 'angry', pose: 'point_up', h: 1.8, pos: [5.6, 0.1, 9.6], talk: true });
-    E.char({ type: 'soldier', expr: 'sweat', pose: 'work', prop: 'shovel', h: 1.8, pos: [9.4, 0.1, 15.2], bob: 0.05 });
+    const CREW = [['work', 'tense', 'shovel', 1.78], ['point', 'stern', null, 1.88], ['clipboard', 'deadpan', 'clipboard', 1.7], ['work', 'gritpanic', 'shovel', 1.82], ['scratch', 'tense', null, 1.66], ['shovel', 'worried', 'shovel', 1.75]];
+    CREW.forEach(([pose, expr, prop, h], i) => { const a = i / CREW.length * 6.28 + 0.9, r = 8.9; E.char({ type: 'soldier', look: LOOK['sold' + (i + 1)], expr, pose, prop, h, pos: [Math.cos(a) * r, 0.1, Math.sin(a) * r], lookAt: [0, -1, 0], bob: pose === 'work' ? 0.05 : 0.01 }); });
+    E.char({ type: 'officer', look: LOOK.officer, expr: 'stern', pose: 'point', h: 1.84, pos: [5.6, 0.1, 9.6], talk: true, lookAt: [0, -1, 0] });
+    // sandbag ring, timber shoring down the pit wall, two floodlights on poles
+    const bagG = new T3.SphereGeometry(1, 14, 10), bagM = pbrMat(E, { color: '#9a8a62', roughness: 0.95 }), nb = 90, bags = new T3.InstancedMesh(bagG, bagM, nb * 2), Mx = new T3.Matrix4(), qq = new T3.Quaternion();
+    for (let i = 0; i < nb * 2; i++) { const a = (i % nb) / nb * 6.283 + (i >= nb ? 0.035 : 0), rr = 7.7; qq.setFromAxisAngle(new T3.Vector3(0, 1, 0), -a); Mx.compose(new T3.Vector3(Math.cos(a) * rr, 0.25 + (i >= nb ? 0.26 : 0), Math.sin(a) * rr), qq, new T3.Vector3(0.18, 0.15, 0.34)); bags.setMatrixAt(i, Mx); }
+    bags.castShadow = bags.receiveShadow = true; E.scene.add(bags);
+    const shoreM = pbrMat(E, { color: '#7a5a38', roughness: 0.85 });
+    for (let i = 0; i < 36; i++) { const a = i / 36 * 6.283, pl = new T3.Mesh(new T3.BoxGeometry(0.28, 3.4, 0.08), shoreM); pl.position.set(Math.cos(a) * 6.75, -1.4, Math.sin(a) * 6.75); pl.rotation.y = -a + Math.PI / 2; pl.castShadow = pl.receiveShadow = true; E.scene.add(pl); }
+    for (const [x, z] of [[-8.5, 5], [7.5, -6]]) { const pole = new T3.Mesh(new T3.CylinderGeometry(0.08, 0.1, 6, 10), pbrMat(E, { color: '#4a4a46', metalness: 0.8, roughness: 0.4 })); pole.position.set(x, 3, z); E.scene.add(pole);
+      const head = new T3.Mesh(new T3.BoxGeometry(0.6, 0.4, 0.3), new T3.MeshStandardMaterial({ color: '#fff2c8', emissive: '#fff0c0', emissiveIntensity: 2 })); head.position.set(x, 6, z); head.lookAt(0, -1, 0); E.scene.add(head);
+      const sp = new T3.SpotLight('#fff0cc', 90, 30, 0.6, 0.5, 1.2); sp.position.set(x, 6, z); sp.target.position.set(0, -2, 0); E.scene.add(sp); E.scene.add(sp.target); }
     E.updaters.push((t, sec) => { d.userData.water.position.y = -6 + (0.3 + 0.35 * sm(t)) * 5; const u = 0.5 + 0.5 * Math.sin(sec * 1.6), by = tip.y - 5 - 8 * u;
       bucket.position.set(tip.x, by, tip.z); cable.position.set(tip.x, (tip.y + by) / 2 + 0.5, tip.z); cable.scale.y = tip.y - by - 0.5; });
     const pit = new T3.Vector3(0, -1, 0);
     return CINE({ whipIn: 'right', fstop: 2.4, focusOn: (t) => t < 0.45 ? cal.position : pit, hh: 0.008,
       cam: { from: [11.5, 4.2, 15.5], to: [10.5, 6.5, 17.5], look: [7.2, 1.0, 9.6], lookTo: [0, -1.2, 0], fov: lens(35) } }); },
   S19: (E) => { fieldWorld(E, 'grey', { crops: false, mud: true }); const T3 = E.THREE;
-    const tarp = sheet3(E, { w: 7, h: 3.4, res: 1400, pos: [0, 0.2, 0], rot: [-Math.PI / 2, 0, 0], rough: 0.85, draw: (c, w, h, t) => { c.fillStyle = '#6f7a52'; c.fillRect(0, 0, w, h);
-      for (let i = 0; i < 60; i++) { c.strokeStyle = 'rgba(40,45,25,0.25)'; c.lineWidth = 2; c.beginPath(); const y = (i * 53) % h; c.moveTo(0, y); c.bezierCurveTo(w * 0.3, y + 20, w * 0.6, y - 20, w, y + 10); c.stroke(); }
-      for (let i = 0; i < 4000; i++) { c.fillStyle = `rgba(${i % 2 ? '30,30,20' : '160,170,120'},${(i % 9) * 0.013})`; c.fillRect((i * 7919) % w, (i * 104729) % h, 2, 2); }
-      // chalk outline of the missing core, drawn on the tarp
-      const x0 = w * 0.62, y0 = h * 0.5, L = w * 0.2, R = h * 0.15, u = sm((t - 0.35) / 0.4); c.strokeStyle = 'rgba(245,242,230,0.92)'; c.lineWidth = 9; c.setLineDash([26, 16]);
-      c.beginPath(); c.arc(x0, y0, R, Math.PI / 2, Math.PI * 1.5); c.lineTo(x0 + L, y0 - R); c.arc(x0 + L, y0, R, -Math.PI / 2, Math.PI / 2); c.closePath(); c.stroke(); c.setLineDash([]);
-      if (u > 0) { c.save(); c.globalAlpha = u; c.font = 'bold 120px Poppins, sans-serif'; c.fillStyle = 'rgba(245,242,230,0.92)'; c.fillText('?', x0 + L / 2 - 30, y0 + 42); c.restore(); } } });
-    E.updaters.push((t) => tarp.userData.redraw(t));
-    const steel = pbrMat(E, { color: '#bfc2bf', metalness: 0.5, roughness: 0.45 }); steel.side = T3.DoubleSide;
-    [[-2.6, 0.6, 1.3, 0.9], [-1.4, -0.7, 1.0, 1.2], [-0.2, 0.75, 0.8, 0.7], [-2.6, -0.85, 0.6, 1.6]].forEach(([x, z, len, arc]) => { const m = new T3.Mesh(new T3.CylinderGeometry(0.44, 0.44, len, 28, 1, true, 0, arc), steel); m.rotation.set(0, E.rnd(), Math.PI / 2); m.position.set(x, 0.32, z); m.castShadow = true; E.scene.add(m); });
-    const tail = N.mk39(E, { pos: [-0.9, 0.62, 0.1], rot: [0, 0.3, Math.PI / 2], s: 0.55 }); tail.traverse(o => { if (o.isMesh && !/fin|band|nosering|chute/.test(o.name)) o.visible = false; });
-    E.char({ type: 'soldier', expr: 'back', pose: 'hold', prop: 'clipboard', h: 1.8, pos: [3.5, 0.1, 2.3], bob: 0.01 });
-    E.char({ type: 'officer', expr: 'worried', pose: 'hold', h: 1.8, pos: [-1.6, 0.1, -2.6], swap: [{ t: 0.55, expr: 'shocked', pose: 'hands_head' }] });
-    const fa = new T3.Vector3(-1.4, 0.4, 0), fb = new T3.Vector3(2.1, 0.25, 0);
-    return CINE({ fstop: 2.4, focusOn: (t) => t < 0.4 ? fa : fb, hh: 0.01,
-      cam: { from: [4.0, 2.8, 5.0], to: [3.7, 2.5, 4.1], look: [-0.9, 0.2, -0.2], lookTo: [1.9, 0.2, 0], fov: lens(50) } }); },
+    // recovered pieces laid out on timber pallets in the mud; one soldier checks the list against what is there
+    const wood = pbrMat(E, { color: '#8a6a44', roughness: 0.85 });
+    for (let i = 0; i < 9; i++) { const pl = new T3.Mesh(new T3.BoxGeometry(4.2, 0.07, 0.32), wood); pl.position.set(-1.2, 0.16, -1.3 + i * 0.36); pl.rotation.y = (E.rnd() - 0.5) * 0.03; pl.castShadow = pl.receiveShadow = true; E.scene.add(pl); }
+    for (const z of [-1.2, 1.5]) { const rl = new T3.Mesh(new T3.BoxGeometry(4.2, 0.12, 0.12), wood); rl.position.set(-1.2, 0.08, z); E.scene.add(rl); }
+    const steel = pbrMat(E, { color: '#bfc2bf', metalness: 0.6, roughness: 0.4 }); steel.side = T3.DoubleSide;
+    [[-2.6, 0.6, 1.3, 0.9], [-1.4, -0.7, 1.0, 1.2], [-0.2, 0.75, 0.8, 0.7], [0.4, -0.5, 0.6, 1.6]].forEach(([x, z, len, arc]) => { const m = new T3.Mesh(new T3.CylinderGeometry(0.44, 0.44, len, 28, 1, true, 0, arc), steel); m.rotation.set(0, E.rnd(), Math.PI / 2); m.position.set(x, 0.42, z); m.castShadow = true; E.scene.add(m); });
+    const tail = N.mk39(E, { pos: [-1.9, 0.72, 0.1], rot: [0, 0.3, Math.PI / 2], s: 0.55 }); tail.traverse(o => { if (o.isMesh && !/fin|band|nosering|chute/.test(o.name)) o.visible = false; });
+    const TL = [-1.8, 0.8, 0.1];
+    E.char({ type: 'soldier', look: LOOK.sold3, expr: 'tense', pose: 'clipboard', prop: 'clipboard', h: 1.8, pos: [1.35, 0.1, 1.3], lookAt: TL, bob: 0.01, swap: [{ t: 0.5, expr: 'deadpan', pose: 'scratch', prop: null, gaze: [0, 0] }] });
+    E.char({ type: 'officer', look: LOOK.officer, expr: 'worried', pose: 'hold', h: 1.85, pos: [-3.6, 0.1, -2.4], lookAt: TL, swap: [{ t: 0.55, expr: 'gulp' }] });
+    const fa = new T3.Vector3(1.35, 1.55, 1.3);
+    return CINE({ kind: 'char', fstop: 5.6, focusOn: fa, hh: 0.01,
+      cam: { from: [3.4, 1.8, 5.6], to: [3.0, 1.65, 4.7], look: [0.2, 1.05, 0.5], lookTo: [0.5, 1.15, 0.7], fov: lens(40) } }); },
   S20: (E) => { fieldWorld(E, 'noon', { crops: false, buildings: false, fog: 0.0012 }); const T3 = E.THREE;
     // the ground cut open in front of us: a slab of strata from the surface down to 70 m, a survey pole driven down beside it
     N.earthSlice(E, { w: 60, depth: 70, d: 26, pos: [0, 0.2, 0] });
     N.sprop(E, 'surveypole', { pos: [-4, 0.2, 13.15] });
-    for (let m = 10; m <= 50; m += 10) sheet3(E, { w: 1.6, h: 0.9, res: 256, transparent: true, pos: [-2.9, -m + 0.2, 13.16], draw: (c) => { c.fillStyle = '#f4efe2'; c.font = 'bold 120px Poppins, sans-serif'; c.fillText(m + 'M', 10, 118); } });
-    sheet3(E, { w: 3.2, h: 1.6, res: 512, pos: [-1.0, -54.8, 13.17], draw: (c, w, h) => { c.fillStyle = '#e8c23a'; c.fillRect(0, 0, w, h); c.fillStyle = '#1d1d1d'; c.font = 'bold 150px Poppins, sans-serif'; c.fillText('55 M', 70, 190); c.strokeStyle = '#1d1d1d'; c.lineWidth = 10; c.strokeRect(10, 10, w - 20, h - 20); } });
+    // depth marks are timber boards nailed into the cut face beside the pole; 55 m is a board on a stake driven in next to the core
+    const board = (c, w, h, txt, sz) => { c.fillStyle = '#7a5a38'; c.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { c.strokeStyle = `rgba(40,25,10,${0.1 + (i % 5) * 0.04})`; c.lineWidth = 2; c.beginPath(); const y = (i * 37) % h; c.moveTo(0, y); c.bezierCurveTo(w * 0.3, y + 6, w * 0.7, y - 6, w, y + 3); c.stroke(); }
+      c.fillStyle = '#3a2a1a'; for (const [x, y] of [[30, 30], [w - 30, 30], [30, h - 30], [w - 30, h - 30]]) { c.beginPath(); c.arc(x, y, 10, 0, 7); c.fill(); }
+      c.fillStyle = '#f4efe2'; c.font = `bold ${sz}px Poppins, sans-serif`; c.fillText(txt, (w - c.measureText(txt).width) / 2, h / 2 + sz * 0.36); };
+    for (let m = 10; m <= 50; m += 10) sheet3(E, { w: 1.3, h: 0.6, res: 1024, pos: [-2.9, -m + 0.2, 13.17], draw: (c, w, h) => board(c, w, h, m + ' M', 260) });
+    const stake = new T3.Mesh(new T3.BoxGeometry(0.16, 3.2, 0.16), pbrMat(E, { color: '#6a4a2a', roughness: 0.9 })); stake.position.set(-1.0, -56.4, 13.12); E.scene.add(stake);
+    sheet3(E, { w: 2.6, h: 1.3, res: 2048, pos: [-1.0, -54.6, 13.22], draw: (c, w, h) => board(c, w, h, '55 M', 560) });
     const core = N.buriedCore(E, { pos: [4, -55, 13.3], s: 1.6 });
     const cg = new T3.PointLight('#ffb050', 40, 30, 1.4); cg.position.set(4, -54, 16); E.scene.add(cg);
     N.sprop(E, 'corn', { pos: [6, 0.2, 13.0], s: 0.7 }); N.sprop(E, 'corn', { pos: [-8, 0.2, 13.0], s: 0.8, rotY: 2 });
@@ -410,22 +456,23 @@ export const shots = {
     const pivot = new T3.Group(); pivot.position.set(px(CX), 0.004, pz(CY)); E.scene.add(pivot);
     N.sprop(E, 'compass', { pos: [0.045 * S, 0, 0], s: S, parent: pivot });
     E.updaters.push((t) => { const u = sm((t - 0.15) / 0.6); pivot.rotation.y = Math.PI / 2 - u * Math.PI * 2; });
-    E.char({ type: 'official', expr: 'back', pose: 'hold', h: 1.8, pos: [-0.35, -0.78, 0.72], bob: 0.01 });
+    E.char({ type: 'official', look: LOOK.official, expr: 'back', pose: 'hold', h: 1.8, pos: [-0.35, -0.78, 0.72], bob: 0.01 });
     return CINE({ whipIn: 'left', fstop: 2.4, focusOn: [px(CX), 0, pz(CY)], hh: 0.01, dofGain: 0.8,
       cam: { from: [0.2, 1.15, 1.15], to: [0.16, 0.95, 0.85], look: [px(CX) - 0.03, 0, pz(CY)], fov: lens(50) } }); },
   S22: (E) => { fieldWorld(E, 'golden', { crops: false }); const T3 = E.THREE;
     N.sprop(E, 'fence', { pos: [2.7, 0, 3.3], rotY: 1.4 });
-    E.char({ type: 'farmer', expr: 'neutral', pose: 'work', prop: 'shovel', h: 1.75, pos: [-0.55, 0.1, 0], swap: [{ t: 0.35, expr: 'shocked', pose: 'down' }] });
-    const o = E.char({ type: 'official', expr: 'angry', pose: 'hold', h: 1.8, pos: [0.6, 0.1, 0.3], flip: true, talk: [0.4, 0.9] });
-    const deed = sheet3(E, { w: 0.46, h: 0.6, res: 768, draw: (c, w, h) => { paperBG(c, w, h, '#f3ead2');
+    const deed = sheet3(E, { w: 0.46, h: 0.6, res: 2048, draw: (c, w, h) => { paperBG(c, w, h, '#f3ead2'); const k = w / 768; c.save(); c.scale(k, k);
       c.fillStyle = '#2a2a2a'; c.font = 'bold 38px TechMono, monospace'; c.fillText('U.S. GOVERNMENT', 150, 70); c.fillText('EASEMENT DEED', 175, 118);
-      c.fillStyle = '#a01a1a'; c.font = 'bold 86px Poppins, sans-serif'; ['NO', 'EXCAVATION', 'WITHOUT', 'PERMISSION'].forEach((s, i) => c.fillText(s, (w - c.measureText(s).width) / 2, 290 + i * 118));
+      c.fillStyle = '#a01a1a'; c.font = 'bold 86px Poppins, sans-serif'; ['NO', 'EXCAVATION', 'WITHOUT', 'PERMISSION'].forEach((s, i) => c.fillText(s, (768 - c.measureText(s).width) / 2, 290 + i * 118));
       c.strokeStyle = '#2a2a2a'; c.lineWidth = 3; c.beginPath(); c.moveTo(80, 900); c.lineTo(400, 900); c.stroke(); c.font = 'italic 34px serif'; c.fillStyle = '#2a2a2a'; c.fillText('Signed', 80, 950);
-      c.strokeStyle = '#a01a1a'; c.lineWidth = 6; c.beginPath(); c.arc(590, 900, 70, 0, 7); c.stroke(); c.font = 'bold 22px TechMono, monospace'; c.fillStyle = '#a01a1a'; c.fillText('SEAL', 560, 908); } });
+      c.strokeStyle = '#a01a1a'; c.lineWidth = 6; c.beginPath(); c.arc(590, 900, 70, 0, 7); c.stroke(); c.font = 'bold 22px TechMono, monospace'; c.fillStyle = '#a01a1a'; c.fillText('SEAL', 560, 908); c.restore(); } });
+    const dp = () => deed.position.toArray();
+    E.char({ type: 'farmer', look: LOOK.farmer2, expr: 'calm', pose: 'shovel', prop: 'shovel', h: 1.72, pos: [-0.6, 0.1, 0], lookAt: [0.6, 1.5, 0.3], swap: [{ t: 0.3, expr: 'tense', lookAt: dp }, { t: 0.62, expr: 'gulp' }] });
+    const o = E.char({ type: 'official', look: LOOK.official, expr: 'stern', pose: 'presentdoc', h: 1.84, pos: [0.62, 0.1, 0.3], flip: true, lookAt: [-0.6, 1.5, 0], talk: [0.3, 0.6], swap: [{ t: 0.32, pose: 'thrust' }, { t: 0.62, pose: 'tap' }] });
     const v = new T3.Vector3();
-    E.updaters.push((t, sec) => { o.userData.hand.getWorldPosition(v); const up = sm((t - 0.3) / 0.15); deed.position.set(v.x - 0.18, v.y + 0.22 + 0.25 * up, v.z + 0.12); deed.rotation.set(0, Math.atan2(E.camera.position.x - deed.position.x, E.camera.position.z - deed.position.z), 0.04 * Math.sin(sec * 2)); });
-    return CINE({ whipOut: 'right', fstop: 2.4, focusOn: () => deed.position, hh: 0.012,
-      cam: { from: [0.5, 1.5, 6.6], to: [0.35, 1.45, 5.4], look: [0.05, 1.2, 0], lookTo: [0.1, 1.3, 0], fov: lens(50) } }); },
+    E.updaters.push((t, sec) => { o.userData.hand.getWorldPosition(v); deed.position.set(v.x - 0.2, v.y + 0.12, v.z + 0.12); deed.rotation.set(0, Math.atan2(E.camera.position.x - deed.position.x, E.camera.position.z - deed.position.z), 0.04 * Math.sin(sec * 2)); });
+    return CINE({ kind: 'char', whipOut: 'right', fstop: 5.6, focusOn: () => deed.position, hh: 0.012,
+      cam: { from: [0.4, 1.5, 5.6], to: [0.25, 1.45, 4.6], look: [0.05, 1.3, 0], lookTo: [0.05, 1.35, 0], fov: lens(50) } }); },
   S23: (E) => { fieldWorld(E, 'noon', { crops: true, shadow: 70 });
     const tr = N.sprop(E, 'tractor', { pos: [0, 0.1, 30], rotY: Math.PI });
     E.updaters.push((t, sec) => { tr.position.z = 30 - sec * 5.5; });
@@ -437,7 +484,7 @@ export const shots = {
     N.sprop(E, 'typewriter', { pos: [0, 0, 0] });
     const pg = sheet3(E, { w: 0.215, h: 0.28, res: 768, pos: [0, 0.29, -0.1], rot: [-0.25, 0, 0], draw: (c, w, h, t) => { paperBG(c, w, h, '#f6f0e0'); N.typed(c, REPORT, sm(t / 0.9), { x: 40, y: 120, size: 34, lh: 70 }); } });
     E.updaters.push((t) => pg.userData.redraw(t));
-    E.char({ type: 'official', expr: 'back', pose: 'hold', h: 1.75, pos: [-0.25, -0.78, 0.55], bob: 0.01 });
+    E.char({ type: 'woman', look: LOOK.typist, expr: 'back', pose: 'hold', h: 1.65, pos: [-0.25, -0.78, 0.55], bob: 0.01 });
     return CINE({ fstop: 2.0, focusOn: [0, 0.2, -0.08], hh: 0.01, dofGain: 0.9,
       cam: { from: [0.08, 0.62, 0.95], to: [0.05, 0.5, 0.72], look: [0, 0.18, -0.05], lookTo: [0, 0.22, -0.08], fov: lens(50) } }); },
   S25: (E) => { deskWorld(E);
@@ -450,7 +497,7 @@ export const shots = {
     E.updaters.push((t) => { const xin = 0.5 * (1 - sm((t - 0.25) / 0.2)); const y = t < HIT ? 0.16 * (1 - sm((t - 0.47) / (HIT - 0.47)) ** 2) : 0.16 * sm((t - HIT - 0.08) / 0.3); st.position.set(xin + (t > HIT ? 0.4 * sm((t - HIT - 0.15) / 0.3) : 0), 0.004 + y, SZ); });
     const spec = CINE({ fstop: 2.0, focusOn: [0, 0, SZ - 0.1], dofGain: 0.8, impacts: [],
       cam: { from: [0.0, 1.2, 0.75], to: [0.0, 0.98, 0.62], look: [0, 0, 0.12], lookTo: [0, 0, 0.18], fov: lens(50) } });
-    impactAt(E, spec, HIT, { amp: 0.8, frames: 9, punch: 0.06 });
+    impactAt(E, spec, HIT, { amp: 0.6, frames: 4, punch: 0.04 });
     return spec; },
   S26: (E) => { const p = bombInside(E, { lamps: [1, 1, 1, 0] });
     E.updaters.push((t, sec) => { const u = sm((t - 0.15) / 0.75); p.userData.setLever(0.42 - 0.34 * u + 0.008 * Math.sin(sec * 40) * u); p.userData.resetLight(); [1, 1, 1].forEach((v, i) => p.userData.setLamp(i, v)); p.userData.setLamp(3, 0.28 * u * (Math.sin(sec * 23) > 0 ? 1 : 0.25)); });

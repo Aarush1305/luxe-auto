@@ -12,10 +12,10 @@
 // y = 1700. RIG gives the joint positions; poseAngles(pose) the arm angles.
 
 export const CW = 1200, CH = 1800;
-const OUT = '#3b2a20';
-const SKIN = '#f0d0ae';
-const SKIN_SH = '#d6a582';
-const LW = 9;
+const OUT = '#1d1611';
+let SKIN = '#f0d0ae';
+let SKIN_SH = '#d6a582';
+const LW = 12;
 
 export const RIG = { hips: [600, 1360], neck: [600, 900], hipL: [540, 1330], hipR: [660, 1330], shL: [450, 950], shR: [750, 950], armLen: 300 };
 
@@ -180,7 +180,17 @@ function drawFace(ctx, o, expr, cx, cy, blink, talk) {
     case 'wink': Rr.lid = 0.95; L.lid = 0.12; mouth = 'smile'; bR = [cx + ex, ey - 92, 0.1]; break;
     case 'wise': L.lid = 0.4; Rr.lid = 0.4; mouth = 'smile'; break;
     case 'scream': L = { rx: 66, ry: 76, px: 0, py: 0, pr: 9 }; Rr = { ...L }; bL = [cx - ex, ey - 145, -0.4]; bR = [cx + ex, ey - 145, 0.4]; mouth = 'scream'; break;
+    // acting set: calm, talking, panic, worried, stern, deadpan
+    case 'calm': L.lid = 0.12; Rr.lid = 0.12; bL = [cx - ex, ey - 112, 0.06]; bR = [cx + ex, ey - 112, -0.06]; mouth = talk ? 'talk' : 'smile'; break;
+    case 'talking': L.py = -4; Rr.py = -4; bL = [cx - ex, ey - 132, -0.14]; bR = [cx + ex, ey - 138, 0.1]; mouth = talk ? 'talk' : 'smile'; break;
+    case 'panic': L = { rx: 74, ry: 84, px: 0, py: 0, pr: 7, lid: 0 }; Rr = { rx: 70, ry: 80, px: 0, py: 0, pr: 7, lid: 0 }; bL = [cx - ex + 10, ey - 158, -0.5]; bR = [cx + ex - 10, ey - 150, 0.44]; mouth = talk ? 'scream' : 'shout'; break;
+    case 'gritpanic': L = { rx: 72, ry: 82, px: 0, py: 0, pr: 7, lid: 0 }; Rr = { ...L }; bL = [cx - ex + 10, ey - 150, -0.48]; bR = [cx + ex - 10, ey - 150, 0.48]; mouth = 'grit'; break;
+    case 'tense': L.py = 6; Rr.py = 6; L.pr = 13; Rr.pr = 13; bL = [cx - ex, ey - 118, -0.42]; bR = [cx + ex, ey - 118, 0.42]; mouth = 'wavy'; break;
+    case 'stern': L.lid = 0.22; Rr.lid = 0.22; L.pr = 13; Rr.pr = 13; bL = [cx - ex + 8, ey - 80, 0.5]; bR = [cx + ex - 8, ey - 80, -0.5]; mouth = talk ? 'talk' : 'frown'; break;
+    case 'deadpan': L.lid = 0.52; Rr.lid = 0.52; bL = [cx - ex, ey - 92, 0]; bR = [cx + ex, ey - 92, 0]; mouth = 'flat'; break;
+    case 'gulp': L.py = 10; Rr.py = 10; L.pr = 11; Rr.pr = 11; bL = [cx - ex, ey - 125, -0.45]; bR = [cx + ex, ey - 125, 0.45]; mouth = 'gulp'; break;
   }
+  if (o.gaze) { const [gx, gy] = o.gaze; for (const E of [L, Rr]) { E.px = (E.px || 0) * 0.3 + gx * E.rx * 0.48; E.py = (E.py || 0) * 0.3 + gy * E.ry * 0.42; } }
   eye(ctx, cx - ex, ey, L.rx, L.ry, L.px, L.py, L.pr, L.lid, blink && !(expr === 'wink'));
   eye(ctx, cx + ex, ey, Rr.rx, Rr.ry, Rr.px, Rr.py, Rr.pr, Rr.lid, blink || Rr.lid > 0.9);
   if (o.glasses) {
@@ -193,7 +203,7 @@ function drawFace(ctx, o, expr, cx, cy, blink, talk) {
   ctx.fillStyle = 'rgba(170,100,80,0.25)'; ctx.beginPath(); ctx.ellipse(cx + 12, cy + 110, 36, 22, 0, 0, 7); ctx.fill();
   curve(ctx, [cx - 8, cy + 60], [cx - 42, cy + 110], [cx + 12, cy + 116], 8);
   // cheeks
-  ctx.globalAlpha = ['shocked', 'grin', 'happy', 'smug', 'wink', 'scream'].includes(expr) ? 0.45 : 0.22; ctx.fillStyle = '#ec8f80';
+  ctx.globalAlpha = ['shocked', 'panic', 'grin', 'happy', 'smug', 'wink', 'scream'].includes(expr) ? 0.45 : 0.22; ctx.fillStyle = '#ec8f80';
   for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(cx + s * 205, cy + 115, 52, 28, 0, 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1;
   // moustache
@@ -223,6 +233,9 @@ function drawFace(ctx, o, expr, cx, cy, blink, talk) {
       ctx.save(); ctx.clip(); ctx.fillStyle = '#fffaf2'; ctx.fillRect(mx - 70, mY - 60, 140, 32); ctx.fillStyle = '#d0605a'; ctx.beginPath(); ctx.ellipse(mx, mY + 70, 40, 24, 0, 0, 7); ctx.fill(); ctx.restore(); break;
     case 'talk': ctx.beginPath(); ctx.moveTo(mx - 55, mY - 6); ctx.quadraticCurveTo(mx, mY + 70, mx + 55, mY - 6); ctx.quadraticCurveTo(mx, mY + 6, mx - 55, mY - 6); fs(ctx, '#6a2420', 8);
       ctx.save(); ctx.clip(); ctx.fillStyle = '#d0605a'; ctx.beginPath(); ctx.ellipse(mx, mY + 40, 26, 14, 0, 0, 7); ctx.fill(); ctx.restore(); break;
+    case 'shout': ctx.beginPath(); ctx.moveTo(mx - 78, mY - 10); ctx.quadraticCurveTo(mx - 10, mY - 30, mx + 70, mY - 18); ctx.quadraticCurveTo(mx + 60, mY + 95, mx - 8, mY + 100); ctx.quadraticCurveTo(mx - 72, mY + 80, mx - 78, mY - 10); fs(ctx, '#6a2420', 8);
+      rr(ctx, mx - 58, mY - 16, 112, 22, 8); ctx.fillStyle = '#fffaf2'; ctx.fill(); ctx.beginPath(); ctx.ellipse(mx - 2, mY + 70, 34, 18, 0, 0, 7); ctx.fillStyle = '#d9636a'; ctx.fill(); break;
+    case 'gulp': curve(ctx, [mx - 46, mY + 10], [mx, mY - 6], [mx + 46, mY + 10], 10); ctx.beginPath(); ctx.ellipse(mx, mY + 58, 16, 12, 0, 0, 7); ctx.fillStyle = 'rgba(120,60,40,0.35)'; ctx.fill(); break;
     case 'smirk': curve(ctx, [mx - 55, mY + 8], [mx + 20, mY + 26], [mx + 72, mY - 18], 10); break;
     case 'wavy': ctx.beginPath(); ctx.moveTo(mx - 60, mY);
       for (let i = 1; i <= 4; i++) ctx.quadraticCurveTo(mx - 60 + (i - 0.5) * 30, mY + (i % 2 ? -14 : 14), mx - 60 + i * 30, mY);
@@ -238,6 +251,7 @@ function drawFace(ctx, o, expr, cx, cy, blink, talk) {
     case 'frown': curve(ctx, [mx - 58, mY + 22], [mx, mY - 22], [mx + 58, mY + 22], 10); break;
     default: curve(ctx, [mx - 44, mY + 4], [mx, mY + 10], [mx + 44, mY + 4], 10);
   }
+  if (['panic', 'gritpanic', 'gulp', 'tense'].includes(expr)) { sweat(ctx, cx + 290, cy - 150, 1.15); if (expr !== 'tense') sweat(ctx, cx - 285, cy - 90, 0.9); }
   if (expr === 'sweat' || expr === 'worried' || expr === 'scream') { sweat(ctx, cx + 290, cy - 140, 1.1); if (expr !== 'worried') sweat(ctx, cx - 280, cy - 80, 0.85); }
 }
 
@@ -511,14 +525,40 @@ const POSES = {
   work:       [[450, 950, 560, 1120], [750, 950, 960, 900]],
   run:        [[450, 950, 330, 1150], [750, 950, 900, 1120]],
 };
+const JOINT = { // explicit [shoulder, elbow] angles (radians) for acting poses; positive swings the hand towards canvas +x
+  yoke:     [[0.05, 0.6], [-0.05, -0.6]],
+  grip:     [[0.45, 1.0], [-0.2, -0.9]],
+  point:    [[0.1, 0.15], [1.55, 0.05]],
+  thrust:   [[0.15, 0.4], [1.25, 0.35]],
+  tap:      [[0.2, 1.35], [1.0, 0.75]],
+  scratch:  [[0.12, 0.35], [2.6, 0.5]],
+  shield:   [[-2.3, -0.75], [2.3, 0.75]],
+  cower:    [[-0.35, -2.3], [0.35, 2.3]],
+  clipboard:[[0.35, 1.55], [0.25, 0.9]],
+  fists:    [[-0.25, 1.7], [0.25, -1.7]],
+  shovel:   [[0.3, 1.2], [-0.1, -0.6]],
+  presentdoc:[[0.2, 0.3], [1.1, 0.6]],
+};
+export function poseBends(pose) { const j = JOINT[pose]; return j ? [j[0][1], j[1][1]] : [0, 0]; }
 export function poseAngles(pose) {
+  if (JOINT[pose]) return [JOINT[pose][0][0], JOINT[pose][1][0]];
   const p = POSES[pose] || POSES.down;
   return p.map(([sx, sy, hx, hy]) => Math.atan2(hx - sx, hy - sy));
 }
-export const POSE_NAMES = Object.keys(POSES);
+export const POSE_NAMES = [...Object.keys(POSES), ...Object.keys(JOINT)];
 
-export function drawPart(part, { type = 'worker', expr = 'neutral', pose = 'down', prop = null, blink = false, talk = false } = {}) {
-  const o = OUTFITS[type] || OUTFITS.worker;
+export function drawPart(part, { type = 'worker', expr = 'neutral', pose = 'down', prop = null, blink = false, talk = false, look = null, gaze = null } = {}) {
+  const o = { ...(OUTFITS[type] || OUTFITS.worker), ...(look || {}) }; if (gaze) o.gaze = gaze;
+  SKIN = o.skin || '#f0d0ae'; SKIN_SH = o.skinSh || '#d6a582';
+  if (part.endsWith('_up') || part.endsWith('_lo')) { // two-segment arm: same drawing, clipped at the elbow; the forearm carries a round elbow cap
+    const side = part.startsWith('armL') ? -1 : 1, up = part.endsWith('_up'), [px, py] = AP, ey = py + RIG.armLen / 2;
+    const [c, ctx] = mk(AB); ctx.save(); ctx.beginPath(); if (up) ctx.rect(AB[0] - 10, AB[1] - 10, AB[2] - AB[0] + 20, ey + 10 - AB[1]); else ctx.rect(AB[0] - 10, ey - 2, AB[2] - AB[0] + 20, AB[3] - ey + 12); ctx.clip();
+    drawArm(ctx, o, side, pose); ctx.restore();
+    if (!up) { const elbowCol = o.rolled && RIG.armLen * 0.55 < RIG.armLen / 2 ? SKIN : o.body; ctx.beginPath(); ctx.arc(px, ey, 45, 0, 7); ctx.fillStyle = elbowCol; ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.arc(px, ey, 45, 0, 7); ctx.clip(); paintVolume(ctx, px - 46, ey - 46, px + 46, ey + 46, { light: 0.2, dark: 0.3 }); ctx.restore();
+      ctx.beginPath(); ctx.arc(px, ey, 45, Math.PI * 1.02, Math.PI * 1.98); ctx.lineWidth = LW; ctx.strokeStyle = OUT; ctx.stroke(); }
+    return { canvas: c, box: AB, pivot: up ? AP : [px, ey] };
+  }
   if (part === 'head') { const box = [180, 90, 1020, 960]; const [c, ctx] = mk(box); drawHead(ctx, o, expr, blink, talk); return { canvas: c, box, pivot: RIG.neck }; }
   if (part === 'torso') { const [c, ctx] = mk(TB); drawTorso(ctx, o); return { canvas: c, box: TB, pivot: RIG.hips }; }
   if (part === 'armL' || part === 'armR') { const [c, ctx] = mk(AB); drawArm(ctx, o, part === 'armL' ? -1 : 1, pose); return { canvas: c, box: AB, pivot: AP }; }
