@@ -16,17 +16,28 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 
 // final colour pass: contrast, saturation, warmth, vignette, grain
 const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, sat: { value: 1.04 }, con: { value: 1.08 }, warm: { value: 0.012 }, vig: { value: 0.35 }, time: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, sat: { value: 1.04 }, con: { value: 1.08 }, warm: { value: 0.012 }, vig: { value: 0.35 }, lift: { value: 0.0 }, time: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, con, warm, vig, time; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, con, warm, vig, lift, time; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + time) * 43758.5453); }
     void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb;
       float l = dot(col, vec3(0.299,0.587,0.114)); col = mix(vec3(l), col, sat);
       col = (col - 0.5) * con + 0.5; col += vec3(warm, warm*0.35, -warm);
       vec2 d = vUv - 0.5; d.x *= 0.62; col *= 1.0 - vig * smoothstep(0.25, 0.75, length(d)*1.4);
+      col = col * (1.0 - lift) + lift * vec3(1.0, 0.82, 0.62);
       col += (h(vUv*1000.) - 0.5) * 0.035;
       gl_FragColor = vec4(col, c.a); }`,
 };
+
+// whip-pan / motion blur: average along a screen direction
+const DirBlurShader = {
+  uniforms: { tDiffuse: { value: null }, dir: { value: new THREE.Vector2(0, 0) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 dir; varying vec2 vUv;
+    void main(){ vec4 a = vec4(0.); for (int i = 0; i < 24; i++) { float k = float(i) / 23. - 0.5; a += texture2D(tDiffuse, clamp(vUv + dir * k, 0.001, 0.999)); } gl_FragColor = a / 24.; }`,
+};
+// smooth value noise for handheld drift
+const hnoise = (x, s) => Math.sin(x * 1.3 + s) * 0.5 + Math.sin(x * 2.17 + s * 2.3) * 0.3 + Math.sin(x * 3.71 + s * 4.1) * 0.2;
 
 export const W = 1080, H = 1920;
 const rnd = (() => { let s = 1234567; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
@@ -255,7 +266,7 @@ export class Engine {
   // onion dome with lotus crown + crescent finial, 4 chattris, plinth blind
   // arcade, 3-balcony minarets leaning outward, red-sandstone mosque + jawab.
   // ---------- Sculta-built models (engine/models/*.glb, made by ../models/*_gen.py) ----------
-  async loadModels(names = ['taj', 'b52', 'mk39', 'switch']) {
+  async loadModels(names = ['taj', 'b52', 'mk39', 'switch', 'pine', 'oak', 'corn', 'barn', 'farmhouse', 'fence', 'tractor', 'typewriter', 'desklamp', 'chalkboard', 'compass', 'stamp', 'filecab', 'surveypole', 'crane', 'armytruck', 'cockpit']) {
     this.models = this.models || {};
     const L = new GLTFLoader();
     for (const n of names) { try { this.models[n] = (await L.loadAsync(`/models/${n}.glb`)).scene; } catch (e) { console.warn('model', n, 'not loaded'); } }
@@ -815,7 +826,23 @@ export class Engine {
     const L = new THREE.Vector3(lerp(look[0], lookTo[0], e), lerp(look[1], lookTo[1], e), lerp(look[2], lookTo[2], e));
     if (c.shake) { const k = c.shake; this.camera.position.x += Math.sin(sec * 37) * k * 0.3; this.camera.position.y += Math.cos(sec * 29) * k * 0.3; L.x += Math.sin(sec * 23) * k; }
     if (c.punch) { const p = Math.max(0, 1 - sec / 0.18); this.camera.fov *= 1 + 0.12 * p; this.camera.updateProjectionMatrix(); }
+    // --- cinematic camera layer (opt-in) ---
+    let dirBlur = [0, 0]; const shotSecs = this.shotSecs || 3;
+    if (c.hh || spec.hh) { const k = c.hh ?? spec.hh, d = this.camera.position.distanceTo(L) * k;
+      this.camera.position.x += hnoise(sec * 0.9, 1) * d; this.camera.position.y += hnoise(sec * 0.8, 5) * d * 0.8;
+      L.x += hnoise(sec * 0.7, 9) * d * 0.6; L.y += hnoise(sec * 0.75, 13) * d * 0.5; }
+    let fovMul = 1;
+    for (const im of spec.impacts || []) { const dt = sec - im.at, dur = (im.frames ?? 10) / 30; if (dt < 0 || dt > dur * 1.6) continue;
+      const env = Math.exp(-dt / dur * 3.2), a = (im.amp ?? 1) * env * this.camera.position.distanceTo(L) * 0.012;
+      this.camera.position.x += Math.sin(dt * 71) * a; this.camera.position.y += Math.cos(dt * 57) * a; L.x += Math.sin(dt * 63 + 1) * a * 0.6;
+      fovMul *= 1 - (im.punch ?? 0.1) * Math.min(1, dt / 0.05) * Math.exp(-dt / dur * 1.2); dirBlur[1] += Math.cos(dt * 57) * env * 0.01 * (im.amp ?? 1); }
+    if (fovMul !== 1) { this.camera.fov *= fovMul; this.camera.updateProjectionMatrix(); }
     this.camera.lookAt(L);
+    const WH = 0.24; // ~7 frames
+    const whip = (u, sgn) => { const e2 = u * u; this.camera.rotateY(sgn * e2 * 0.9); dirBlur[0] += sgn * e2 * 0.16; };
+    if (spec.whipIn) { const u = 1 - sec / WH; if (u > 0) whip(u, -(spec.whipIn === 'left' ? -1 : 1)); }
+    if (spec.whipOut) { const u = 1 - (shotSecs - sec) / WH; if (u > 0) whip(u, spec.whipOut === 'left' ? -1 : 1); }
+    this._dirBlur = dirBlur;
     for (const s of this.sprites) s.update(t, sec);
     for (const u of this.updaters) u(t, sec);
     if (spec.update) spec.update(t, this, sec);
@@ -823,12 +850,21 @@ export class Engine {
     const ctx = this.octx; ctx.clearRect(0, 0, W, H);
     if (!this.composer) this.buildComposer();
     // focus follows the look target unless the shot sets one
-    const fd = spec.focus ?? this.camera.position.distanceTo(L);
+    let fd = spec.focus ?? this.camera.position.distanceTo(L);
+    if (spec.focusOn) { const fp = typeof spec.focusOn === 'function' ? spec.focusOn(t, sec) : spec.focusOn; const v = Array.isArray(fp) ? new THREE.Vector3(...fp) : fp;
+      const cd = new THREE.Vector3(); this.camera.getWorldDirection(cd); fd = Math.max(0.05, v.clone().sub(this.camera.position).dot(cd)); }
+    if (spec.fstop) { // thin-lens circle of confusion, 36 mm frame height (full-frame held upright), as a fraction of frame height per metre of depth offset
+      const f = 0.018 / Math.tan(this.camera.fov * Math.PI / 360);
+      this.bokeh.uniforms.focus.value = fd; this.bokeh.uniforms.aperture.value = 8 * (spec.dofGain ?? 1) * f * f / (spec.fstop * Math.max(0.05, fd - f) * fd * 0.036);
+      this.bokeh.uniforms.maxblur.value = spec.maxblur ?? 0.06;   // BokehShader taps reach 0.4 x maxblur this.bokeh.enabled = true;
+    } else {
     const blur = spec.dof === false ? 0 : (typeof spec.dof === 'number' ? spec.dof / 8 : 1) * (spec.blur ?? 1);
     this.bokeh.uniforms.focus.value = fd;
     this.bokeh.uniforms.aperture.value = (spec.aperture ?? 0.6) * blur / Math.max(8, fd) * 0.02;
     this.bokeh.uniforms.maxblur.value = 0.012 * blur;
-    this.bokeh.enabled = blur > 0;
+    this.bokeh.enabled = blur > 0; }
+    const db = this._dirBlur || [0, 0]; this.dirBlur.uniforms.dir.value.set(db[0], db[1] * 0.5625); this.dirBlur.enabled = Math.abs(db[0]) + Math.abs(db[1]) > 0.002;
+    if (spec.gradeU) for (const k in spec.gradeU) this.gradePass.uniforms[k].value = spec.gradeU[k];
     this.gradePass.uniforms.time.value = sec;
     this.composer.render();
     ctx.drawImage(this.gl, 0, 0, W, H);
@@ -842,9 +878,17 @@ export class Engine {
     c.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); if (any(isnan(c)) || any(isinf(c))) c = vec4(0.,0.,0.,1.); gl_FragColor = clamp(c, 0., 40.); }' }));
     this.bokeh = new BokehPass(this.scene, this.camera, { focus: 50, aperture: 0.0005, maxblur: 0.01 }); c.addPass(this.bokeh);
+    { // the stock depth target is half-float + RGBA packing: near objects lose their depth and never blur. Use full float.
+      const o = this.bokeh.renderTargetDepth, w = o.width, h = o.height; o.dispose();
+      this.bokeh.renderTargetDepth = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, type: THREE.FloatType });
+      this.bokeh.uniforms.tDepth.value = this.bokeh.renderTargetDepth.texture; }
+    { // thin-lens blur: circle of confusion grows as |d - s| / d, so things near the lens blur far more than the stock linear model gives
+      const m = this.bokeh.materialBokeh; m.fragmentShader = m.fragmentShader.replace('float factor = ( focus + viewZ );', 'float factor = ( focus + viewZ ) * focus / max( -viewZ, 0.001 );'); m.needsUpdate = true; }
     const night = this.preset === 'night';
     c.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), night ? 0.45 : 0.25, 0.5, night ? 0.82 : 0.9));
     this.gradePass = new ShaderPass(GradeShader); c.addPass(this.gradePass);
+    this.dirBlur = new ShaderPass(DirBlurShader); this.dirBlur.enabled = false; c.addPass(this.dirBlur);
+    if (this.spec.agx) { this.renderer.toneMapping = THREE.AgXToneMapping; }
     c.addPass(new OutputPass());
     this.composer = c;
   }

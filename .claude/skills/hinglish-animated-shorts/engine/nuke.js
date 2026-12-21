@@ -340,7 +340,7 @@ export function earthSlice(E, { w = 60, depth = 70, d = 30, pos = [0, 0, 0] } = 
 }
 
 // ---------- the dig: pit with ground water, mud piles, crane, pump, boards ----------
-export function digSite(E, { pos = [0, 0, 0], water = 0.6 } = {}) {
+export function digSite(E, { pos = [0, 0, 0], water = 0.6, crane: craneOn = true } = {}) {
   const g = new THREE.Group(); const mudM = new THREE.MeshStandardMaterial({ map: TX.mud(E), roughness: 0.55, metalness: 0.05 });
   // pit walls (open cylinder) + floor
   const pit = new THREE.Mesh(new THREE.CylinderGeometry(7, 5.5, 6, 40, 1, true), new THREE.MeshStandardMaterial({ map: TX.strata(E), roughness: 0.9, side: THREE.BackSide })); pit.position.y = -3; g.add(pit);
@@ -367,6 +367,7 @@ export function digSite(E, { pos = [0, 0, 0], water = 0.6 } = {}) {
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.position.set(...pos); E.scene.add(g);
   const tw = new THREE.Vector3();
   g.userData.setBucket = (u) => { tip.getWorldPosition(tw); const by = tw.y - 4 - 6 * u; bucket.position.set(tw.x - g.position.x, by - g.position.y, tw.z - g.position.z); cable.position.set(bucket.position.x, (tw.y - g.position.y + bucket.position.y) / 2 + 0.5, bucket.position.z); cable.scale.y = Math.max(0.1, tw.y - g.position.y - bucket.position.y - 0.5); };
+  crane.visible = craneOn; cable.visible = craneOn; bucket.visible = craneOn;
   g.updateMatrixWorld(true); g.userData.setBucket(0.3);
   g.userData.water = wtr;
   return g;
@@ -460,3 +461,130 @@ export function counter(ctx, value, x, y, { t = 1, size = 150, col = '#ffd24a', 
   const s = `${value}${suffix}`; ctx.strokeText(s, x, y); const g = ctx.createLinearGradient(0, y - size, 0, y); g.addColorStop(0, '#fff6c8'); g.addColorStop(1, col); ctx.fillStyle = g; ctx.fillText(s, x, y); ctx.restore();
 }
 export { TX, ease };
+
+// =====================================================================================================
+// v2 kit (segmentzero pipeline): Sculta props with PBR upgrade, instanced scatter, organic terrain,
+// warm 3-point rig, layered haze. Every prop here comes from engine/models/<name>.glb (models/props_gen.py).
+// =====================================================================================================
+let _grain = null;
+function grainTex(E) { // shared micro-surface map: roughness variation + bump
+  if (_grain) return _grain;
+  _grain = tex(E, 'nk_grain', 512, 512, (c, w, h) => { c.fillStyle = '#dcdcdc'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 120; i++) { const x = rnd() * w, y = rnd() * h, g = c.createRadialGradient(x, y, 0, x, y, 20 + rnd() * 70); const v = rnd() < 0.5 ? 170 : 255; g.addColorStop(0, `rgba(${v},${v},${v},0.35)`); g.addColorStop(1, 'rgba(220,220,220,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+    for (let i = 0; i < 30000; i++) { const v = 170 + rnd() * 85 | 0; c.fillStyle = `rgba(${v},${v},${v},0.3)`; c.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); }
+    for (let i = 0; i < 160; i++) { c.strokeStyle = `rgba(${rnd() < 0.5 ? 40 : 220},${rnd() < 0.5 ? 40 : 220},${rnd() < 0.5 ? 40 : 220},0.12)`; c.lineWidth = 1; c.beginPath(); const x = rnd() * w, y = rnd() * h; c.moveTo(x, y); c.lineTo(x + (rnd() - 0.5) * 60, y + (rnd() - 0.5) * 60); c.stroke(); } });
+  return _grain;
+}
+export function pbrize(E, obj, { uv = 1, bump = 0.6, env = 1.2 } = {}) {
+  const gt = grainTex(E), seen = new Map();
+  obj.traverse(o => { if (!o.isMesh) return; E.boxUV(o.geometry, uv); o.castShadow = true; o.receiveShadow = true;
+    const m0 = o.material; if (seen.has(m0)) { o.material = seen.get(m0); return; }
+    const glassy = /glass|bulb|lamp|caution|gaugeface/.test(m0.name || '');
+    const m = new THREE.MeshPhysicalMaterial({ name: m0.name, color: m0.color, metalness: m0.metalness, roughness: Math.max(0.08, m0.roughness),
+      vertexColors: m0.vertexColors, emissive: m0.emissive, emissiveIntensity: m0.emissiveIntensity ?? 1, transparent: m0.transparent, opacity: m0.opacity,
+      roughnessMap: glassy ? null : gt, bumpMap: glassy ? null : gt, bumpScale: bump, envMapIntensity: env,
+      clearcoat: /enamel|paint|crane|olive|red|walnut|chrome|brass/.test(m0.name || '') ? 0.5 : 0, clearcoatRoughness: 0.35 });
+    // keep the palette away from pure black
+    const hsl = {}; m.color.getHSL(hsl); if (hsl.l < 0.06) m.color.setHSL(hsl.h, hsl.s, 0.06);
+    if (/^(pine|oakleaf|cornleaf|stalk|husk)$/.test(m0.name || '')) { m.color.multiplyScalar(1.7); m.roughness = 0.8; m.clearcoat = 0; }
+    seen.set(m0, m); o.material = m; });
+  return obj;
+}
+export function sprop(E, name, { pos = [0, 0, 0], rotY = 0, rot = null, s = 1, uv = 1, parent = null } = {}) {
+  const g = pbrize(E, model(E, name), { uv }); g.position.set(...pos); if (rot) g.rotation.set(...rot); else g.rotation.y = rotY; g.scale.setScalar(s);
+  (parent || E.scene).add(g); return g;
+}
+// many copies of one prop as instanced meshes: items = [[x, z, scale, rotY, y?], ...]
+export function scatter(E, name, items, { uv = 1, tint = 0 } = {}) {
+  const src = pbrize(E, model(E, name), { uv }); src.updateMatrixWorld(true); const out = [];
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+  src.traverse(o => { if (!o.isMesh) return;
+    const im = new THREE.InstancedMesh(o.geometry, o.material, items.length); im.castShadow = true; im.receiveShadow = true;
+    items.forEach(([x, z, sc = 1, ry = 0, y = 0], i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry); m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sc, sc, sc)); m4.multiply(o.matrixWorld); im.setMatrixAt(i, m4);
+      if (tint) { c.setRGB(1, 1, 1).offsetHSL((rnd() - 0.5) * 0.03, 0, (rnd() - 0.5) * tint); im.setColorAt(i, c); } });
+    E.scene.add(im); out.push(im); });
+  return out;
+}
+// ground with real relief: plow furrows inside the field rectangle, gentle swells outside, optional pit hole
+export function terrain(E, { size = 900, seg = 360, field = [130, 120], cx = 0, cz = 0, furrow = 1.4, depth = 0.14, hole = 0, mat, hills = 6 } = {}) {
+  const geo = new THREE.PlaneGeometry(size, size, seg, seg); geo.rotateX(-Math.PI / 2);
+  const p = geo.attributes.position;
+  const hgt = (x, z) => { const fx = Math.abs(x - cx) / (field[0] / 2), fz = Math.abs(z - cz) / (field[1] / 2), inF = Math.max(fx, fz);
+    const swell = (Math.sin(x * 0.011 + 1.3) * Math.cos(z * 0.009) + 0.5 * Math.sin(x * 0.023 - z * 0.017)) * hills * ease((inF - 1.2) / 2.5);
+    const fur = inF < 1 ? (Math.sin((z - cz) / furrow * Math.PI * 2) * 0.5 + 0.5) * depth * (1 - ease((inF - 0.9) * 10)) : 0;
+    const lump = (Math.sin(x * 1.7 + z * 0.9) * Math.sin(z * 2.3 - x * 0.4)) * 0.03;
+    return swell + fur + lump; };
+  for (let i = 0; i < p.count; i++) p.setY(i, hgt(p.getX(i), p.getZ(i)));
+  if (hole) { const idx = geo.index.array, keep = [];
+    for (let i = 0; i < idx.length; i += 3) { let mx = 0, mz = 0; for (let k = 0; k < 3; k++) { mx += p.getX(idx[i + k]) / 3; mz += p.getZ(idx[i + k]) / 3; } if (Math.hypot(mx - cx, mz - cz) > hole) keep.push(idx[i], idx[i + 1], idx[i + 2]); }
+    geo.setIndex(keep); }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; E.scene.add(m); m.userData.height = hgt; return m;
+}
+// warm key / cool fill / back rim, all casting from the key only
+export function rig3(E, { key = '#ffd8a8', keyI = 3, keyPos = [40, 60, 30], fill = '#9fb4d8', fillI = 0.8, rim = '#ffe6c4', rimI = 2.2, rimPos = [-40, 30, -60], target = [0, 0, 0], shadow = 60, hemi = 0.5 } = {}) {
+  const k = new THREE.DirectionalLight(key, keyI); k.position.set(...keyPos); k.target.position.set(...target); k.castShadow = true;
+  k.shadow.mapSize.set(4096, 4096); const sc = k.shadow.camera; sc.left = sc.bottom = -shadow; sc.right = sc.top = shadow; sc.near = 0.5; sc.far = 600; k.shadow.bias = -0.0004; k.shadow.normalBias = 0.02;
+  E.scene.add(k); E.scene.add(k.target);
+  const f = new THREE.DirectionalLight(fill, fillI); f.position.set(-keyPos[0], keyPos[1] * 0.5, -keyPos[2] * 0.3 + 20); E.scene.add(f);
+  const r = new THREE.DirectionalLight(rim, rimI); r.position.set(...rimPos); E.scene.add(r);
+  const h = new THREE.HemisphereLight('#cfdcff', '#6a5040', hemi); E.scene.add(h);
+  return { key: k, fill: f, rim: r, hemi: h };
+}
+// clears the preset's own lights (E.light adds sun + hemi) so a shot can set its own rig
+export function clearLights(E) { const rm = []; E.scene.traverse(o => { if (o.isLight) rm.push(o); }); rm.forEach(o => o.parent.remove(o)); }
+// layered atmospheric haze: big soft cards at several depths, facing the camera
+export function haze(E, { col = '#f3d2a8', at = [0, 0, 0], dists = [60, 120, 220, 360], y = 6, w = 900, op = 0.22 } = {}) {
+  const t = E.canvasTex('nk_haze', 256, 256, (c, ww, hh) => { const g = c.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.55, 'rgba(255,255,255,0.75)'); g.addColorStop(0.8, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0.6)'); c.fillStyle = g; c.fillRect(0, 0, ww, hh); });
+  const cards = dists.map((d, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.12 * (1 + i * 0.4)), new THREE.MeshBasicMaterial({ map: t, color: col, transparent: true, opacity: op, depthWrite: false, fog: false }));
+    E.scene.add(m); m.userData.d = d; m.userData.h = w * 0.12 * (1 + i * 0.4); return m; });
+  E.updaters.push(() => { const cp = E.camera.position, dir = new THREE.Vector3(); E.camera.getWorldDirection(dir); dir.y = 0; dir.normalize();
+    cards.forEach(m => { m.position.set(cp.x + dir.x * m.userData.d, y + m.userData.h * 0.25, cp.z + dir.z * m.userData.d); m.lookAt(cp.x, m.position.y, cp.z); }); });
+  return cards;
+}
+// floating dust motes in a light beam (foreground life)
+export function motes(E, { at = [0, 1, 0], r = 1.5, n = 120, col = '#ffe8c0', size = 0.01 } = {}) {
+  const pos = new Float32Array(n * 3), seedv = Array.from({ length: n }, () => [rnd(), rnd(), rnd()]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: E.softDot(), color: col, size, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
+  E.scene.add(pts);
+  E.updaters.push((t, sec) => { seedv.forEach(([a, b, c2], i) => pos.set([at[0] + (a - 0.5) * 2 * r + Math.sin(sec * 0.3 + i) * r * 0.05, at[1] + ((b + sec * 0.02 * (0.5 + c2)) % 1 - 0.5) * r, at[2] + (c2 - 0.5) * 2 * r], i * 3)); g.attributes.position.needsUpdate = true; });
+  return pts;
+}
+// farm world v2: relief terrain with patchwork tint, furrowed field, Sculta treeline / barn / farmhouse / fence, optional corn
+export function farm2(E, { cx = 0, cz = 0, crops = false, mud = false, hole = 0, buildings = true, trees = true, lit = false } = {}) {
+  const grass = TX.grass(E).clone(); grass.needsUpdate = true; grass.repeat.set(140, 140);
+  const big = terrain(E, { size: 1600, seg: 200, field: [140, 130], cx, cz, depth: 0, hills: 9, mat: new THREE.MeshStandardMaterial({ map: grass, roughness: 0.95, vertexColors: true }) });
+  { const p = big.geometry.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color(), pal = ['#c8d49a', '#e6d39a', '#a9c48a', '#d8c08a', '#bcd08e', '#f0e2b0'];
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); const h = Math.abs(Math.sin(Math.floor(x / 70) * 12.9898 + Math.floor(z / 90) * 78.233) * 43758.5) % 1;
+      c.set(Math.hypot(x - cx, z - cz) < 110 ? '#c4d496' : pal[Math.floor(h * pal.length)]); col.set([c.r, c.g, c.b], i * 3); }
+    big.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
+  const soil = (mud ? TX.mud(E) : TX.soil(E)).clone(); soil.needsUpdate = true; soil.repeat.set(mud ? 30 : 5, mud ? 28 : 2.68);
+  const fgeo = new THREE.PlaneGeometry(130, 120, 520, 480); fgeo.rotateX(-Math.PI / 2);
+  const fp = fgeo.attributes.position;
+  const fh = (x, z) => { const ex = Math.min(1, Math.min(65 - Math.abs(x), 60 - Math.abs(z)) / 2.5);
+    return 0.04 + ex * ((mud ? 0.03 * Math.sin(x * 0.7) * Math.sin(z * 0.9) : (Math.sin(z / 1.4 * Math.PI * 2) * 0.5 + 0.5) * 0.16) + 0.025 * Math.sin(x * 2.1 + z * 1.3) * Math.sin(z * 3.1 - x)); };
+  for (let i = 0; i < fp.count; i++) fp.setY(i, fh(fp.getX(i), fp.getZ(i)));
+  if (hole) { const idx = fgeo.index.array, keep = []; for (let i = 0; i < idx.length; i += 3) { let mx = 0, mz = 0; for (let k = 0; k < 3; k++) { mx += fp.getX(idx[i + k]) / 3; mz += fp.getZ(idx[i + k]) / 3; } if (Math.hypot(mx, mz) > hole) keep.push(idx[i], idx[i + 1], idx[i + 2]); } fgeo.setIndex(keep); }
+  fgeo.computeVertexNormals();
+  const field = new THREE.Mesh(fgeo, new THREE.MeshStandardMaterial({ map: soil, roughness: mud ? 0.5 : 1.0, bumpMap: grainTex(E), bumpScale: 2 }));
+  field.position.set(cx, 0, cz); field.receiveShadow = true; E.scene.add(field);
+  if (hole) { const g = big.geometry, idx = g.index.array, p = g.attributes.position, keep = []; for (let i = 0; i < idx.length; i += 3) { let mx = 0, mz = 0; for (let k = 0; k < 3; k++) { mx += p.getX(idx[i + k]) / 3; mz += p.getZ(idx[i + k]) / 3; } if (Math.hypot(mx - cx, mz - cz) > hole + 10) keep.push(idx[i], idx[i + 1], idx[i + 2]); } g.setIndex(keep); }
+  if (crops) { const items = []; for (let z = cz - 56; z < cz + 30; z += 1.4) for (let x = cx - 62; x < cx + 62; x += 0.75 + rnd() * 0.3) if (Math.abs(x - cx) > 2.8) items.push([x, z + (rnd() - 0.5) * 0.2, 0.75 + rnd() * 0.35, rnd() * 6.28, 0.12]);
+    scatter(E, 'corn', items, { tint: 0.12 }); }
+  if (trees) { const pines = [], oaks = [];
+    for (let i = 0; i < 90; i++) pines.push([cx - 300 + i * 7 + rnd() * 5, cz - 72 - rnd() * 34, 0.9 + rnd() * 0.6, rnd() * 6.28]);
+    for (let i = 0; i < 40; i++) pines.push([cx + 74 + rnd() * 40, cz - 70 + i * 4 + rnd() * 3, 0.9 + rnd() * 0.5, rnd() * 6.28]);
+    for (let i = 0; i < 30; i++) oaks.push([cx - 80 - rnd() * 70, cz - 60 + rnd() * 140, 0.9 + rnd() * 0.5, rnd() * 6.28]);
+    for (let i = 0; i < 14; i++) oaks.push([cx - 40 + rnd() * 140, cz + 105 + rnd() * 40, 0.9 + rnd() * 0.5, rnd() * 6.28]);
+    scatter(E, 'pine', pines, { tint: 0.15 }); scatter(E, 'oak', oaks, { tint: 0.15 }); }
+  const fence = []; for (let x = cx - 66; x <= cx + 66; x += 3) fence.push([x, cz + 61, 1, 0]); scatter(E, 'fence', fence);
+  // dirt road
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(1400, 6, 200, 2), new THREE.MeshStandardMaterial({ color: '#b89a72', roughness: 1.0, bumpMap: grainTex(E), bumpScale: 1.5 }));
+  road.rotation.x = -Math.PI / 2; road.position.set(0, 0.06, cz + 66); road.receiveShadow = true; E.scene.add(road);
+  let house = null, barnM = null;
+  if (buildings) { barnM = sprop(E, 'barn', { pos: [cx + 50, 0, cz + 88], rotY: Math.PI }); house = sprop(E, 'farmhouse', { pos: [cx + 20, 0, cz + 92], rotY: Math.PI });
+    if (lit) house.traverse(o => { if (o.isMesh && /glass/.test(o.material.name)) { o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ffb04a'); o.material.emissiveIntensity = 2.2; } }); }
+  field.userData.height = fh; field.userData.house = house; field.userData.barn = barnM;
+  return field;
+}

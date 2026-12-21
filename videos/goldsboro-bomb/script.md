@@ -31,5 +31,6 @@
 [S21 sfx=pencil@0.2-0.8 motion=pull_out] Toh sarkar ne us zameen ka ek gol tukda hi khareed liya.
 [S22 sfx=stamp@0.55 motion=push_in] Shart bas ek: yahan bina permission koi khudai nahi karega.
 [S23 sfx=wind+tractor motion=pull_out] Aaj bhi us khet mein fasal ugti hai... aur upar se kuch pata nahi chalta.
-[S24 sfx=paper@0.1+type@0.35-0.9/7 hush=1 motion=push_in] Baad mein ek secret report ne likha: America aur tabahi ke beech... bas ek switch khada tha.
-[S25 sfx=click@0.3+ding@0.8 motion=push_in] Socho... agar wo switch bhi palat jaata? Comment mein batao.
+[S24 sfx=paper@0.1+type@0.3-0.95/9 hush=1 motion=push_in] Baad mein ek secret report ne likha:
+[S25 sfx=paper@0.1+stamp@0.62 hush=1 motion=push_in] America aur tabahi ke beech... bas ek switch khada tha.
+[S26 sfx=click@0.3+ding@0.8 motion=push_in] Socho... agar wo switch bhi palat jaata? Comment mein batao.

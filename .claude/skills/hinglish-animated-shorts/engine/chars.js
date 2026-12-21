@@ -118,7 +118,16 @@ function drawHead(ctx, o, expr, blink, talk) {
     ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 6;
     for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(cx - 200 + i * 70, cy - 250 + Math.abs(i - 2.5) * 12); ctx.quadraticCurveTo(cx - 170 + i * 70, cy - 300, cx - 120 + i * 70, cy - 290); ctx.stroke(); }
   }
-  drawFace(ctx, o, expr, cx, cy, blink, talk);
+  if (expr === 'back') { // seen from behind (over-the-shoulder shots): hair covers the skull, nape of the neck shows
+    ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, R + 2, R * 1.04 + 2, 0, 0, 7); ctx.clip();
+    ctx.beginPath(); ctx.moveTo(cx - R - 20, cy + 150); ctx.quadraticCurveTo(cx - 120, cy + 215, cx, cy + 190); ctx.quadraticCurveTo(cx + 120, cy + 215, cx + R + 20, cy + 150);
+    ctx.lineTo(cx + R + 20, cy - R * 1.2); ctx.lineTo(cx - R - 20, cy - R * 1.2); ctx.closePath(); ctx.fillStyle = o.grey ? '#5a524c' : (o.hair || '#2a1d17'); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 7;
+    for (let i = 0; i < 9; i++) { const x0 = cx - 240 + i * 60; ctx.beginPath(); ctx.moveTo(x0, cy - 230 + Math.abs(i - 4) * 18); ctx.quadraticCurveTo(x0 + 20, cy - 20, x0 + (i - 4) * 8, cy + 150); ctx.stroke(); }
+    const g2 = ctx.createRadialGradient(cx - 120, cy - 160, 20, cx, cy, R * 1.2); g2.addColorStop(0, 'rgba(255,240,222,0.25)'); g2.addColorStop(1, 'rgba(0,0,0,0.25)'); ctx.fillStyle = g2; ctx.fillRect(cx - R, cy - R * 1.1, R * 2, R * 2.2);
+    ctx.restore();
+    ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 1.04, 0, 0, Math.PI * 2); ctx.lineWidth = 16; ctx.strokeStyle = OUT; ctx.stroke();
+  } else drawFace(ctx, o, expr, cx, cy, blink, talk);
   if (o.mask) { ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, R + 2, R * 1.04 + 2, 0, 0, 7); ctx.clip();
     ctx.beginPath(); ctx.moveTo(cx - R - 10, cy + 55); ctx.quadraticCurveTo(cx, cy + 20, cx + R + 10, cy + 55); ctx.lineTo(cx + R + 10, cy + R * 1.2); ctx.lineTo(cx - R - 10, cy + R * 1.2); ctx.closePath(); fs(ctx, o.mask);
     paintVolume(ctx, cx - R, cy + 20, cx + R, cy + R * 1.1, { light: 0.25, dark: 0.4 }); for (let i = 0; i < 5; i++) curve(ctx, [cx - 200, cy + 110 + i * 40], [cx, cy + 90 + i * 40], [cx + 200, cy + 110 + i * 40], 4, 'rgba(255,255,255,0.06)');
