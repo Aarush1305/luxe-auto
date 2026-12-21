@@ -1,0 +1,5 @@
+units("m")
+hinge = cyl(0.012,0.02, axis=y, segs=24, at=(0,0,0.16)) | add(cyl(0.004,0.04, at=(0,0,0.185))) | mat("chrome", color=(0.850,0.850,0.880), metallic=1, roughness=0.15)
+legA = tube([(0,0,0.155),(-0.045,0,0.0)], r=0.004) | mat("chrome", color=(0.850,0.850,0.880), metallic=1, roughness=0.15)
+legB = tube([(0,0,0.155),(0.045,0,0.01)], r=0.004) | add(cyl(0.004,0.025, at=(0.046,0,0.012))) | mat("chrome", color=(0.850,0.850,0.880), metallic=1, roughness=0.15)
+lead = cone(0.004,0.0005,0.012, at=(0.046,0,-0.003)) | mat("graphite", color=(0.120,0.120,0.120), metallic=0.0, roughness=0.5)

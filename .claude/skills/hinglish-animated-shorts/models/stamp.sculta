@@ -1,0 +1,4 @@
+units("m")
+handle = revolve([(0,0),(0.016,0),(0.012,0.04),(0.02,0.08),(0.024,0.1),(0,0.11)], segs=32) | rot(0,0,0) | move(0,0,0.035) | mat("walnut", color=(0.320,0.180,0.100), metallic=0.0, roughness=0.35)
+block = box(0.09,0.045,0.03, at=(0,0,0.02)) | bevel(all,0.004) | mat("walnut", color=(0.320,0.180,0.100), metallic=0.0, roughness=0.35)
+rubber = box(0.086,0.041,0.006, at=(0,0,0.003)) | mat("redrubber", color=(0.600,0.100,0.080), metallic=0.0, roughness=0.7)
