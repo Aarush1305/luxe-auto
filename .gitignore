@@ -3,3 +3,4 @@ videos/*/out/
 videos/*/shots/
 node_modules/
 .claude/skills/hinglish-animated-shorts/assets/sfx/
+videos/*/vo.wav
