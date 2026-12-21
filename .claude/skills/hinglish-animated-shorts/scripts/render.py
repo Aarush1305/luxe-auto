@@ -346,10 +346,12 @@ def main():
                 if not os.path.exists(sfx(nm)):
                     print(f"[render] unknown sfx '{nm}' on {s['id']}")
                     continue
-                loop = nm in ("crickets", "wind", "fire", "plane", "crowd", "fan", "war", "grinder", "scooter", "siren")
+                loop = nm in ("crickets", "wind", "fire", "plane", "crowd", "fan", "war", "grinder", "scooter", "siren", "jet", "hiss", "pump", "tractor", "pencil")
                 vol = {"boom": 0.45, "ding": 0.3, "riser": 0.35, "tick": 0.4, "glass": 0.5, "clank": 0.5, "step": 0.35,
                        "grinder": 0.28, "scooter": 0.35, "siren": 0.2,
-                       "wind": 0.12, "crowd": 0.12, "fan": 0.12, "crickets": 0.12, "fire": 0.18, "plane": 0.15, "war": 0.15}.get(nm, 0.3)
+                       "wind": 0.12, "crowd": 0.12, "fan": 0.12, "crickets": 0.12, "fire": 0.18, "plane": 0.15, "war": 0.15,
+                       "jet": 0.16, "hiss": 0.2, "pump": 0.16, "tractor": 0.16, "pencil": 0.3, "click": 0.6, "beep": 0.3,
+                       "tear": 0.5, "chute": 0.4, "thud": 0.55, "dig": 0.3, "stamp": 0.5, "paper": 0.35, "type": 0.35}.get(nm, 0.3)
                 L = a1 - a0
                 if not when:
                     events.append((sfx(nm), a0, (L + T) if loop else None, vol)); continue

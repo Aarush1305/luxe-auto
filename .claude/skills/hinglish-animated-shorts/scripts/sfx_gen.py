@@ -280,12 +280,124 @@ def heist_kit(out):
         save(os.path.join(out, f"{name}.wav"), fn()); print("[sfx]", name)
 
 
+# ---------- nuke kit (Goldsboro 1961) ----------
+def click(sec=0.25):
+    tt = t(sec); y = np.sin(2 * np.pi * 3200 * tt) * np.exp(-tt * 260) + hp(rng.standard_normal(len(tt)), 2000) * np.exp(-tt * 400) * 0.8
+    m = tt > 0.045; y[m] += 0.6 * np.sin(2 * np.pi * 1800 * (tt[m] - 0.045)) * np.exp(-(tt[m] - 0.045) * 160)
+    return y
+
+
+def jet(sec=12):
+    tt = t(sec); rumble = LP(rng.standard_normal(len(tt)), 180) * 3
+    roar = LP(hp(rng.standard_normal(len(tt)), 300), 1800) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.25 * tt))
+    whine = 0.08 * np.sin(2 * np.pi * np.cumsum(2400 + 40 * np.sin(2 * np.pi * 0.3 * tt)) / SR)
+    return loop_fade(rumble + roar + whine)
+
+
+def hiss(sec=6):
+    tt = t(sec); y = hp(rng.standard_normal(len(tt)), 1800) * (0.75 + 0.25 * LP(rng.standard_normal(len(tt)), 6) * 8)
+    return loop_fade(LP(y, 7000))
+
+
+def beep(sec=0.35):
+    tt = t(sec); return np.sin(2 * np.pi * 1320 * tt) * env(len(tt), 0.005, 0.08) * (tt < 0.22)
+
+
+def tear(sec=1.6):
+    tt = t(sec); y = hp(rng.standard_normal(len(tt)), 500) * (0.5 + 0.5 * (rng.random(len(tt)) > 0.97)) * np.exp(-tt * 1.6)
+    f = 140 * np.exp(-tt * 0.8) + 40
+    y += 0.9 * np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-tt * 2.2) * LP(np.ones(len(tt)), 50)
+    for k in range(8):
+        t0 = rng.random() * 0.9; m = tt > t0
+        y[m] += 0.6 * np.sin(2 * np.pi * (500 + rng.random() * 900) * (tt[m] - t0)) * np.exp(-(tt[m] - t0) * 25)
+    return LP(y, 5000)
+
+
+def chute(sec=1.4):
+    tt = t(sec); y = LP(rng.standard_normal(len(tt)), 1500) * np.exp(-((tt - 0.15) / 0.12) ** 2) * 2.5
+    y += LP(rng.standard_normal(len(tt)), 400) * np.exp(-tt * 2) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * tt)) * 1.2
+    return y
+
+
+def thud(sec=1.2):
+    tt = t(sec); f = 70 * np.exp(-tt * 6) + 30
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 5) * 1.4 + LP(rng.standard_normal(len(tt)), 600) * np.exp(-tt * 14) * 1.5
+
+
+def pencil(sec=4):
+    tt = t(sec); strokes = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 2.2 * tt + 2 * np.sin(2 * np.pi * 0.7 * tt)))
+    return loop_fade(LP(hp(rng.standard_normal(len(tt)), 2500), 8000) * (0.3 + 0.7 * LP(strokes, 30)), 0.2)
+
+
+def dig(sec=0.5):
+    tt = t(sec); y = hp(rng.standard_normal(len(tt)), 900) * np.exp(-tt * 18) * 1.3
+    m = tt > 0.12; y[m] += LP(rng.standard_normal(int(m.sum())), 500) * np.exp(-(tt[m] - 0.12) * 12) * 1.2
+    return y
+
+
+def pump(sec=10):
+    tt = t(sec); f = 42
+    chug = np.sin(2 * np.pi * f * tt) * (0.5 + 0.5 * np.sin(2 * np.pi * 7 * tt)) ** 4
+    return loop_fade(chug + LP(rng.standard_normal(len(tt)), 900) * 0.5 + hp(rng.standard_normal(len(tt)), 3000) * 0.12)
+
+
+def stamp(sec=0.6):
+    tt = t(sec); return LP(rng.standard_normal(len(tt)), 1200) * np.exp(-tt * 40) * 2 + np.sin(2 * np.pi * 110 * tt) * np.exp(-tt * 25)
+
+
+def tractor(sec=10):
+    tt = t(sec); f = 38 + 2 * np.sin(2 * np.pi * 0.2 * tt)
+    y = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.5 + LP(rng.standard_normal(len(tt)), 700) * 0.6
+    return loop_fade(LP(y, 900))
+
+
+def paper(sec=0.6):
+    tt = t(sec); return LP(hp(rng.standard_normal(len(tt)), 1500), 7000) * np.exp(-((tt - 0.2) / 0.12) ** 2)
+
+
+def typekey(sec=0.12):
+    tt = t(sec); return hp(rng.standard_normal(len(tt)), 1500) * np.exp(-tt * 120) + np.sin(2 * np.pi * 900 * tt) * np.exp(-tt * 90) * 0.5
+
+
+def music_nuke(sec=100, bpm=88):
+    """Cold-war bed: low string drone, slow timpani pulse, ticking clock, rising minor pad, in C minor."""
+    tt = t(sec); beat = 60 / bpm; y = np.zeros(len(tt))
+    pad = sum(a * np.sin(2 * np.pi * f * tt + 0.3 * np.sin(2 * np.pi * 0.11 * tt * (i + 1))) for i, (f, a) in enumerate([(65.4, 1), (98.0, 0.6), (130.8, 0.5), (155.6, 0.4), (196.0, 0.2)]))
+    y += LP(pad, 700) * 0.14 * (0.6 + 0.4 * np.sin(2 * np.pi * tt / 20) ** 2)
+    for i in range(int(sec / beat)):
+        n0 = int(i * beat * SR)
+        if i % 4 in (0, 3):
+            m = min(int(0.6 * SR), len(tt) - n0); sg = np.arange(m) / SR
+            y[n0:n0 + m] += 0.5 * np.sin(2 * np.pi * (60 * np.exp(-sg * 4) + 42) * sg) * np.exp(-sg * 6)
+        m = min(int(0.04 * SR), len(tt) - n0)
+        y[n0:n0 + m] += hp(rng.standard_normal(m), 4000) * np.exp(-np.arange(m) / SR * 150) * 0.12
+    # plucked motif every 2 bars
+    motif = [261.6, 311.1, 392.0, 311.1, 233.1, 261.6]
+    for b in range(int(sec / (beat * 8))):
+        for j, f in enumerate(motif):
+            n0 = int((b * 8 + j) * beat * SR); m = min(int(1.2 * SR), len(tt) - n0)
+            if m <= 0: continue
+            sg = np.arange(m) / SR
+            y[n0:n0 + m] += 0.12 * (np.sin(2 * np.pi * f * sg) + 0.3 * np.sin(4 * np.pi * f * sg)) * np.exp(-sg * 3.5)
+    return LP(y, 5000) * env(len(tt), 1.0, 3.0)
+
+
+def nuke_kit(out):
+    for name, fn in {"click": click, "jet": jet, "hiss": hiss, "beep": beep, "tear": tear, "chute": chute, "thud": thud,
+                     "pencil": pencil, "dig": dig, "pump": pump, "stamp": stamp, "tractor": tractor, "paper": paper,
+                     "type": typekey, "music_nuke": music_nuke}.items():
+        save(os.path.join(out, f"{name}.wav"), fn()); print("[sfx]", name)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--heist", action="store_true", help="only build the heist kit")
+    ap.add_argument("--nuke", action="store_true", help="only build the nuke kit")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
+    if a.nuke:
+        nuke_kit(a.out); return
     if a.heist:
         heist_kit(a.out); return
     lib = {"whoosh": whoosh, "boom": boom, "ding": ding, "riser": riser, "tick": tick,

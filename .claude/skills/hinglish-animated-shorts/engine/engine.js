@@ -255,7 +255,7 @@ export class Engine {
   // onion dome with lotus crown + crescent finial, 4 chattris, plinth blind
   // arcade, 3-balcony minarets leaning outward, red-sandstone mosque + jawab.
   // ---------- Sculta-built models (engine/models/*.glb, made by ../models/*_gen.py) ----------
-  async loadModels(names = ['taj']) {
+  async loadModels(names = ['taj', 'b52', 'mk39', 'switch']) {
     this.models = this.models || {};
     const L = new GLTFLoader();
     for (const n of names) { try { this.models[n] = (await L.loadAsync(`/models/${n}.glb`)).scene; } catch (e) { console.warn('model', n, 'not loaded'); } }

@@ -1,0 +1,1889 @@
+{
+"engine": "estimate",
+"duration": 88.0,
+"words": [
+{
+"text": "1961.",
+"highlight": false,
+"shot": "S01",
+"start": 0.0,
+"end": 0.42
+},
+{
+"text": "America",
+"highlight": false,
+"shot": "S01",
+"start": 0.44,
+"end": 0.76
+},
+{
+"text": "ke",
+"highlight": false,
+"shot": "S01",
+"start": 0.79,
+"end": 1.0
+},
+{
+"text": "ek",
+"highlight": false,
+"shot": "S01",
+"start": 1.03,
+"end": 1.25
+},
+{
+"text": "khet",
+"highlight": false,
+"shot": "S01",
+"start": 1.27,
+"end": 1.53
+},
+{
+"text": "mein...",
+"highlight": false,
+"shot": "S01",
+"start": 1.55,
+"end": 2.04
+},
+{
+"text": "ek",
+"highlight": false,
+"shot": "S01",
+"start": 2.06,
+"end": 2.27
+},
+{
+"text": "hydrogen",
+"highlight": false,
+"shot": "S01",
+"start": 2.3,
+"end": 2.64
+},
+{
+"text": "bomb",
+"highlight": false,
+"shot": "S01",
+"start": 2.67,
+"end": 2.93
+},
+{
+"text": "khada",
+"highlight": false,
+"shot": "S01",
+"start": 2.95,
+"end": 3.23
+},
+{
+"text": "mila.",
+"highlight": false,
+"shot": "S01",
+"start": 3.25,
+"end": 3.67
+},
+{
+"text": "Aur",
+"highlight": false,
+"shot": "S02",
+"start": 3.76,
+"end": 3.99
+},
+{
+"text": "use",
+"highlight": false,
+"shot": "S02",
+"start": 4.02,
+"end": 4.26
+},
+{
+"text": "phatne",
+"highlight": false,
+"shot": "S02",
+"start": 4.28,
+"end": 4.58
+},
+{
+"text": "se",
+"highlight": false,
+"shot": "S02",
+"start": 4.61,
+"end": 4.82
+},
+{
+"text": "rokne",
+"highlight": false,
+"shot": "S02",
+"start": 4.85,
+"end": 5.13
+},
+{
+"text": "wala...",
+"highlight": false,
+"shot": "S02",
+"start": 5.15,
+"end": 5.64
+},
+{
+"text": "bas",
+"highlight": false,
+"shot": "S02",
+"start": 5.66,
+"end": 5.89
+},
+{
+"text": "ek",
+"highlight": false,
+"shot": "S02",
+"start": 5.92,
+"end": 6.13
+},
+{
+"text": "chhota",
+"highlight": false,
+"shot": "S02",
+"start": 6.16,
+"end": 6.46
+},
+{
+"text": "sa",
+"highlight": false,
+"shot": "S02",
+"start": 6.48,
+"end": 6.7
+},
+{
+"text": "switch",
+"highlight": false,
+"shot": "S02",
+"start": 6.72,
+"end": 7.02
+},
+{
+"text": "tha.",
+"highlight": false,
+"shot": "S02",
+"start": 7.05,
+"end": 7.44
+},
+{
+"text": "24",
+"highlight": false,
+"shot": "S03",
+"start": 7.53,
+"end": 7.74
+},
+{
+"text": "January",
+"highlight": false,
+"shot": "S03",
+"start": 7.77,
+"end": 8.1
+},
+{
+"text": "ki",
+"highlight": false,
+"shot": "S03",
+"start": 8.12,
+"end": 8.33
+},
+{
+"text": "raat.",
+"highlight": false,
+"shot": "S03",
+"start": 8.36,
+"end": 8.78
+},
+{
+"text": "Ek",
+"highlight": false,
+"shot": "S03",
+"start": 8.8,
+"end": 9.01
+},
+{
+"text": "B-52",
+"highlight": false,
+"shot": "S03",
+"start": 9.04,
+"end": 9.3
+},
+{
+"text": "bomber",
+"highlight": false,
+"shot": "S03",
+"start": 9.32,
+"end": 9.62
+},
+{
+"text": "North",
+"highlight": false,
+"shot": "S03",
+"start": 9.65,
+"end": 9.92
+},
+{
+"text": "Carolina",
+"highlight": false,
+"shot": "S03",
+"start": 9.95,
+"end": 10.3
+},
+{
+"text": "ke",
+"highlight": false,
+"shot": "S03",
+"start": 10.32,
+"end": 10.53
+},
+{
+"text": "upar",
+"highlight": false,
+"shot": "S03",
+"start": 10.56,
+"end": 10.82
+},
+{
+"text": "ud",
+"highlight": false,
+"shot": "S03",
+"start": 10.84,
+"end": 11.05
+},
+{
+"text": "raha",
+"highlight": false,
+"shot": "S03",
+"start": 11.08,
+"end": 11.34
+},
+{
+"text": "hai.",
+"highlight": false,
+"shot": "S03",
+"start": 11.36,
+"end": 11.76
+},
+{
+"text": "Iske",
+"highlight": false,
+"shot": "S04",
+"start": 11.85,
+"end": 12.11
+},
+{
+"text": "pet",
+"highlight": false,
+"shot": "S04",
+"start": 12.13,
+"end": 12.37
+},
+{
+"text": "mein",
+"highlight": false,
+"shot": "S04",
+"start": 12.4,
+"end": 12.65
+},
+{
+"text": "do",
+"highlight": false,
+"shot": "S04",
+"start": 12.68,
+"end": 12.89
+},
+{
+"text": "hydrogen",
+"highlight": false,
+"shot": "S04",
+"start": 12.92,
+"end": 13.26
+},
+{
+"text": "bomb.",
+"highlight": false,
+"shot": "S04",
+"start": 13.29,
+"end": 13.71
+},
+{
+"text": "Har",
+"highlight": false,
+"shot": "S05",
+"start": 13.8,
+"end": 14.03
+},
+{
+"text": "ek",
+"highlight": false,
+"shot": "S05",
+"start": 14.05,
+"end": 14.26
+},
+{
+"text": "Hiroshima",
+"highlight": false,
+"shot": "S05",
+"start": 14.29,
+"end": 14.66
+},
+{
+"text": "se",
+"highlight": false,
+"shot": "S05",
+"start": 14.69,
+"end": 14.9
+},
+{
+"text": "250",
+"highlight": false,
+"shot": "S05",
+"start": 14.93,
+"end": 15.16
+},
+{
+"text": "guna",
+"highlight": false,
+"shot": "S05",
+"start": 15.18,
+"end": 15.44
+},
+{
+"text": "taakatwar.",
+"highlight": false,
+"shot": "S05",
+"start": 15.46,
+"end": 16.0
+},
+{
+"text": "Tabhi",
+"highlight": false,
+"shot": "S06",
+"start": 16.09,
+"end": 16.36
+},
+{
+"text": "daayein",
+"highlight": false,
+"shot": "S06",
+"start": 16.39,
+"end": 16.72
+},
+{
+"text": "pankh",
+"highlight": false,
+"shot": "S06",
+"start": 16.74,
+"end": 17.02
+},
+{
+"text": "se",
+"highlight": false,
+"shot": "S06",
+"start": 17.04,
+"end": 17.26
+},
+{
+"text": "fuel",
+"highlight": false,
+"shot": "S06",
+"start": 17.28,
+"end": 17.54
+},
+{
+"text": "leak",
+"highlight": false,
+"shot": "S06",
+"start": 17.56,
+"end": 17.82
+},
+{
+"text": "hone",
+"highlight": false,
+"shot": "S06",
+"start": 17.85,
+"end": 18.1
+},
+{
+"text": "lagta",
+"highlight": false,
+"shot": "S06",
+"start": 18.13,
+"end": 18.41
+},
+{
+"text": "hai.",
+"highlight": false,
+"shot": "S06",
+"start": 18.44,
+"end": 18.83
+},
+{
+"text": "Pilot",
+"highlight": false,
+"shot": "S07",
+"start": 18.92,
+"end": 19.2
+},
+{
+"text": "ko",
+"highlight": false,
+"shot": "S07",
+"start": 19.23,
+"end": 19.44
+},
+{
+"text": "order",
+"highlight": false,
+"shot": "S07",
+"start": 19.46,
+"end": 19.74
+},
+{
+"text": "milta",
+"highlight": false,
+"shot": "S07",
+"start": 19.77,
+"end": 20.05
+},
+{
+"text": "hai:",
+"highlight": false,
+"shot": "S07",
+"start": 20.07,
+"end": 20.47
+},
+{
+"text": "wapas",
+"highlight": false,
+"shot": "S07",
+"start": 20.49,
+"end": 20.77
+},
+{
+"text": "base",
+"highlight": false,
+"shot": "S07",
+"start": 20.8,
+"end": 21.06
+},
+{
+"text": "aao.",
+"highlight": false,
+"shot": "S07",
+"start": 21.08,
+"end": 21.47
+},
+{
+"text": "Par",
+"highlight": false,
+"shot": "S08",
+"start": 21.56,
+"end": 21.8
+},
+{
+"text": "raaste",
+"highlight": false,
+"shot": "S08",
+"start": 21.83,
+"end": 22.13
+},
+{
+"text": "mein...",
+"highlight": false,
+"shot": "S08",
+"start": 22.15,
+"end": 22.64
+},
+{
+"text": "pankh",
+"highlight": false,
+"shot": "S08",
+"start": 22.66,
+"end": 22.94
+},
+{
+"text": "hi",
+"highlight": false,
+"shot": "S08",
+"start": 22.96,
+"end": 23.17
+},
+{
+"text": "toot",
+"highlight": false,
+"shot": "S08",
+"start": 23.2,
+"end": 23.46
+},
+{
+"text": "jaata",
+"highlight": false,
+"shot": "S08",
+"start": 23.48,
+"end": 23.77
+},
+{
+"text": "hai.",
+"highlight": false,
+"shot": "S08",
+"start": 23.79,
+"end": 24.18
+},
+{
+"text": "Crew",
+"highlight": false,
+"shot": "S09",
+"start": 24.27,
+"end": 24.53
+},
+{
+"text": "parachute",
+"highlight": false,
+"shot": "S09",
+"start": 24.56,
+"end": 24.93
+},
+{
+"text": "se",
+"highlight": false,
+"shot": "S09",
+"start": 24.95,
+"end": 25.16
+},
+{
+"text": "koodta",
+"highlight": false,
+"shot": "S09",
+"start": 25.19,
+"end": 25.49
+},
+{
+"text": "hai.",
+"highlight": false,
+"shot": "S09",
+"start": 25.52,
+"end": 25.91
+},
+{
+"text": "Aur",
+"highlight": false,
+"shot": "S09",
+"start": 25.94,
+"end": 26.17
+},
+{
+"text": "dono",
+"highlight": false,
+"shot": "S09",
+"start": 26.2,
+"end": 26.46
+},
+{
+"text": "bomb",
+"highlight": false,
+"shot": "S09",
+"start": 26.48,
+"end": 26.74
+},
+{
+"text": "neeche",
+"highlight": false,
+"shot": "S09",
+"start": 26.76,
+"end": 27.07
+},
+{
+"text": "gir",
+"highlight": false,
+"shot": "S09",
+"start": 27.09,
+"end": 27.32
+},
+{
+"text": "jaate",
+"highlight": false,
+"shot": "S09",
+"start": 27.35,
+"end": 27.63
+},
+{
+"text": "hain.",
+"highlight": false,
+"shot": "S09",
+"start": 27.66,
+"end": 28.07
+},
+{
+"text": "Pehla",
+"highlight": false,
+"shot": "S10",
+"start": 28.16,
+"end": 28.44
+},
+{
+"text": "bomb.",
+"highlight": false,
+"shot": "S10",
+"start": 28.46,
+"end": 28.88
+},
+{
+"text": "Iska",
+"highlight": false,
+"shot": "S10",
+"start": 28.91,
+"end": 29.16
+},
+{
+"text": "parachute",
+"highlight": false,
+"shot": "S10",
+"start": 29.19,
+"end": 29.56
+},
+{
+"text": "khul",
+"highlight": false,
+"shot": "S10",
+"start": 29.59,
+"end": 29.84
+},
+{
+"text": "jaata",
+"highlight": false,
+"shot": "S10",
+"start": 29.87,
+"end": 30.15
+},
+{
+"text": "hai.",
+"highlight": false,
+"shot": "S10",
+"start": 30.17,
+"end": 30.57
+},
+{
+"text": "Wo",
+"highlight": false,
+"shot": "S11",
+"start": 30.66,
+"end": 30.87
+},
+{
+"text": "dheere",
+"highlight": false,
+"shot": "S11",
+"start": 30.9,
+"end": 31.2
+},
+{
+"text": "se",
+"highlight": false,
+"shot": "S11",
+"start": 31.22,
+"end": 31.44
+},
+{
+"text": "ek",
+"highlight": false,
+"shot": "S11",
+"start": 31.46,
+"end": 31.67
+},
+{
+"text": "khet",
+"highlight": false,
+"shot": "S11",
+"start": 31.7,
+"end": 31.96
+},
+{
+"text": "mein",
+"highlight": false,
+"shot": "S11",
+"start": 31.98,
+"end": 32.24
+},
+{
+"text": "utarta",
+"highlight": false,
+"shot": "S11",
+"start": 32.26,
+"end": 32.57
+},
+{
+"text": "hai...",
+"highlight": false,
+"shot": "S11",
+"start": 32.59,
+"end": 33.05
+},
+{
+"text": "aur",
+"highlight": false,
+"shot": "S11",
+"start": 33.07,
+"end": 33.31
+},
+{
+"text": "zameen",
+"highlight": false,
+"shot": "S11",
+"start": 33.34,
+"end": 33.64
+},
+{
+"text": "mein",
+"highlight": false,
+"shot": "S11",
+"start": 33.66,
+"end": 33.92
+},
+{
+"text": "dhans",
+"highlight": false,
+"shot": "S11",
+"start": 33.95,
+"end": 34.22
+},
+{
+"text": "jaata",
+"highlight": false,
+"shot": "S11",
+"start": 34.25,
+"end": 34.53
+},
+{
+"text": "hai.",
+"highlight": false,
+"shot": "S11",
+"start": 34.56,
+"end": 34.95
+},
+{
+"text": "Phatne",
+"highlight": false,
+"shot": "S12",
+"start": 35.04,
+"end": 35.34
+},
+{
+"text": "ke",
+"highlight": false,
+"shot": "S12",
+"start": 35.37,
+"end": 35.58
+},
+{
+"text": "liye",
+"highlight": false,
+"shot": "S12",
+"start": 35.6,
+"end": 35.86
+},
+{
+"text": "ise",
+"highlight": false,
+"shot": "S12",
+"start": 35.89,
+"end": 36.12
+},
+{
+"text": "chaar",
+"highlight": false,
+"shot": "S12",
+"start": 36.15,
+"end": 36.42
+},
+{
+"text": "cheezein",
+"highlight": false,
+"shot": "S12",
+"start": 36.45,
+"end": 36.8
+},
+{
+"text": "chahiye",
+"highlight": false,
+"shot": "S12",
+"start": 36.82,
+"end": 37.15
+},
+{
+"text": "thi.",
+"highlight": false,
+"shot": "S12",
+"start": 37.18,
+"end": 37.57
+},
+{
+"text": "Ek...",
+"highlight": false,
+"shot": "S13",
+"start": 37.66,
+"end": 38.09
+},
+{
+"text": "do...",
+"highlight": false,
+"shot": "S13",
+"start": 38.12,
+"end": 38.56
+},
+{
+"text": "teen...",
+"highlight": false,
+"shot": "S13",
+"start": 38.58,
+"end": 39.06
+},
+{
+"text": "teeno",
+"highlight": false,
+"shot": "S13",
+"start": 39.09,
+"end": 39.37
+},
+{
+"text": "khud",
+"highlight": false,
+"shot": "S13",
+"start": 39.4,
+"end": 39.65
+},
+{
+"text": "chalu",
+"highlight": false,
+"shot": "S13",
+"start": 39.68,
+"end": 39.96
+},
+{
+"text": "ho",
+"highlight": false,
+"shot": "S13",
+"start": 39.98,
+"end": 40.19
+},
+{
+"text": "chuki",
+"highlight": false,
+"shot": "S13",
+"start": 40.22,
+"end": 40.5
+},
+{
+"text": "thi.",
+"highlight": false,
+"shot": "S13",
+"start": 40.53,
+"end": 40.92
+},
+{
+"text": "Bas",
+"highlight": false,
+"shot": "S14",
+"start": 41.01,
+"end": 41.25
+},
+{
+"text": "chautha",
+"highlight": false,
+"shot": "S14",
+"start": 41.27,
+"end": 41.59
+},
+{
+"text": "bacha.",
+"highlight": false,
+"shot": "S14",
+"start": 41.62,
+"end": 42.06
+},
+{
+"text": "Ek",
+"highlight": false,
+"shot": "S14",
+"start": 42.09,
+"end": 42.3
+},
+{
+"text": "chhota",
+"highlight": false,
+"shot": "S14",
+"start": 42.32,
+"end": 42.63
+},
+{
+"text": "sa",
+"highlight": false,
+"shot": "S14",
+"start": 42.65,
+"end": 42.86
+},
+{
+"text": "switch...",
+"highlight": false,
+"shot": "S14",
+"start": 42.89,
+"end": 43.42
+},
+{
+"text": "jo",
+"highlight": false,
+"shot": "S14",
+"start": 43.44,
+"end": 43.65
+},
+{
+"text": "SAFE",
+"highlight": false,
+"shot": "S14",
+"start": 43.68,
+"end": 43.94
+},
+{
+"text": "pe",
+"highlight": false,
+"shot": "S14",
+"start": 43.96,
+"end": 44.17
+},
+{
+"text": "atka",
+"highlight": false,
+"shot": "S14",
+"start": 44.2,
+"end": 44.46
+},
+{
+"text": "raha.",
+"highlight": false,
+"shot": "S14",
+"start": 44.48,
+"end": 44.9
+},
+{
+"text": "Agar",
+"highlight": false,
+"shot": "S15",
+"start": 44.99,
+"end": 45.25
+},
+{
+"text": "ye",
+"highlight": false,
+"shot": "S15",
+"start": 45.27,
+"end": 45.48
+},
+{
+"text": "bhi",
+"highlight": false,
+"shot": "S15",
+"start": 45.51,
+"end": 45.74
+},
+{
+"text": "palat",
+"highlight": false,
+"shot": "S15",
+"start": 45.77,
+"end": 46.05
+},
+{
+"text": "jaata...",
+"highlight": false,
+"shot": "S15",
+"start": 46.07,
+"end": 46.57
+},
+{
+"text": "toh",
+"highlight": false,
+"shot": "S15",
+"start": 46.6,
+"end": 46.84
+},
+{
+"text": "poora",
+"highlight": false,
+"shot": "S15",
+"start": 46.86,
+"end": 47.14
+},
+{
+"text": "ilaaka",
+"highlight": false,
+"shot": "S15",
+"start": 47.16,
+"end": 47.47
+},
+{
+"text": "raakh",
+"highlight": false,
+"shot": "S15",
+"start": 47.49,
+"end": 47.77
+},
+{
+"text": "ho",
+"highlight": false,
+"shot": "S15",
+"start": 47.8,
+"end": 48.01
+},
+{
+"text": "jaata.",
+"highlight": false,
+"shot": "S15",
+"start": 48.04,
+"end": 48.47
+},
+{
+"text": "Aur",
+"highlight": false,
+"shot": "S16",
+"start": 48.56,
+"end": 48.8
+},
+{
+"text": "doosra",
+"highlight": false,
+"shot": "S16",
+"start": 48.83,
+"end": 49.13
+},
+{
+"text": "bomb?",
+"highlight": false,
+"shot": "S16",
+"start": 49.15,
+"end": 49.57
+},
+{
+"text": "Uska",
+"highlight": false,
+"shot": "S16",
+"start": 49.6,
+"end": 49.85
+},
+{
+"text": "parachute",
+"highlight": false,
+"shot": "S16",
+"start": 49.88,
+"end": 50.25
+},
+{
+"text": "khula",
+"highlight": false,
+"shot": "S16",
+"start": 50.27,
+"end": 50.55
+},
+{
+"text": "hi",
+"highlight": false,
+"shot": "S16",
+"start": 50.57,
+"end": 50.79
+},
+{
+"text": "nahi.",
+"highlight": false,
+"shot": "S16",
+"start": 50.82,
+"end": 51.23
+},
+{
+"text": "Wo",
+"highlight": false,
+"shot": "S17",
+"start": 51.32,
+"end": 51.53
+},
+{
+"text": "lagbhag",
+"highlight": false,
+"shot": "S17",
+"start": 51.56,
+"end": 51.88
+},
+{
+"text": "1100",
+"highlight": false,
+"shot": "S17",
+"start": 51.91,
+"end": 52.17
+},
+{
+"text": "km",
+"highlight": false,
+"shot": "S17",
+"start": 52.19,
+"end": 52.4
+},
+{
+"text": "per",
+"highlight": false,
+"shot": "S17",
+"start": 52.43,
+"end": 52.66
+},
+{
+"text": "hour",
+"highlight": false,
+"shot": "S17",
+"start": 52.69,
+"end": 52.94
+},
+{
+"text": "se",
+"highlight": false,
+"shot": "S17",
+"start": 52.97,
+"end": 53.18
+},
+{
+"text": "keechad",
+"highlight": false,
+"shot": "S17",
+"start": 53.21,
+"end": 53.53
+},
+{
+"text": "mein",
+"highlight": false,
+"shot": "S17",
+"start": 53.56,
+"end": 53.82
+},
+{
+"text": "ghusa...",
+"highlight": false,
+"shot": "S17",
+"start": 53.84,
+"end": 54.35
+},
+{
+"text": "aur",
+"highlight": false,
+"shot": "S17",
+"start": 54.37,
+"end": 54.61
+},
+{
+"text": "toot",
+"highlight": false,
+"shot": "S17",
+"start": 54.63,
+"end": 54.89
+},
+{
+"text": "gaya.",
+"highlight": false,
+"shot": "S17",
+"start": 54.91,
+"end": 55.33
+},
+{
+"text": "Army",
+"highlight": false,
+"shot": "S18",
+"start": 55.42,
+"end": 55.68
+},
+{
+"text": "ne",
+"highlight": false,
+"shot": "S18",
+"start": 55.7,
+"end": 55.91
+},
+{
+"text": "hafton",
+"highlight": false,
+"shot": "S18",
+"start": 55.94,
+"end": 56.24
+},
+{
+"text": "khudai",
+"highlight": false,
+"shot": "S18",
+"start": 56.27,
+"end": 56.57
+},
+{
+"text": "ki.",
+"highlight": false,
+"shot": "S18",
+"start": 56.6,
+"end": 56.97
+},
+{
+"text": "Par",
+"highlight": false,
+"shot": "S18",
+"start": 56.99,
+"end": 57.23
+},
+{
+"text": "gaddhe",
+"highlight": false,
+"shot": "S18",
+"start": 57.26,
+"end": 57.56
+},
+{
+"text": "mein",
+"highlight": false,
+"shot": "S18",
+"start": 57.58,
+"end": 57.84
+},
+{
+"text": "paani",
+"highlight": false,
+"shot": "S18",
+"start": 57.87,
+"end": 58.14
+},
+{
+"text": "bharta",
+"highlight": false,
+"shot": "S18",
+"start": 58.17,
+"end": 58.47
+},
+{
+"text": "raha.",
+"highlight": false,
+"shot": "S18",
+"start": 58.5,
+"end": 58.91
+},
+{
+"text": "Zyada",
+"highlight": false,
+"shot": "S19",
+"start": 59.0,
+"end": 59.28
+},
+{
+"text": "tar",
+"highlight": false,
+"shot": "S19",
+"start": 59.31,
+"end": 59.54
+},
+{
+"text": "tukde",
+"highlight": false,
+"shot": "S19",
+"start": 59.57,
+"end": 59.84
+},
+{
+"text": "mil",
+"highlight": false,
+"shot": "S19",
+"start": 59.88,
+"end": 60.11
+},
+{
+"text": "gaye.",
+"highlight": false,
+"shot": "S19",
+"start": 60.13,
+"end": 60.55
+},
+{
+"text": "Par",
+"highlight": false,
+"shot": "S19",
+"start": 60.58,
+"end": 60.81
+},
+{
+"text": "sabse",
+"highlight": false,
+"shot": "S19",
+"start": 60.84,
+"end": 61.11
+},
+{
+"text": "khatarnak",
+"highlight": false,
+"shot": "S19",
+"start": 61.14,
+"end": 61.51
+},
+{
+"text": "hissa...",
+"highlight": false,
+"shot": "S19",
+"start": 61.53,
+"end": 62.04
+},
+{
+"text": "kabhi",
+"highlight": false,
+"shot": "S19",
+"start": 62.06,
+"end": 62.34
+},
+{
+"text": "nahi",
+"highlight": false,
+"shot": "S19",
+"start": 62.37,
+"end": 62.62
+},
+{
+"text": "mila.",
+"highlight": false,
+"shot": "S19",
+"start": 62.65,
+"end": 63.07
+},
+{
+"text": "Andaza",
+"highlight": false,
+"shot": "S20",
+"start": 63.16,
+"end": 63.46
+},
+{
+"text": "hai",
+"highlight": false,
+"shot": "S20",
+"start": 63.48,
+"end": 63.72
+},
+{
+"text": "wo",
+"highlight": false,
+"shot": "S20",
+"start": 63.75,
+"end": 63.96
+},
+{
+"text": "aaj",
+"highlight": false,
+"shot": "S20",
+"start": 63.98,
+"end": 64.22
+},
+{
+"text": "bhi",
+"highlight": false,
+"shot": "S20",
+"start": 64.24,
+"end": 64.48
+},
+{
+"text": "zameen",
+"highlight": false,
+"shot": "S20",
+"start": 64.5,
+"end": 64.81
+},
+{
+"text": "ke",
+"highlight": false,
+"shot": "S20",
+"start": 64.83,
+"end": 65.04
+},
+{
+"text": "lagbhag",
+"highlight": false,
+"shot": "S20",
+"start": 65.07,
+"end": 65.39
+},
+{
+"text": "55",
+"highlight": false,
+"shot": "S20",
+"start": 65.42,
+"end": 65.63
+},
+{
+"text": "meter",
+"highlight": false,
+"shot": "S20",
+"start": 65.66,
+"end": 65.94
+},
+{
+"text": "neeche",
+"highlight": false,
+"shot": "S20",
+"start": 65.96,
+"end": 66.26
+},
+{
+"text": "dafan",
+"highlight": false,
+"shot": "S20",
+"start": 66.29,
+"end": 66.56
+},
+{
+"text": "hai.",
+"highlight": false,
+"shot": "S20",
+"start": 66.59,
+"end": 66.99
+},
+{
+"text": "Toh",
+"highlight": false,
+"shot": "S21",
+"start": 67.08,
+"end": 67.31
+},
+{
+"text": "sarkar",
+"highlight": false,
+"shot": "S21",
+"start": 67.34,
+"end": 67.64
+},
+{
+"text": "ne",
+"highlight": false,
+"shot": "S21",
+"start": 67.67,
+"end": 67.87
+},
+{
+"text": "us",
+"highlight": false,
+"shot": "S21",
+"start": 67.91,
+"end": 68.12
+},
+{
+"text": "zameen",
+"highlight": false,
+"shot": "S21",
+"start": 68.14,
+"end": 68.45
+},
+{
+"text": "ka",
+"highlight": false,
+"shot": "S21",
+"start": 68.47,
+"end": 68.68
+},
+{
+"text": "ek",
+"highlight": false,
+"shot": "S21",
+"start": 68.71,
+"end": 68.92
+},
+{
+"text": "gol",
+"highlight": false,
+"shot": "S21",
+"start": 68.95,
+"end": 69.18
+},
+{
+"text": "tukda",
+"highlight": false,
+"shot": "S21",
+"start": 69.2,
+"end": 69.49
+},
+{
+"text": "hi",
+"highlight": false,
+"shot": "S21",
+"start": 69.51,
+"end": 69.72
+},
+{
+"text": "khareed",
+"highlight": false,
+"shot": "S21",
+"start": 69.75,
+"end": 70.07
+},
+{
+"text": "liya.",
+"highlight": false,
+"shot": "S21",
+"start": 70.1,
+"end": 70.51
+},
+{
+"text": "Shart",
+"highlight": false,
+"shot": "S22",
+"start": 70.6,
+"end": 70.89
+},
+{
+"text": "bas",
+"highlight": false,
+"shot": "S22",
+"start": 70.91,
+"end": 71.14
+},
+{
+"text": "ek:",
+"highlight": false,
+"shot": "S22",
+"start": 71.17,
+"end": 71.54
+},
+{
+"text": "yahan",
+"highlight": false,
+"shot": "S22",
+"start": 71.57,
+"end": 71.85
+},
+{
+"text": "bina",
+"highlight": false,
+"shot": "S22",
+"start": 71.87,
+"end": 72.13
+},
+{
+"text": "permission",
+"highlight": false,
+"shot": "S22",
+"start": 72.16,
+"end": 72.55
+},
+{
+"text": "koi",
+"highlight": false,
+"shot": "S22",
+"start": 72.57,
+"end": 72.8
+},
+{
+"text": "khudai",
+"highlight": false,
+"shot": "S22",
+"start": 72.83,
+"end": 73.13
+},
+{
+"text": "nahi",
+"highlight": false,
+"shot": "S22",
+"start": 73.16,
+"end": 73.41
+},
+{
+"text": "karega.",
+"highlight": false,
+"shot": "S22",
+"start": 73.44,
+"end": 73.9
+},
+{
+"text": "Aaj",
+"highlight": false,
+"shot": "S23",
+"start": 73.99,
+"end": 74.23
+},
+{
+"text": "bhi",
+"highlight": false,
+"shot": "S23",
+"start": 74.26,
+"end": 74.49
+},
+{
+"text": "us",
+"highlight": false,
+"shot": "S23",
+"start": 74.51,
+"end": 74.72
+},
+{
+"text": "khet",
+"highlight": false,
+"shot": "S23",
+"start": 74.75,
+"end": 75.01
+},
+{
+"text": "mein",
+"highlight": false,
+"shot": "S23",
+"start": 75.03,
+"end": 75.29
+},
+{
+"text": "fasal",
+"highlight": false,
+"shot": "S23",
+"start": 75.31,
+"end": 75.6
+},
+{
+"text": "ugti",
+"highlight": false,
+"shot": "S23",
+"start": 75.62,
+"end": 75.88
+},
+{
+"text": "hai...",
+"highlight": false,
+"shot": "S23",
+"start": 75.91,
+"end": 76.36
+},
+{
+"text": "aur",
+"highlight": false,
+"shot": "S23",
+"start": 76.39,
+"end": 76.62
+},
+{
+"text": "upar",
+"highlight": false,
+"shot": "S23",
+"start": 76.65,
+"end": 76.91
+},
+{
+"text": "se",
+"highlight": false,
+"shot": "S23",
+"start": 76.93,
+"end": 77.14
+},
+{
+"text": "kuch",
+"highlight": false,
+"shot": "S23",
+"start": 77.17,
+"end": 77.43
+},
+{
+"text": "pata",
+"highlight": false,
+"shot": "S23",
+"start": 77.45,
+"end": 77.71
+},
+{
+"text": "nahi",
+"highlight": false,
+"shot": "S23",
+"start": 77.74,
+"end": 77.99
+},
+{
+"text": "chalta.",
+"highlight": false,
+"shot": "S23",
+"start": 78.02,
+"end": 78.48
+},
+{
+"text": "Baad",
+"highlight": false,
+"shot": "S24",
+"start": 78.57,
+"end": 78.82
+},
+{
+"text": "mein",
+"highlight": false,
+"shot": "S24",
+"start": 78.85,
+"end": 79.1
+},
+{
+"text": "ek",
+"highlight": false,
+"shot": "S24",
+"start": 79.13,
+"end": 79.34
+},
+{
+"text": "secret",
+"highlight": false,
+"shot": "S24",
+"start": 79.37,
+"end": 79.67
+},
+{
+"text": "report",
+"highlight": false,
+"shot": "S24",
+"start": 79.7,
+"end": 80.0
+},
+{
+"text": "ne",
+"highlight": false,
+"shot": "S24",
+"start": 80.03,
+"end": 80.24
+},
+{
+"text": "likha:",
+"highlight": false,
+"shot": "S24",
+"start": 80.26,
+"end": 80.7
+},
+{
+"text": "America",
+"highlight": false,
+"shot": "S24",
+"start": 80.73,
+"end": 81.05
+},
+{
+"text": "aur",
+"highlight": false,
+"shot": "S24",
+"start": 81.08,
+"end": 81.31
+},
+{
+"text": "tabahi",
+"highlight": false,
+"shot": "S24",
+"start": 81.34,
+"end": 81.64
+},
+{
+"text": "ke",
+"highlight": false,
+"shot": "S24",
+"start": 81.66,
+"end": 81.88
+},
+{
+"text": "beech...",
+"highlight": false,
+"shot": "S24",
+"start": 81.9,
+"end": 82.41
+},
+{
+"text": "bas",
+"highlight": false,
+"shot": "S24",
+"start": 82.43,
+"end": 82.67
+},
+{
+"text": "ek",
+"highlight": false,
+"shot": "S24",
+"start": 82.69,
+"end": 82.9
+},
+{
+"text": "switch",
+"highlight": false,
+"shot": "S24",
+"start": 82.93,
+"end": 83.23
+},
+{
+"text": "khada",
+"highlight": false,
+"shot": "S24",
+"start": 83.26,
+"end": 83.54
+},
+{
+"text": "tha.",
+"highlight": false,
+"shot": "S24",
+"start": 83.56,
+"end": 83.96
+},
+{
+"text": "Socho...",
+"highlight": false,
+"shot": "S25",
+"start": 84.05,
+"end": 84.55
+},
+{
+"text": "agar",
+"highlight": false,
+"shot": "S25",
+"start": 84.58,
+"end": 84.84
+},
+{
+"text": "wo",
+"highlight": false,
+"shot": "S25",
+"start": 84.86,
+"end": 85.07
+},
+{
+"text": "switch",
+"highlight": false,
+"shot": "S25",
+"start": 85.1,
+"end": 85.4
+},
+{
+"text": "bhi",
+"highlight": false,
+"shot": "S25",
+"start": 85.42,
+"end": 85.66
+},
+{
+"text": "palat",
+"highlight": false,
+"shot": "S25",
+"start": 85.68,
+"end": 85.96
+},
+{
+"text": "jaata?",
+"highlight": false,
+"shot": "S25",
+"start": 85.98,
+"end": 86.43
+},
+{
+"text": "Comment",
+"highlight": false,
+"shot": "S25",
+"start": 86.45,
+"end": 86.77
+},
+{
+"text": "mein",
+"highlight": false,
+"shot": "S25",
+"start": 86.8,
+"end": 87.06
+},
+{
+"text": "batao.",
+"highlight": false,
+"shot": "S25",
+"start": 87.08,
+"end": 87.52
+}
+]
+}

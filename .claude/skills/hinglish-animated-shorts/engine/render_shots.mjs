@@ -42,6 +42,7 @@ for (const id of ids) {
   const t0 = Date.now();
   const own = await page.evaluate(i => window.setupShot(i), id);
   const secs = own || fit[id] || SECS, n = Math.round(secs * FPS);
+  await page.evaluate(s => { window.E.shotSecs = s; }, secs);
   if (args.stills) {
     const at = String(args.at || '0.5').split(',').map(Number);
     for (const [k, tt] of at.entries()) { const d = await page.evaluate(([t, s]) => window.renderFrame(t, s), [tt, secs * tt]);

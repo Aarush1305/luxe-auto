@@ -33,6 +33,10 @@ const OUTFITS = {
   museum:   { body: '#2a2a32', fold: '#1c1c22', hat: 'none', hair: '#2a1d17', legs: '#24242a', shoes: '#111111', lapels: true, badge: true },
   tourist:  { body: '#3e8ed0', fold: '#2c6ea6', hat: 'none', hair: '#4a3020', legs: '#c9b48a', shoes: '#e8e8e8', camera: true },
   tourist2: { body: '#e86a8a', fold: '#c04a6a', hat: 'none', hair: '#6a3a1a', bun: true, legs: '#3a4a6a', shoes: '#f0f0f0' },
+  airman:   { body: '#7f8a5e', fold: '#5e6845', hat: 'none', hair: '#3a2618', legs: '#76815a', shoes: '#1d1a14', boots: true, zip: true, pockets: true, belt: '#2a2a22', scarf: '#d8c27a' },
+  farmer:   { body: '#c4473a', fold: '#963228', vest: '#3e5f8e', vestDark: '#2c4568', hat: 'cap', hatCol: '#e9dfbf', band: '#c4473a', legs: '#3e5f8e', shoes: '#5a3a22', boots: true, tache: 'thin', rolled: true },
+  official: { body: '#3b4252', fold: '#2a303c', hat: 'none', hair: '#2a1d17', legs: '#323846', shoes: '#111111', lapels: true, glasses: true, tache: 'thin' },
+  scientist:{ body: '#f3f2ee', fold: '#cfcdc6', hat: 'none', hair: '#5a4a3a', grey: true, legs: '#3a3f4a', shoes: '#111111', lapels: true, glasses: true, pockets: true },
   woman:    { body: '#c0436a', fold: '#932c4f', hat: 'none', legs: '#c0436a', skirt: true, shoes: '#6b4226', hair: '#24160f', bun: true, dupatta: '#f2b84a', bindi: true },
 };
 
@@ -458,6 +462,19 @@ function drawProp(prop) {
     rr(ctx, 30, 70, 90, 140, 30); fs(ctx, '#c8202a', 8); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(45, 85, 14, 110);
     rr(ctx, 110, 90, 150, 26, 10); fs(ctx, '#d4a73a', 7); ctx.beginPath(); ctx.moveTo(258, 103); ctx.lineTo(298, 88); ctx.lineTo(298, 118); ctx.closePath(); fs(ctx, '#ffd36a', 4);
     return { canvas: c, box, pivot: [75, 190], upright: true, glow: true };
+  }
+  if (prop === 'shovel') {
+    const box = [0, 0, 160, 620]; const [c, ctx] = mk(box);
+    rr(ctx, 68, 10, 24, 430, 10); fs(ctx, '#9a6a3a', 7);
+    ctx.beginPath(); ctx.moveTo(30, 430); ctx.lineTo(130, 430); ctx.lineTo(120, 560); ctx.quadraticCurveTo(80, 615, 40, 560); ctx.closePath(); fs(ctx, '#9aa0a6', 7);
+    return { canvas: c, box, pivot: [80, 120] };
+  }
+  if (prop === 'clipboard') {
+    const box = [0, 0, 260, 330]; const [c, ctx] = mk(box);
+    rr(ctx, 20, 30, 220, 290, 14); fs(ctx, '#8a5a32', 7); rr(ctx, 40, 55, 180, 245, 6); fs(ctx, '#f4efe2', 5);
+    for (let i = 0; i < 6; i++) line(ctx, [[60, 95 + i * 32], [200 - (i % 2) * 40, 95 + i * 32]], 5, '#7a7a7a');
+    rr(ctx, 95, 15, 70, 34, 8); fs(ctx, '#b9bcc0', 6);
+    return { canvas: c, box, pivot: [60, 60] };
   }
   if (prop === 'sack') {
     const box = [0, 0, 300, 320]; const [c, ctx] = mk(box);
