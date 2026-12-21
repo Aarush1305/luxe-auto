@@ -182,7 +182,7 @@ export const shots = {
     E.char({ type: 'farmer', look: LOOK.farmer1, expr: 'tense', pose: 'down', h: 1.75, pos: [1.5, 0.1, 2.0], lookAt: [3.5, 1.6, 5], swap: [{ t: 0.3, lookAt: B }, { t: 0.42, expr: 'panic', pose: 'shield' }] });
     const fa = new E.THREE.Vector3(1.5, 1.62, 2.0), fb = new E.THREE.Vector3(0.9, 1.9, 1.2);
     return CINE({ kind: 'char', fstop: 5.6, focusOn: (t) => t < 0.45 ? fa : fb, hh: 0.008,
-      cam: { from: [2.3, 1.62, 3.85], to: [4.0, 1.3, 6.4], look: [1.5, 1.58, 2.0], lookTo: [0.7, 1.95, 0.8], fov: lens(50) } }); },
+      cam: { from: [2.3, 1.62, 3.95], to: [4.0, 1.3, 6.4], look: [1.5, 1.38, 2.0], lookTo: [0.7, 1.8, 0.8], fov: lens(50) } }); },
   S02: (E) => { const p = bombInside(E);
     E.updaters.push((t, sec) => p.userData.setLever(0.42 + 0.03 * Math.sin(sec * 31) * sm((t - 0.55) * 4)));
     return CINE({ whipIn: 'right', fstop: 1.8, focusOn: [0.06, -0.03, 0.02], dofGain: 1.0,
